@@ -1,0 +1,748 @@
+[
+  {
+    "name": "TWAP",
+    "tca": {
+      "target_quantity": "20",
+      "filled_quantity": "20",
+      "fill_rate": "1",
+      "average_fill_price": "100.040003",
+      "benchmark_price": "100.02",
+      "implementation_shortfall": "0.8002200120",
+      "implementation_shortfall_bps": "4.00030000",
+      "slippage_bps": "1.0000",
+      "market_impact_proxy_bps": "-0.8998200359928014397120575885",
+      "turnover": "2000.800060",
+      "fees": "0.4001600120"
+    },
+    "performance": {
+      "total_pnl": "-1.6002200120",
+      "max_drawdown": "2.3601920112",
+      "turnover": "2000.800060",
+      "inventory_risk_rms": "12.33080615725528620430633036",
+      "fees_paid": "0.4001600120"
+    },
+    "fills": [
+      {
+        "order_id": "twap-1",
+        "timestamp": "2026-01-02T09:30:00.010000+00:00",
+        "side": "buy",
+        "price": "100.040003",
+        "quantity": "2",
+        "fee": "0.0400160012",
+        "maker": false,
+        "reference_price": "100.03",
+        "decision_midprice": "100.02"
+      },
+      {
+        "order_id": "twap-2",
+        "timestamp": "2026-01-02T09:30:02.008000+00:00",
+        "side": "buy",
+        "price": "100.020001",
+        "quantity": "2",
+        "fee": "0.0400080004",
+        "maker": false,
+        "reference_price": "100.01",
+        "decision_midprice": "100.00"
+      },
+      {
+        "order_id": "twap-3",
+        "timestamp": "2026-01-02T09:30:04.008000+00:00",
+        "side": "buy",
+        "price": "99.989998",
+        "quantity": "2",
+        "fee": "0.0399959992",
+        "maker": false,
+        "reference_price": "99.98",
+        "decision_midprice": "99.97"
+      },
+      {
+        "order_id": "twap-4",
+        "timestamp": "2026-01-02T09:30:06.009000+00:00",
+        "side": "buy",
+        "price": "100.01",
+        "quantity": "2",
+        "fee": "0.040004",
+        "maker": false,
+        "reference_price": "100.00",
+        "decision_midprice": "99.99"
+      },
+      {
+        "order_id": "twap-5",
+        "timestamp": "2026-01-02T09:30:08.009000+00:00",
+        "side": "buy",
+        "price": "100.100009",
+        "quantity": "2",
+        "fee": "0.0400400036",
+        "maker": false,
+        "reference_price": "100.09",
+        "decision_midprice": "100.08"
+      },
+      {
+        "order_id": "twap-6",
+        "timestamp": "2026-01-02T09:30:10.010000+00:00",
+        "side": "buy",
+        "price": "100.070006",
+        "quantity": "2",
+        "fee": "0.0400280024",
+        "maker": false,
+        "reference_price": "100.06",
+        "decision_midprice": "100.05"
+      },
+      {
+        "order_id": "twap-7",
+        "timestamp": "2026-01-02T09:30:12.008000+00:00",
+        "side": "buy",
+        "price": "100.060005",
+        "quantity": "2",
+        "fee": "0.040024002",
+        "maker": false,
+        "reference_price": "100.05",
+        "decision_midprice": "100.04"
+      },
+      {
+        "order_id": "twap-8",
+        "timestamp": "2026-01-02T09:30:14.009000+00:00",
+        "side": "buy",
+        "price": "100.050004",
+        "quantity": "2",
+        "fee": "0.0400200016",
+        "maker": false,
+        "reference_price": "100.04",
+        "decision_midprice": "100.03"
+      },
+      {
+        "order_id": "twap-9",
+        "timestamp": "2026-01-02T09:30:16.009000+00:00",
+        "side": "buy",
+        "price": "100.030002",
+        "quantity": "2",
+        "fee": "0.0400120008",
+        "maker": false,
+        "reference_price": "100.02",
+        "decision_midprice": "100.01"
+      },
+      {
+        "order_id": "twap-10",
+        "timestamp": "2026-01-02T09:30:18.010000+00:00",
+        "side": "buy",
+        "price": "100.030002",
+        "quantity": "2",
+        "fee": "0.0400120008",
+        "maker": false,
+        "reference_price": "100.02",
+        "decision_midprice": "100.01"
+      }
+    ]
+  },
+  {
+    "name": "VWAP (ex-ante curve)",
+    "tca": {
+      "target_quantity": "20",
+      "filled_quantity": "20.0",
+      "fill_rate": "1",
+      "average_fill_price": "100.04340334",
+      "benchmark_price": "100.02",
+      "implementation_shortfall": "0.86824041336",
+      "implementation_shortfall_bps": "4.3403340000",
+      "slippage_bps": "1.0000",
+      "market_impact_proxy_bps": "-0.7098338988676649663978629001",
+      "turnover": "2000.8680668",
+      "fees": "0.40017361336"
+    },
+    "performance": {
+      "total_pnl": "-1.66824041336",
+      "max_drawdown": "2.42022021300",
+      "turnover": "2000.8680668",
+      "inventory_risk_rms": "12.60923393738909414039960537",
+      "fees_paid": "0.40017361336"
+    },
+    "fills": [
+      {
+        "order_id": "vwap-1",
+        "timestamp": "2026-01-02T09:30:00.010000+00:00",
+        "side": "buy",
+        "price": "100.040003",
+        "quantity": "1.4",
+        "fee": "0.02801120084",
+        "maker": false,
+        "reference_price": "100.03",
+        "decision_midprice": "100.02"
+      },
+      {
+        "order_id": "vwap-2",
+        "timestamp": "2026-01-02T09:30:02.008000+00:00",
+        "side": "buy",
+        "price": "100.020001",
+        "quantity": "1.6",
+        "fee": "0.03200640032",
+        "maker": false,
+        "reference_price": "100.01",
+        "decision_midprice": "100.00"
+      },
+      {
+        "order_id": "vwap-3",
+        "timestamp": "2026-01-02T09:30:04.008000+00:00",
+        "side": "buy",
+        "price": "99.989998",
+        "quantity": "2",
+        "fee": "0.0399959992",
+        "maker": false,
+        "reference_price": "99.98",
+        "decision_midprice": "99.97"
+      },
+      {
+        "order_id": "vwap-4",
+        "timestamp": "2026-01-02T09:30:06.009000+00:00",
+        "side": "buy",
+        "price": "100.01",
+        "quantity": "2.4",
+        "fee": "0.0480048",
+        "maker": false,
+        "reference_price": "100.00",
+        "decision_midprice": "99.99"
+      },
+      {
+        "order_id": "vwap-5",
+        "timestamp": "2026-01-02T09:30:08.009000+00:00",
+        "side": "buy",
+        "price": "100.100009",
+        "quantity": "2.6",
+        "fee": "0.05205200468",
+        "maker": false,
+        "reference_price": "100.09",
+        "decision_midprice": "100.08"
+      },
+      {
+        "order_id": "vwap-6",
+        "timestamp": "2026-01-02T09:30:10.010000+00:00",
+        "side": "buy",
+        "price": "100.070006",
+        "quantity": "2.6",
+        "fee": "0.05203640312",
+        "maker": false,
+        "reference_price": "100.06",
+        "decision_midprice": "100.05"
+      },
+      {
+        "order_id": "vwap-7",
+        "timestamp": "2026-01-02T09:30:12.008000+00:00",
+        "side": "buy",
+        "price": "100.060005",
+        "quantity": "2.4",
+        "fee": "0.0480288024",
+        "maker": false,
+        "reference_price": "100.05",
+        "decision_midprice": "100.04"
+      },
+      {
+        "order_id": "vwap-8",
+        "timestamp": "2026-01-02T09:30:14.009000+00:00",
+        "side": "buy",
+        "price": "100.050004",
+        "quantity": "2",
+        "fee": "0.0400200016",
+        "maker": false,
+        "reference_price": "100.04",
+        "decision_midprice": "100.03"
+      },
+      {
+        "order_id": "vwap-9",
+        "timestamp": "2026-01-02T09:30:16.009000+00:00",
+        "side": "buy",
+        "price": "100.030002",
+        "quantity": "1.6",
+        "fee": "0.03200960064",
+        "maker": false,
+        "reference_price": "100.02",
+        "decision_midprice": "100.01"
+      },
+      {
+        "order_id": "vwap-10",
+        "timestamp": "2026-01-02T09:30:18.010000+00:00",
+        "side": "buy",
+        "price": "100.030002",
+        "quantity": "1.4",
+        "fee": "0.02800840056",
+        "maker": false,
+        "reference_price": "100.02",
+        "decision_midprice": "100.01"
+      }
+    ]
+  },
+  {
+    "name": "10% participation",
+    "tca": {
+      "target_quantity": "20",
+      "filled_quantity": "20.0",
+      "fill_rate": "1",
+      "average_fill_price": "100.022951295",
+      "benchmark_price": "100.02",
+      "implementation_shortfall": "0.45911770518",
+      "implementation_shortfall_bps": "2.29512950000",
+      "slippage_bps": "1.0000",
+      "market_impact_proxy_bps": "1.099967550957246761220543994",
+      "turnover": "2000.4590259",
+      "fees": "0.40009180518"
+    },
+    "performance": {
+      "total_pnl": "-1.25911770518",
+      "max_drawdown": "2.42001450090",
+      "turnover": "2000.4590259",
+      "inventory_risk_rms": "16.60810118416041736744353124",
+      "fees_paid": "0.40009180518"
+    },
+    "fills": [
+      {
+        "order_id": "pov-1",
+        "timestamp": "2026-01-02T09:30:00.110000+00:00",
+        "side": "buy",
+        "price": "100.040003",
+        "quantity": "0.5",
+        "fee": "0.0100040003",
+        "maker": false,
+        "reference_price": "100.03",
+        "decision_midprice": "100.02"
+      },
+      {
+        "order_id": "pov-2",
+        "timestamp": "2026-01-02T09:30:00.309000+00:00",
+        "side": "buy",
+        "price": "100.030002",
+        "quantity": "0.1",
+        "fee": "0.00200060004",
+        "maker": false,
+        "reference_price": "100.02",
+        "decision_midprice": "100.01"
+      },
+      {
+        "order_id": "pov-3",
+        "timestamp": "2026-01-02T09:30:00.508000+00:00",
+        "side": "buy",
+        "price": "100.020001",
+        "quantity": "0.9",
+        "fee": "0.01800360018",
+        "maker": false,
+        "reference_price": "100.01",
+        "decision_midprice": "100.00"
+      },
+      {
+        "order_id": "pov-4",
+        "timestamp": "2026-01-02T09:30:00.710000+00:00",
+        "side": "buy",
+        "price": "100.020001",
+        "quantity": "0.1",
+        "fee": "0.00200040002",
+        "maker": false,
+        "reference_price": "100.01",
+        "decision_midprice": "100.00"
+      },
+      {
+        "order_id": "pov-5",
+        "timestamp": "2026-01-02T09:30:00.909000+00:00",
+        "side": "buy",
+        "price": "100.01",
+        "quantity": "0.9",
+        "fee": "0.0180018",
+        "maker": false,
+        "reference_price": "100.00",
+        "decision_midprice": "99.99"
+      },
+      {
+        "order_id": "pov-6",
+        "timestamp": "2026-01-02T09:30:01.108000+00:00",
+        "side": "buy",
+        "price": "100.030002",
+        "quantity": "0.2",
+        "fee": "0.00400120008",
+        "maker": false,
+        "reference_price": "100.02",
+        "decision_midprice": "100.01"
+      },
+      {
+        "order_id": "pov-7",
+        "timestamp": "2026-01-02T09:30:01.309000+00:00",
+        "side": "buy",
+        "price": "100.030002",
+        "quantity": "0.8",
+        "fee": "0.01600480032",
+        "maker": false,
+        "reference_price": "100.02",
+        "decision_midprice": "100.01"
+      },
+      {
+        "order_id": "pov-8",
+        "timestamp": "2026-01-02T09:30:01.509000+00:00",
+        "side": "buy",
+        "price": "100.050004",
+        "quantity": "0.6",
+        "fee": "0.01200600048",
+        "maker": false,
+        "reference_price": "100.04",
+        "decision_midprice": "100.03"
+      },
+      {
+        "order_id": "pov-9",
+        "timestamp": "2026-01-02T09:30:01.709000+00:00",
+        "side": "buy",
+        "price": "100.030002",
+        "quantity": "0.6",
+        "fee": "0.01200360024",
+        "maker": false,
+        "reference_price": "100.02",
+        "decision_midprice": "100.01"
+      },
+      {
+        "order_id": "pov-10",
+        "timestamp": "2026-01-02T09:30:01.910000+00:00",
+        "side": "buy",
+        "price": "100.01",
+        "quantity": "0.1",
+        "fee": "0.0020002",
+        "maker": false,
+        "reference_price": "100.00",
+        "decision_midprice": "99.99"
+      },
+      {
+        "order_id": "pov-11",
+        "timestamp": "2026-01-02T09:30:02.110000+00:00",
+        "side": "buy",
+        "price": "100.020001",
+        "quantity": "0.4",
+        "fee": "0.00800160008",
+        "maker": false,
+        "reference_price": "100.01",
+        "decision_midprice": "100.00"
+      },
+      {
+        "order_id": "pov-12",
+        "timestamp": "2026-01-02T09:30:02.309000+00:00",
+        "side": "buy",
+        "price": "100.040003",
+        "quantity": "0.5",
+        "fee": "0.0100040003",
+        "maker": false,
+        "reference_price": "100.03",
+        "decision_midprice": "100.02"
+      },
+      {
+        "order_id": "pov-13",
+        "timestamp": "2026-01-02T09:30:02.509000+00:00",
+        "side": "buy",
+        "price": "100.030002",
+        "quantity": "0.3",
+        "fee": "0.00600180012",
+        "maker": false,
+        "reference_price": "100.02",
+        "decision_midprice": "100.01"
+      },
+      {
+        "order_id": "pov-14",
+        "timestamp": "2026-01-02T09:30:02.708000+00:00",
+        "side": "buy",
+        "price": "100.030002",
+        "quantity": "0.6",
+        "fee": "0.01200360024",
+        "maker": false,
+        "reference_price": "100.02",
+        "decision_midprice": "100.01"
+      },
+      {
+        "order_id": "pov-15",
+        "timestamp": "2026-01-02T09:30:02.909000+00:00",
+        "side": "buy",
+        "price": "100.01",
+        "quantity": "0.6",
+        "fee": "0.0120012",
+        "maker": false,
+        "reference_price": "100.00",
+        "decision_midprice": "99.99"
+      },
+      {
+        "order_id": "pov-16",
+        "timestamp": "2026-01-02T09:30:03.109000+00:00",
+        "side": "buy",
+        "price": "99.989998",
+        "quantity": "0.5",
+        "fee": "0.0099989998",
+        "maker": false,
+        "reference_price": "99.98",
+        "decision_midprice": "99.97"
+      },
+      {
+        "order_id": "pov-17",
+        "timestamp": "2026-01-02T09:30:03.308000+00:00",
+        "side": "buy",
+        "price": "99.999999",
+        "quantity": "0.2",
+        "fee": "0.00399999996",
+        "maker": false,
+        "reference_price": "99.99",
+        "decision_midprice": "99.98"
+      },
+      {
+        "order_id": "pov-18",
+        "timestamp": "2026-01-02T09:30:03.510000+00:00",
+        "side": "buy",
+        "price": "100.01",
+        "quantity": "0.3",
+        "fee": "0.0060006",
+        "maker": false,
+        "reference_price": "100.00",
+        "decision_midprice": "99.99"
+      },
+      {
+        "order_id": "pov-19",
+        "timestamp": "2026-01-02T09:30:03.709000+00:00",
+        "side": "buy",
+        "price": "100.020001",
+        "quantity": "0.3",
+        "fee": "0.00600120006",
+        "maker": false,
+        "reference_price": "100.01",
+        "decision_midprice": "100.00"
+      },
+      {
+        "order_id": "pov-20",
+        "timestamp": "2026-01-02T09:30:03.910000+00:00",
+        "side": "buy",
+        "price": "100.01",
+        "quantity": "0.4",
+        "fee": "0.0080008",
+        "maker": false,
+        "reference_price": "100.00",
+        "decision_midprice": "99.99"
+      },
+      {
+        "order_id": "pov-21",
+        "timestamp": "2026-01-02T09:30:04.109000+00:00",
+        "side": "buy",
+        "price": "99.989998",
+        "quantity": "0.6",
+        "fee": "0.01199879976",
+        "maker": false,
+        "reference_price": "99.98",
+        "decision_midprice": "99.97"
+      },
+      {
+        "order_id": "pov-22",
+        "timestamp": "2026-01-02T09:30:04.310000+00:00",
+        "side": "buy",
+        "price": "99.989998",
+        "quantity": "0.2",
+        "fee": "0.00399959992",
+        "maker": false,
+        "reference_price": "99.98",
+        "decision_midprice": "99.97"
+      },
+      {
+        "order_id": "pov-23",
+        "timestamp": "2026-01-02T09:30:04.508000+00:00",
+        "side": "buy",
+        "price": "99.989998",
+        "quantity": "0.9",
+        "fee": "0.01799819964",
+        "maker": false,
+        "reference_price": "99.98",
+        "decision_midprice": "99.97"
+      },
+      {
+        "order_id": "pov-24",
+        "timestamp": "2026-01-02T09:30:04.709000+00:00",
+        "side": "buy",
+        "price": "99.969996",
+        "quantity": "0.5",
+        "fee": "0.0099969996",
+        "maker": false,
+        "reference_price": "99.96",
+        "decision_midprice": "99.95"
+      },
+      {
+        "order_id": "pov-25",
+        "timestamp": "2026-01-02T09:30:04.908000+00:00",
+        "side": "buy",
+        "price": "99.989998",
+        "quantity": "0.8",
+        "fee": "0.01599839968",
+        "maker": false,
+        "reference_price": "99.98",
+        "decision_midprice": "99.97"
+      },
+      {
+        "order_id": "pov-26",
+        "timestamp": "2026-01-02T09:30:05.110000+00:00",
+        "side": "buy",
+        "price": "100.01",
+        "quantity": "0.7",
+        "fee": "0.0140014",
+        "maker": false,
+        "reference_price": "100.00",
+        "decision_midprice": "99.99"
+      },
+      {
+        "order_id": "pov-27",
+        "timestamp": "2026-01-02T09:30:05.309000+00:00",
+        "side": "buy",
+        "price": "100.030002",
+        "quantity": "0.4",
+        "fee": "0.00800240016",
+        "maker": false,
+        "reference_price": "100.02",
+        "decision_midprice": "100.01"
+      },
+      {
+        "order_id": "pov-28",
+        "timestamp": "2026-01-02T09:30:05.508000+00:00",
+        "side": "buy",
+        "price": "100.020001",
+        "quantity": "0.6",
+        "fee": "0.01200240012",
+        "maker": false,
+        "reference_price": "100.01",
+        "decision_midprice": "100.00"
+      },
+      {
+        "order_id": "pov-29",
+        "timestamp": "2026-01-02T09:30:05.710000+00:00",
+        "side": "buy",
+        "price": "100.040003",
+        "quantity": "0.7",
+        "fee": "0.01400560042",
+        "maker": false,
+        "reference_price": "100.03",
+        "decision_midprice": "100.02"
+      },
+      {
+        "order_id": "pov-30",
+        "timestamp": "2026-01-02T09:30:05.908000+00:00",
+        "side": "buy",
+        "price": "100.020001",
+        "quantity": "0.9",
+        "fee": "0.01800360018",
+        "maker": false,
+        "reference_price": "100.01",
+        "decision_midprice": "100.00"
+      },
+      {
+        "order_id": "pov-31",
+        "timestamp": "2026-01-02T09:30:06.109000+00:00",
+        "side": "buy",
+        "price": "100.01",
+        "quantity": "0.4",
+        "fee": "0.0080008",
+        "maker": false,
+        "reference_price": "100.00",
+        "decision_midprice": "99.99"
+      },
+      {
+        "order_id": "pov-32",
+        "timestamp": "2026-01-02T09:30:06.310000+00:00",
+        "side": "buy",
+        "price": "100.01",
+        "quantity": "0.2",
+        "fee": "0.0040004",
+        "maker": false,
+        "reference_price": "100.00",
+        "decision_midprice": "99.99"
+      },
+      {
+        "order_id": "pov-33",
+        "timestamp": "2026-01-02T09:30:06.508000+00:00",
+        "side": "buy",
+        "price": "100.030002",
+        "quantity": "1.0",
+        "fee": "0.0200060004",
+        "maker": false,
+        "reference_price": "100.02",
+        "decision_midprice": "100.01"
+      },
+      {
+        "order_id": "pov-34",
+        "timestamp": "2026-01-02T09:30:06.709000+00:00",
+        "side": "buy",
+        "price": "100.050004",
+        "quantity": "0.9",
+        "fee": "0.01800900072",
+        "maker": false,
+        "reference_price": "100.04",
+        "decision_midprice": "100.03"
+      },
+      {
+        "order_id": "pov-35",
+        "timestamp": "2026-01-02T09:30:06.909000+00:00",
+        "side": "buy",
+        "price": "100.040003",
+        "quantity": "0.1",
+        "fee": "0.00200080006",
+        "maker": false,
+        "reference_price": "100.03",
+        "decision_midprice": "100.02"
+      },
+      {
+        "order_id": "pov-36",
+        "timestamp": "2026-01-02T09:30:07.109000+00:00",
+        "side": "buy",
+        "price": "100.040003",
+        "quantity": "0.8",
+        "fee": "0.01600640048",
+        "maker": false,
+        "reference_price": "100.03",
+        "decision_midprice": "100.02"
+      },
+      {
+        "order_id": "pov-37",
+        "timestamp": "2026-01-02T09:30:07.309000+00:00",
+        "side": "buy",
+        "price": "100.040003",
+        "quantity": "0.2",
+        "fee": "0.00400160012",
+        "maker": false,
+        "reference_price": "100.03",
+        "decision_midprice": "100.02"
+      },
+      {
+        "order_id": "pov-38",
+        "timestamp": "2026-01-02T09:30:07.508000+00:00",
+        "side": "buy",
+        "price": "100.060005",
+        "quantity": "0.5",
+        "fee": "0.0100060005",
+        "maker": false,
+        "reference_price": "100.05",
+        "decision_midprice": "100.04"
+      },
+      {
+        "order_id": "pov-39",
+        "timestamp": "2026-01-02T09:30:07.709000+00:00",
+        "side": "buy",
+        "price": "100.080007",
+        "quantity": "0.1",
+        "fee": "0.00200160014",
+        "maker": false,
+        "reference_price": "100.07",
+        "decision_midprice": "100.06"
+      },
+      {
+        "order_id": "pov-40",
+        "timestamp": "2026-01-02T09:30:07.909000+00:00",
+        "side": "buy",
+        "price": "100.090008",
+        "quantity": "0.1",
+        "fee": "0.00200180016",
+        "maker": false,
+        "reference_price": "100.08",
+        "decision_midprice": "100.07"
+      },
+      {
+        "order_id": "pov-41",
+        "timestamp": "2026-01-02T09:30:08.109000+00:00",
+        "side": "buy",
+        "price": "100.100009",
+        "quantity": "0.5",
+        "fee": "0.0100100009",
+        "maker": false,
+        "reference_price": "100.09",
+        "decision_midprice": "100.08"
+      }
+    ]
+  }
+]

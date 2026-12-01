@@ -1,0 +1,20 @@
+# Architecture
+
+LOB Lab separates exchange mechanics, historical observations, decisions, and
+analysis so assumptions can be reviewed independently.
+
+1. `models.py` and `engine.py` implement a deterministic local continuous
+   double auction.
+2. `market_data.py` turns CSV/Parquet rows into UTC `MarketEvent` objects and
+   attaches a quality report. `synthetic.py` creates seeded test events.
+3. `replay.py` schedules exchange events, delayed observations, order
+   arrivals, cancellations, and expiries on one simulated timeline. Agents
+   receive only delivered events and their own state.
+4. `strategies.py` provides callback agents. Each strategy owns its own
+   rolling state and configuration.
+5. `analytics.py` calculates post-run metrics and writes human/machine-readable
+   research outputs. Ex-post impact calculations do not flow back into agents.
+6. `rl_env.py` is isolated behind optional Gymnasium dependencies.
+
+The simulator is single-process and single-symbol per run. It aims for
+readability and deterministic experiments rather than exchange throughput.
