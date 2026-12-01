@@ -1,0 +1,216 @@
+# LOB Lab
+
+LOB Lab is an open-source Python laboratory for limit-order-book research and
+execution-agent experiments. It is being built in milestones, with transparent
+assumptions and deterministic components before any strategy evaluation.
+
+> **Current release: Milestone 7.** The repository includes a matching engine,
+> market-data ingestion, replay simulator, baseline strategies, execution
+> analytics, an optional Gymnasium task, examples, and CI. The models remain
+> simplified research tools; they do not model a specific venue faithfully.
+
+LOB Lab is for education and research. It is not connected to a broker or venue
+and must not be used to route live orders or make real-money decisions.
+
+## What is implemented
+
+- Limit and market orders; GTC and IOC handling.
+- Buy and sell books with price priority and FIFO time priority at each level.
+- Crossing, partial fills, multi-level market sweeps, cancellation, and expiry.
+- Exact decimal prices, quantities, cash, inventory, fees, and realized PnL.
+- Configurable maker/taker fees and optional price-tick validation.
+- Quantity-ahead queue position; aggregated depth; best bid/ask, spread,
+  midprice, microprice, and trade prints.
+- Explicit timezone-aware event times and rejection of backwards timestamps.
+- Trade and top-of-book quote loading from CSV; optional Parquet via Pandas.
+- UTC timestamp normalization, decimal field validation, symbol/side
+  normalization, duplicate handling, stable sorting, and data-quality counts.
+- Seeded synthetic top-of-book and trade events for offline examples.
+- A broad pytest suite across matching and market-data behavior.
+- Separate event, observation, order-arrival, cancellation, and expiry times
+  in deterministic replay, with no future events in agent context.
+- TWAP, ex-ante VWAP, participation, momentum, mean-reversion, and
+  inventory-limited market-making baselines.
+- Implementation shortfall, fill/slippage/impact proxy, turnover, fees,
+  inventory risk, PnL/drawdown analytics, plots, and report outputs.
+- Optional Gymnasium execution task and PPO training example.
+
+## Architecture
+
+```text
+lob_lab/
+  config.py          Engine fee/tick configuration
+  engine.py          Matching, cancellation, expiry, queue, and snapshots
+  logging_config.py  Opt-in standard-library logging setup
+  models.py          Orders, fills, trade prints, levels, snapshots, accounts
+  market_data.py     Normalized events, CSV/Parquet loaders, quality reports
+  synthetic.py       Seeded synthetic quote/trade event generation
+  replay.py          Latency-aware event replay and top-of-book execution model
+  strategies.py      Six configurable non-RL strategy baselines
+  analytics.py       TCA, portfolio metrics, plots, CSV/JSON/Markdown reports
+  rl_env.py          Optional Gymnasium execution environment and baseline
+tests/
+  test_matching_engine.py
+  test_market_data.py
+  test_replay.py
+  test_strategies.py
+  test_analytics.py
+  test_rl_env.py
+```
+
+`MatchingEngine` is the single-threaded coordinator. It stores a deque per
+price level, selects the best contra price, and consumes orders FIFO. Incoming
+crossing orders are takers and execute at the resting maker's price. Every fill
+updates both participants' cash and inventory, charges configured fees, and
+appends a fill and public trade print. Snapshot values are derived from current
+displayed orders only.
+
+See [docs/matching.md](docs/matching.md) for behavior and known simplifications.
+
+## Requirements and installation
+
+- Python 3.11 or newer
+- Git (optional; useful for local version control)
+
+From this directory:
+
+```bash
+python -m venv .venv
+# Windows PowerShell:
+.venv\Scripts\Activate.ps1
+# macOS/Linux:
+# source .venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install -e ".[dev]"
+# Optional Parquet, plotting, and Gymnasium support:
+# python -m pip install -e ".[dev,data,research,rl]"
+# Optional PPO training support:
+# python -m pip install -e ".[rl-train]"
+```
+
+The matching engine itself uses only the Python standard library. Pytest is a
+development dependency. Parquet ingestion uses optional Pandas and PyArrow;
+CSV loading and synthetic events do not require them. Plotting uses optional
+Matplotlib. Gymnasium and Stable-Baselines3 are optional RL dependencies.
+
+## Quickstart
+
+```python
+from datetime import datetime, timezone
+from decimal import Decimal
+
+from lob_lab import EngineConfig, MatchingEngine, Order, Side
+
+now = datetime.now(timezone.utc)
+engine = MatchingEngine(EngineConfig(maker_fee_bps=Decimal("1"), taker_fee_bps=Decimal("2")))
+
+engine.submit(Order("ask-1", "maker", Side.SELL, "2", price="100"), now)
+result = engine.submit(
+    Order("buy-1", "researcher", Side.BUY, "1", price="101"), now
+)
+
+print(result.fills[0].price)          # 100, the resting ask price
+print(result.fills[0].quantity)       # 1
+print(engine.snapshot(now).best_ask)   # 100; one unit remains offered
+print(engine.account("researcher").to_dict())
+```
+
+Run the executable version of this demo with `python examples/quickstart.py`
+from this directory. It prints the fill price, remaining ask, and buyer ledger.
+
+For normalized events and deterministic synthetic data, run
+`python examples/data_quickstart.py`.
+
+For a one-order replay demonstration, run `python examples/replay_quickstart.py`.
+
+Run a same-data TWAP/VWAP/participation comparison and create its research
+report with:
+
+```bash
+python examples/run_synthetic_comparison.py --seed 17
+```
+
+This writes CSV, JSON, Markdown, and PNG outputs to
+`reports/synthetic_comparison/`. Run the optional PPO example after installing
+the `rl-train` extra:
+
+```bash
+python scripts/train_ppo.py --timesteps 20000 --seed 17
+```
+
+The committed [sample report](reports/synthetic_comparison/research_report.md)
+and [summary CSV](reports/synthetic_comparison/summary.csv) were generated with
+seed 17. The charts and raw fill output are in the same folder.
+
+## Tests
+
+```bash
+python -m pytest
+```
+
+To include a coverage summary:
+
+```bash
+python -m pytest --cov=lob_lab --cov-report=term-missing
+```
+
+Tests cover matching and accounting, data normalization and quality policies,
+no-lookahead replay timing and costs, baseline strategy schedules and limits,
+TCA/report output, and Gymnasium behavior when the `rl` extra is installed.
+
+## Execution and accounting assumptions
+
+- One instrument and one continuous book per `MatchingEngine` instance.
+- All submitted orders are visible; there are no hidden or iceberg quantities.
+- Market and IOC remainders cancel immediately. GTC limit remainders rest.
+- Expiry is exclusive: an order is unavailable at `timestamp >= expires_at`.
+- Fills occur at the resting order's limit price.
+- Maker and taker fees are non-negative basis points applied to gross notional
+  and charged separately to both sides.
+- Accounts may become short or have negative cash; there is no margin, credit,
+  collateral, or buying-power control.
+- There is no self-trade prevention, exchange auction, halt, queue-jump,
+  matching latency, or network concurrency model.
+- The matching engine account's realized PnL tracks position closures. Replay
+  separately marks open inventory to the latest available quote midpoint.
+- Historical replay has only top-of-book displayed size. Aggressive orders
+  cannot sweep deeper levels; passive queue-ahead is estimated from displayed
+  best-level size and public trade prints.
+- Market-data latency, order latency, fees, and slippage are user-configured
+  assumptions. Jitter is seeded; it is not a calibrated latency distribution.
+- VWAP uses a preconfigured volume curve. It does not use future realized
+  volume. The market-impact proxy is post-trade and excluded from agent input.
+- The RL environment is a simplified synthetic execution task. PPO output can
+  be unstable or overfit and must be compared with the supplied baseline.
+
+These are simulation assumptions, not claims about any particular venue.
+
+## Roadmap
+
+The original seven milestones are implemented. Next steps include full-depth
+order-event replay, calibrated queue/latency models, exchange-specific
+matching rules, richer risk limits, benchmarked performance optimization,
+more rigorous walk-forward experiments, and expanded data provenance tools.
+
+## Research integrity
+
+Later backtests must enforce event-time availability, account for fees and
+execution assumptions, and report train/validation/test boundaries. A backtest
+is not proof of future profitability; synthetic results cannot establish a
+tradable edge. Any real-data study should document data provenance, venue rules,
+survivorship/selection effects, and limitations.
+
+The example report is a software demonstration on seeded synthetic events.
+Its strategy metrics are not market evidence. Strategy parameters are not
+optimized against a held-out real dataset in this repository.
+
+## Contributing
+
+Issues and pull requests are welcome. Please add a test for each behavioral
+change and document any assumptions that affect fills or reported performance.
+This project does not accept live brokerage credentials or real-money
+execution features as part of the research simulator.
+
+## License
+
+MIT; see [LICENSE](LICENSE).
