@@ -41,6 +41,12 @@ from .replay import (
     ReplayResult,
     ReplaySimulator,
 )
+from .datasets import (
+    DatasetProvenance,
+    FileProvenance,
+    MarketDataset,
+    load_dataset,
+)
 from .synthetic import SyntheticConfig, generate_synthetic_events
 from .strategies import (
     MarketMakingConfig,
@@ -155,6 +161,10 @@ __all__ = [
     "run_walk_forward",
     "write_rolling_walk_forward_report",
     "write_walk_forward_report",
+    "DatasetProvenance",
+    "FileProvenance",
+    "MarketDataset",
+    "load_dataset",
     "SyntheticConfig",
     "generate_synthetic_events",
     "analyze_experiment",

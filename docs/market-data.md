@@ -46,6 +46,29 @@ optional extra with `python -m pip install -e ".[data]"`; PyArrow is included
 as the default engine. CSV and synthetic generation have no third-party data
 dependencies.
 
+## Evaluation datasets and provenance
+
+`load_dataset` combines a quote file with an optional trade file, applies the
+same `LoadOptions` to both, and returns a `MarketDataset` with a merged,
+time-ordered stream and a `DatasetProvenance` record:
+
+```python
+from lob_lab import load_dataset
+
+dataset = load_dataset("quotes.csv", "trades.csv", symbol="AAPL")
+print(dataset.provenance.to_dict())
+result = run_walk_forward(config, families, dataset.event_source())
+```
+
+The provenance record holds the path as supplied (so relative paths keep
+reports portable), format, SHA-256 and byte size, rows read and accepted, and
+the loader's quality counters for each file, plus the symbol, event count, first
+and last timestamp, normalization policies, column mapping, and a SHA-256 of the
+normalized stream. Walk-forward configs accept `provenance=` so the JSON and
+Markdown outputs carry this audit trail. See
+[walk-forward.md](walk-forward.md#running-on-recorded-data) for the evaluation
+side.
+
 ## Synthetic stream
 
 `generate_synthetic_events(SyntheticConfig(...))` uses a local `random.Random`

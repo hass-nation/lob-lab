@@ -23,6 +23,7 @@ from pathlib import Path
 from typing import Callable, Iterable, Mapping, Sequence
 
 from .analytics import analyze_experiment
+from .datasets import DatasetProvenance
 from .market_data import EventType, MarketEvent
 from .models import Side, as_decimal
 from .replay import ReplayAgent, ReplayConfig, ReplaySimulator
@@ -292,6 +293,7 @@ class WalkForwardConfig:
     impact_horizon_ms: int = 1000
     selection_metric: str = "implementation_shortfall_bps"
     data_source: str = "unspecified market event source"
+    provenance: DatasetProvenance | None = None
 
     def __post_init__(self) -> None:
         side, target, seeds = _normalize_evaluation_inputs(
@@ -303,6 +305,10 @@ class WalkForwardConfig:
         _check_reporting_assumptions(
             self.impact_horizon_ms, self.selection_metric, self.data_source
         )
+        if self.provenance is not None and not isinstance(
+            self.provenance, DatasetProvenance
+        ):
+            raise ValueError("provenance must be a DatasetProvenance or None")
 
 
 @dataclass(frozen=True, slots=True)
@@ -436,6 +442,7 @@ class WalkForwardResult:
                 "impact_horizon_ms": config.impact_horizon_ms,
                 "replay": _replay_dict(config.replay),
             },
+            "provenance": _provenance_dict(config.provenance),
             "partitions": [item.to_dict() for item in self.partitions],
             "strategies": [
                 {
@@ -768,6 +775,8 @@ def _markdown_report(result: WalkForwardResult) -> str:
     if variable:
         lines.append("")
         lines.append("*Event counts vary by seed for at least one segment.")
+    if config.provenance is not None:
+        lines.extend(_provenance_section(config.provenance))
     lines.extend(
         [
             "",
@@ -875,6 +884,48 @@ def _results_header() -> str:
 
 def _results_separator() -> str:
     return "|---|---:|---:|---:|---:|---:|---:|---:|"
+
+
+def _provenance_dict(
+    provenance: DatasetProvenance | None,
+) -> dict[str, object] | None:
+    return None if provenance is None else provenance.to_dict()
+
+
+def _provenance_section(provenance: DatasetProvenance) -> list[str]:
+    """Render the recorded-input audit trail shared by both reports."""
+    policies = provenance.load_options
+    lines = [
+        "",
+        "## Data provenance",
+        "",
+        f"- Symbol: {provenance.symbol}",
+        f"- Normalized events: {provenance.event_count}",
+        f"- Event window: {provenance.first_timestamp.isoformat()} to "
+        f"{provenance.last_timestamp.isoformat()}",
+        f"- Event stream SHA-256: `{provenance.events_sha256}`",
+        f"- Load policies: missing={policies.get('missing')}, "
+        f"invalid={policies.get('invalid')}, duplicates={policies.get('duplicates')}, "
+        f"out_of_order={policies.get('out_of_order')}, "
+        f"epoch_unit={policies.get('epoch_unit')}, "
+        f"symbol_filter={policies.get('symbol_filter')}",
+        "- Recorded events are identical for every seed; seeds vary seeded replay "
+        "latency jitter only, so runs coincide when jitter cannot change a fill.",
+        "",
+        "| Role | Path | Format | SHA-256 | Rows read | Rows accepted | "
+        "Dropped missing / invalid / duplicate |",
+        "|---|---|---|---|---:|---:|---:|",
+    ]
+    for item in provenance.files:
+        lines.append(
+            f"| {item.role} | {item.path} | {item.format} | `{item.sha256[:16]}` | "
+            f"{item.rows_read} | {item.rows_accepted} | {item.missing_rows_dropped} / "
+            f"{item.invalid_rows_dropped} / {item.duplicates_removed} |"
+        )
+    if provenance.notes:
+        lines.append("")
+        lines.extend(f"- {note}" for note in provenance.notes)
+    return lines
 
 
 def _cost_lines(replay: ReplayConfig) -> list[str]:
@@ -1031,6 +1082,7 @@ class RollingWalkForwardConfig:
     impact_horizon_ms: int = 1000
     selection_metric: str = "implementation_shortfall_bps"
     data_source: str = "unspecified market event source"
+    provenance: DatasetProvenance | None = None
 
     def __post_init__(self) -> None:
         side, target, seeds = _normalize_evaluation_inputs(
@@ -1042,6 +1094,10 @@ class RollingWalkForwardConfig:
         _check_reporting_assumptions(
             self.impact_horizon_ms, self.selection_metric, self.data_source
         )
+        if self.provenance is not None and not isinstance(
+            self.provenance, DatasetProvenance
+        ):
+            raise ValueError("provenance must be a DatasetProvenance or None")
 
     def for_split(self, split: WalkForwardSplit) -> WalkForwardConfig:
         """Build the single-split configuration used for one fold."""
@@ -1054,6 +1110,7 @@ class RollingWalkForwardConfig:
             impact_horizon_ms=self.impact_horizon_ms,
             selection_metric=self.selection_metric,
             data_source=self.data_source,
+            provenance=self.provenance,
         )
 
 
@@ -1163,6 +1220,7 @@ class RollingWalkForwardResult:
                 "impact_horizon_ms": config.impact_horizon_ms,
                 "replay": _replay_dict(config.replay),
             },
+            "provenance": _provenance_dict(config.provenance),
             "folds": [_fold_dict(fold) for fold in self.folds],
             "out_of_sample": [dict(item) for item in self.out_of_sample()],
             "runs": [
@@ -1267,6 +1325,8 @@ def _rolling_markdown_report(result: RollingWalkForwardResult) -> str:
             f"{_ts(fold.split.test.start)} - {_ts(fold.split.test.end)} | "
             f"{counts['train']} / {counts['validation']} / {counts['test']} |"
         )
+    if config.provenance is not None:
+        lines.extend(_provenance_section(config.provenance))
     lines.extend(
         [
             "",

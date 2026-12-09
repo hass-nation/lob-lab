@@ -10,6 +10,11 @@
   `write_rolling_walk_forward_report`): several consecutive windows that refit
   parameters per fold and aggregate disjoint held-out test windows into one
   out-of-sample summary.
+- Added `lob_lab.datasets.load_dataset`: loads recorded quote/trade CSV or
+  Parquet files, merges them into one ordered stream, and records per-file
+  SHA-256, row and quality counts, normalization policies, and a normalized
+  event-stream hash. Walk-forward and rolling configs accept `provenance=`, and
+  both reports render it under "Data provenance".
 - Added `estimate_volume_profile` for fitting an ex-ante volume curve on the
   train segment only.
 - Added `examples/run_walk_forward.py`, `docs/walk-forward.md`, and

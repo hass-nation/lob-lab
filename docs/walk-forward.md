@@ -51,6 +51,13 @@ Seeds control the replay RNG (latency jitter) and, when the source is synthetic,
 the generated price path. `WalkForwardConfig.seeds` is replayed in order, and
 every per-seed record appears in the output.
 
+Seeds are a sampling dimension, not a guarantee of different outcomes. When
+jitter is small relative to event spacing and to schedule boundaries, every
+seed can reproduce identical fills; the sample dataset report shows exactly
+that at 1 ms jitter. That is expected, and the per-seed records make it visible
+rather than hiding it behind an average. Widen the jitter or the event
+density if you need seeds to probe execution-path variance.
+
 ## Metrics
 
 Metrics come from the existing `analytics` module, so the workflow adds no new
@@ -125,6 +132,45 @@ so they are not independent samples.
 `rolling_walk_forward_report.md` with a fold table, per-fold selections,
 per-fold held-out results, and the aggregate table.
 
+## Running on recorded data
+
+`lob_lab.datasets.load_dataset` wraps the CSV/Parquet loaders, merges quotes and
+trades into one ordered stream, and records provenance:
+
+```python
+from lob_lab import WalkForwardConfig, load_dataset, run_walk_forward
+
+dataset = load_dataset("data/quotes.csv", "data/trades.csv", symbol="AAPL")
+config = WalkForwardConfig(
+    split=split,
+    side=Side.BUY,
+    target_quantity=100,
+    seeds=(1, 2, 3),
+    data_source="AAPL recorded sample",
+    provenance=dataset.provenance,
+)
+result = run_walk_forward(config, families, dataset.event_source())
+```
+
+Recorded per file: the path exactly as supplied, format, SHA-256 and byte size,
+rows read and accepted, and missing/invalid/duplicate/out-of-order/symbol-filter
+counts. Recorded per dataset: symbol, event count, first and last timestamp, the
+normalization policies and column mapping, and a SHA-256 of the normalized
+stream. Both report writers render this as a "Data provenance" section and both
+JSON documents store it under `provenance`.
+
+Rules worth knowing:
+
+- Files containing multiple symbols are rejected unless `symbol=` selects one.
+  `symbol` takes precedence over `LoadOptions.symbol_filter`.
+- A dataset needs at least one quote event; replay has no benchmark or touch
+  without quotes.
+- At equal timestamps quotes are ordered before trades, and each file's row
+  order is otherwise preserved, so the merged stream is deterministic.
+- `event_source()` ignores the seed. With recorded data, seeds vary seeded
+  replay latency jitter only, so multi-seed runs measure execution-path
+  variance rather than data variance. This is stated in the report.
+
 ## Command
 
 ```bash
@@ -142,6 +188,15 @@ python examples/run_rolling_walk_forward.py --seeds 17 23 29 --folds 3
 ```
 
 Outputs land in `reports/rolling_walk_forward/`.
+
+For recorded inputs (or a generated CSV pair when `--quotes` is omitted):
+
+```bash
+python examples/run_dataset_walk_forward.py \
+    --quotes data/quotes.csv --trades data/trades.csv --symbol AAPL
+```
+
+Outputs land in `reports/dataset_walk_forward/`.
 
 ## Limitations
 

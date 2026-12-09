@@ -39,6 +39,9 @@ and must not be used to route live orders or make real-money decisions.
   JSON/Markdown reports that separate validation from test results.
 - Rolling folds repeat that workflow across several windows and aggregate
   disjoint held-out test results into one out-of-sample summary.
+- `load_dataset` records provenance for recorded CSV/Parquet inputs: per-file
+  SHA-256 and row/quality counts, normalization policies, column mapping, and a
+  hash of the normalized event stream, all embedded in the JSON and reports.
 - Optional Gymnasium execution task and PPO training example.
 
 ## Architecture
@@ -50,6 +53,7 @@ lob_lab/
   logging_config.py  Opt-in standard-library logging setup
   models.py          Orders, fills, trade prints, levels, snapshots, accounts
   market_data.py     Normalized events, CSV/Parquet loaders, quality reports
+  datasets.py        Recorded quote/trade datasets and provenance
   synthetic.py       Seeded synthetic quote/trade event generation
   replay.py          Latency-aware event replay and top-of-book execution model
   strategies.py      Six configurable non-RL strategy baselines
@@ -65,6 +69,7 @@ tests/
   test_rl_env.py
   test_walkforward.py
   test_rolling_walkforward.py
+  test_datasets.py
 ```
 
 `MatchingEngine` is the single-threaded coordinator. It stores a deque per
@@ -169,6 +174,20 @@ python examples/run_rolling_walk_forward.py --seeds 17 23 29 --folds 3
 This writes `rolling_walk_forward.json` and `rolling_walk_forward_report.md` to
 `reports/rolling_walk_forward/`, including the parameters selected in each fold
 and the minimum, mean, and maximum fold result.
+
+To evaluate recorded files instead of generated events, point the dataset
+example at quote and optional trade data:
+
+```bash
+python examples/run_dataset_walk_forward.py \
+    --quotes data/quotes.csv --trades data/trades.csv --symbol AAPL
+```
+
+Without `--quotes` the example writes a synthetic CSV pair and evaluates that,
+so the ingestion and provenance path is runnable copy-paste. The report records
+input paths, file hashes, row counts, normalization policies, and the hash of
+the normalized stream. Seeds cannot change recorded data: they vary replay
+latency jitter only.
 
 The committed [sample report](reports/synthetic_comparison/research_report.md)
 and [summary CSV](reports/synthetic_comparison/summary.csv) were generated with
