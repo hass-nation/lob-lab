@@ -33,6 +33,7 @@ from lob_lab import (
 
 INTERVAL_MS = SyntheticConfig().interval_ms
 START = SyntheticConfig().start
+BUCKETS = (5, 10, 20)
 
 
 def build_split(events: int) -> WalkForwardSplit:
@@ -63,7 +64,15 @@ def main() -> None:
     def event_source(seed: int):
         return generate_synthetic_events(SyntheticConfig(n_events=args.events, seed=seed))
 
-    profiles: dict[tuple[int, int], tuple[Decimal, ...]] = {}
+    # Fit the VWAP curve on each seed's train segment only, then reuse it
+    # unchanged on validation and test so it cannot see later data.
+    profiles = {
+        (seed, buckets): estimate_volume_profile(
+            partition_events(event_source(seed), split)["train"], buckets
+        )
+        for seed in args.seeds
+        for buckets in BUCKETS
+    }
 
     def twap_factory(segment: Segment, parameters, seed: int):
         return TWAPStrategy(
@@ -77,13 +86,9 @@ def main() -> None:
         )
 
     def vwap_factory(segment: Segment, parameters, seed: int):
-        buckets = int(parameters["buckets"])
-        key = (seed, buckets)
-        if key not in profiles:
-            train_events = partition_events(event_source(seed), split)["train"]
-            profiles[key] = estimate_volume_profile(train_events, buckets)
+        curve = profiles[(seed, int(parameters["buckets"]))]
         return VWAPStrategy(
-            VWAPConfig(Side.BUY, target, segment.start, segment.end, profiles[key])
+            VWAPConfig(Side.BUY, target, segment.start, segment.end, curve)
         )
 
     def participation_factory(segment: Segment, parameters, seed: int):
@@ -105,7 +110,7 @@ def main() -> None:
         StrategyFamily(
             name="VWAP (train volume profile)",
             factory=vwap_factory,
-            parameter_sets=tuple({"buckets": buckets} for buckets in (5, 10, 20)),
+            parameter_sets=tuple({"buckets": buckets} for buckets in BUCKETS),
         ),
         StrategyFamily(
             name="Participation",

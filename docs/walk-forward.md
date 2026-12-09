@@ -177,9 +177,9 @@ Rules worth knowing:
 python examples/run_walk_forward.py --seeds 17 23 29
 ```
 
-Outputs land in `reports/walk_forward/`. The example compares TWAP, a VWAP
-curve fitted on the train segment, and a participation schedule across three
-parameter candidates each.
+Outputs land in `reports/walk_forward/`. The example compares TWAP (three slice
+counts), a VWAP curve fitted on the train segment (three bucket counts), and a
+participation schedule (two rates).
 
 For rolling folds:
 
@@ -196,7 +196,9 @@ python examples/run_dataset_walk_forward.py \
     --quotes data/quotes.csv --trades data/trades.csv --symbol AAPL
 ```
 
-Outputs land in `reports/dataset_walk_forward/`.
+Outputs land in `reports/dataset_walk_forward/`. The generated CSV pair is
+written on every run and is deliberately not committed: it is derived output,
+so the report pins its SHA-256 and the example reproduces the same bytes.
 
 ## Limitations
 

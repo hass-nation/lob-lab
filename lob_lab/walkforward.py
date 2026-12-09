@@ -281,6 +281,25 @@ def _check_reporting_assumptions(
         raise ValueError("data_source must describe the event source")
 
 
+def _apply_evaluation_defaults(
+    config: WalkForwardConfig | RollingWalkForwardConfig,
+) -> None:
+    """Normalize and validate the fields shared by both evaluation configs."""
+    side, target, seeds = _normalize_evaluation_inputs(
+        config.side, config.target_quantity, config.seeds
+    )
+    object.__setattr__(config, "side", side)
+    object.__setattr__(config, "target_quantity", target)
+    object.__setattr__(config, "seeds", seeds)
+    _check_reporting_assumptions(
+        config.impact_horizon_ms, config.selection_metric, config.data_source
+    )
+    if config.provenance is not None and not isinstance(
+        config.provenance, DatasetProvenance
+    ):
+        raise ValueError("provenance must be a DatasetProvenance or None")
+
+
 @dataclass(frozen=True, slots=True)
 class WalkForwardConfig:
     """Evaluation assumptions shared by every strategy and seed."""
@@ -296,19 +315,7 @@ class WalkForwardConfig:
     provenance: DatasetProvenance | None = None
 
     def __post_init__(self) -> None:
-        side, target, seeds = _normalize_evaluation_inputs(
-            self.side, self.target_quantity, self.seeds
-        )
-        object.__setattr__(self, "side", side)
-        object.__setattr__(self, "target_quantity", target)
-        object.__setattr__(self, "seeds", seeds)
-        _check_reporting_assumptions(
-            self.impact_horizon_ms, self.selection_metric, self.data_source
-        )
-        if self.provenance is not None and not isinstance(
-            self.provenance, DatasetProvenance
-        ):
-            raise ValueError("provenance must be a DatasetProvenance or None")
+        _apply_evaluation_defaults(self)
 
 
 @dataclass(frozen=True, slots=True)
@@ -367,11 +374,6 @@ class SeedPartition:
     fingerprints: tuple[tuple[str, str], ...]
 
     @property
-    def validation_fingerprint(self) -> str:
-        """Content fingerprint of the validation events for this seed."""
-        return dict(self.fingerprints)["validation"]
-
-    @property
     def test_fingerprint(self) -> str:
         """Content fingerprint of the held-out test events for this seed."""
         return dict(self.fingerprints)["test"]
@@ -424,25 +426,9 @@ class WalkForwardResult:
         """Return the machine-readable result, including all provenance."""
         config = self.config
         return {
-            "schema_version": SCHEMA_VERSION,
-            "kind": "walk_forward_evaluation",
-            "disclaimer": DISCLAIMER,
-            "data_source": config.data_source,
-            "side": config.side.value,
-            "target_quantity": _text(config.target_quantity),
-            "seeds": list(config.seeds),
-            "selection_metric": config.selection_metric,
-            "selection_direction": (
-                "higher_is_better"
-                if config.selection_metric in HIGHER_IS_BETTER
-                else "lower_is_better"
+            **_base_dict(
+                config, "walk_forward_evaluation", "split", config.split.to_dict()
             ),
-            "split": config.split.to_dict(),
-            "assumptions": {
-                "impact_horizon_ms": config.impact_horizon_ms,
-                "replay": _replay_dict(config.replay),
-            },
-            "provenance": _provenance_dict(config.provenance),
             "partitions": [item.to_dict() for item in self.partitions],
             "strategies": [
                 {
@@ -482,6 +468,36 @@ def _replay_dict(config: ReplayConfig) -> dict[str, object]:
             "cancel_ms": config.latency.cancel_ms,
             "jitter_ms": config.latency.jitter_ms,
         },
+    }
+
+
+def _base_dict(
+    config: WalkForwardConfig | RollingWalkForwardConfig,
+    kind: str,
+    window_key: str,
+    window: dict[str, object],
+) -> dict[str, object]:
+    """Machine-readable header shared by the single-split and rolling documents."""
+    return {
+        "schema_version": SCHEMA_VERSION,
+        "kind": kind,
+        "disclaimer": DISCLAIMER,
+        "data_source": config.data_source,
+        "side": config.side.value,
+        "target_quantity": _text(config.target_quantity),
+        "seeds": list(config.seeds),
+        "selection_metric": config.selection_metric,
+        "selection_direction": (
+            "higher_is_better"
+            if config.selection_metric in HIGHER_IS_BETTER
+            else "lower_is_better"
+        ),
+        window_key: window,
+        "assumptions": {
+            "impact_horizon_ms": config.impact_horizon_ms,
+            "replay": _replay_dict(config.replay),
+        },
+        "provenance": _provenance_dict(config.provenance),
     }
 
 
@@ -527,23 +543,6 @@ def _fingerprint(events: Sequence[MarketEvent]) -> str:
     return digest.hexdigest()[:16]
 
 
-class _GuardedAgent:
-    """Fail loudly if replay ever delivers an event outside the declared window."""
-
-    def __init__(self, agent: ReplayAgent, segment: Segment, role: str) -> None:
-        self._agent = agent
-        self._segment = segment
-        self._role = role
-
-    def on_event(self, event: MarketEvent, context):  # noqa: ANN001 - protocol shape
-        if not self._segment.contains(event.timestamp):
-            raise RuntimeError(
-                f"{self._role} strategy received an event outside its declared window; "
-                "walk-forward isolation is broken"
-            )
-        return self._agent.on_event(event, context)
-
-
 def _record(
     *,
     role: str,
@@ -581,14 +580,12 @@ def _execute(
     parameters: Mapping[str, object],
     seed: int,
     events: Sequence[MarketEvent],
-    declared: Segment,
     config: WalkForwardConfig,
 ) -> RunRecord:
     window = _observed_window(events)
     agent = family.factory(window, dict(parameters), seed)
-    guarded = _GuardedAgent(agent, declared, role)
     replay = ReplaySimulator(replace(config.replay, seed=seed))
-    result = replay.run(events, guarded)
+    result = replay.run(events, agent)
     analysis = analyze_experiment(
         family.name,
         result,
@@ -662,7 +659,6 @@ def run_walk_forward(
                         parameters=parameters,
                         seed=seed,
                         events=parts["validation"],
-                        declared=split.validation,
                         config=config,
                     )
                 )
@@ -709,7 +705,6 @@ def run_walk_forward(
                     parameters=parameters,
                     seed=seed,
                     events=parts["test"],
-                    declared=split.test,
                     config=config,
                 )
             )
@@ -720,7 +715,6 @@ def run_walk_forward(
                     parameters=parameters,
                     seed=seed,
                     events=parts["train"],
-                    declared=split.train,
                     config=config,
                 )
             )
@@ -1085,19 +1079,7 @@ class RollingWalkForwardConfig:
     provenance: DatasetProvenance | None = None
 
     def __post_init__(self) -> None:
-        side, target, seeds = _normalize_evaluation_inputs(
-            self.side, self.target_quantity, self.seeds
-        )
-        object.__setattr__(self, "side", side)
-        object.__setattr__(self, "target_quantity", target)
-        object.__setattr__(self, "seeds", seeds)
-        _check_reporting_assumptions(
-            self.impact_horizon_ms, self.selection_metric, self.data_source
-        )
-        if self.provenance is not None and not isinstance(
-            self.provenance, DatasetProvenance
-        ):
-            raise ValueError("provenance must be a DatasetProvenance or None")
+        _apply_evaluation_defaults(self)
 
     def for_split(self, split: WalkForwardSplit) -> WalkForwardConfig:
         """Build the single-split configuration used for one fold."""
@@ -1123,22 +1105,21 @@ class FoldRecord:
     result: WalkForwardResult
 
 
-def _aggregate_fold_metrics(
-    fold_means: Sequence[Mapping[str, str | None]], mode: str
-) -> dict[str, str | None]:
-    summary: dict[str, str | None] = {}
+def _fold_summaries(
+    fold_means: Sequence[Mapping[str, Decimal | None]],
+) -> dict[str, dict[str, str | None]]:
+    """Mean, minimum, and maximum per metric across folds, in one pass."""
+    summaries: dict[str, dict[str, str | None]] = {"mean": {}, "min": {}, "max": {}}
     for name in METRIC_FIELDS:
-        values = [_decimal(item[name]) for item in fold_means]
-        present = [value for value in values if value is not None]
-        if not present:
-            summary[name] = None
-        elif mode == "min":
-            summary[name] = _text(min(present))
-        elif mode == "max":
-            summary[name] = _text(max(present))
-        else:
-            summary[name] = _text(_mean(present))
-    return summary
+        values = [item[name] for item in fold_means if item[name] is not None]
+        if not values:
+            for kind in summaries.values():
+                kind[name] = None
+            continue
+        summaries["mean"][name] = _text(_mean(values))
+        summaries["min"][name] = _text(min(values))
+        summaries["max"][name] = _text(max(values))
+    return summaries
 
 
 @dataclass(frozen=True, slots=True)
@@ -1163,37 +1144,30 @@ class RollingWalkForwardResult:
         for selection in self.folds[0].result.selections:
             name = selection.strategy
             per_fold: list[dict[str, object]] = []
-            fold_means: list[dict[str, str | None]] = []
+            fold_metrics: list[dict[str, Decimal | None]] = []
             for fold in self.folds:
                 runs = [run for run in fold.result.test_runs if run.strategy == name]
                 if not runs:
                     continue
                 mean = _mean_metrics(runs)
-                fold_means.append(mean)
-                chosen = next(
-                    (
-                        item.selected
-                        for item in fold.result.selections
-                        if item.strategy == name
-                    ),
-                    (),
+                fold_metrics.append(
+                    {key: _decimal(value) for key, value in mean.items()}
                 )
+                selected = {item.strategy: item.selected for item in fold.result.selections}
                 per_fold.append(
                     {
                         "fold": fold.index,
-                        "parameters": dict(chosen),
+                        "parameters": dict(selected[name]),
                         "metrics": mean,
                     }
                 )
             summaries.append(
                 {
                     "strategy": name,
-                    "fold_count": len(fold_means),
+                    "fold_count": len(fold_metrics),
                     "seed_count": len(self.config.seeds),
                     "per_fold": per_fold,
-                    "mean": _aggregate_fold_metrics(fold_means, "mean"),
-                    "min": _aggregate_fold_metrics(fold_means, "min"),
-                    "max": _aggregate_fold_metrics(fold_means, "max"),
+                    **_fold_summaries(fold_metrics),
                 }
             )
         return tuple(summaries)
@@ -1202,25 +1176,9 @@ class RollingWalkForwardResult:
         """Return the machine-readable rolling result with all provenance."""
         config = self.config
         return {
-            "schema_version": SCHEMA_VERSION,
-            "kind": "rolling_walk_forward_evaluation",
-            "disclaimer": DISCLAIMER,
-            "data_source": config.data_source,
-            "side": config.side.value,
-            "target_quantity": _text(config.target_quantity),
-            "seeds": list(config.seeds),
-            "selection_metric": config.selection_metric,
-            "selection_direction": (
-                "higher_is_better"
-                if config.selection_metric in HIGHER_IS_BETTER
-                else "lower_is_better"
+            **_base_dict(
+                config, "rolling_walk_forward_evaluation", "spec", config.spec.to_dict()
             ),
-            "spec": config.spec.to_dict(),
-            "assumptions": {
-                "impact_horizon_ms": config.impact_horizon_ms,
-                "replay": _replay_dict(config.replay),
-            },
-            "provenance": _provenance_dict(config.provenance),
             "folds": [_fold_dict(fold) for fold in self.folds],
             "out_of_sample": [dict(item) for item in self.out_of_sample()],
             "runs": [

@@ -184,7 +184,9 @@ python examples/run_dataset_walk_forward.py \
 ```
 
 Without `--quotes` the example writes a synthetic CSV pair and evaluates that,
-so the ingestion and provenance path is runnable copy-paste. The report records
+so the ingestion and provenance path is runnable copy-paste. That pair is
+generated output, so it is not committed; the report pins its SHA-256 instead,
+and re-running the example reproduces it byte for byte. The report records
 input paths, file hashes, row counts, normalization policies, and the hash of
 the normalized stream. Seeds cannot change recorded data: they vary replay
 latency jitter only.

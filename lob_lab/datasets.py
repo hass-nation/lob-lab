@@ -243,6 +243,13 @@ def load_dataset(
             "No trade file was supplied; strategies that need trade prints "
             "(for example participation) will not receive any."
         )
+    column_mapping = [
+        ("quotes", _columns_tuple(**asdict(quote_columns or QuoteColumns())))
+    ]
+    if trades is not None:
+        column_mapping.append(
+            ("trades", _columns_tuple(**asdict(trade_columns or TradeColumns())))
+        )
     provenance = DatasetProvenance(
         files=tuple(files),
         symbol=next(iter(symbols)),
@@ -251,16 +258,7 @@ def load_dataset(
         last_timestamp=ordered[-1].timestamp,
         events_sha256=_hash_events(ordered),
         load_options=_options_dict(base_options),
-        column_mapping=(
-            (
-                "quotes",
-                _columns_tuple(**asdict(quote_columns or QuoteColumns())),
-            ),
-            (
-                "trades",
-                _columns_tuple(**asdict(trade_columns or TradeColumns())),
-            ),
-        ),
+        column_mapping=tuple(column_mapping),
         notes=tuple(dataset_notes),
     )
     return MarketDataset(events=ordered, provenance=provenance)
