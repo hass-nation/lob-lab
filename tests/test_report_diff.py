@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 
 from lob_lab._report_diff import diff_lines, presence_problem, unexpected_reports
+from lob_lab.report_schema import SCHEMA_VERSION
 
 
 def report(
@@ -12,13 +13,13 @@ def report(
     python: str = "3.12.10",
     platform: str = "Windows-11",
     commit: str | None = None,
-    version: str = "0.7.0",
+    version: str = "0.8.0",
     value: str = "1",
 ) -> bytes:
     """Build a minimal report document with overridable environment fields."""
     return json.dumps(
         {
-            "schema_version": 2,
+            "schema_version": SCHEMA_VERSION,
             "kind": "test_report",
             "code": {
                 "package": "lob-lab",
@@ -39,7 +40,7 @@ def test_environment_fields_do_not_count_as_drift() -> None:
 
 
 def test_package_version_is_drift() -> None:
-    assert diff_lines("report.json", report(), report(version="0.8.0"))
+    assert diff_lines("report.json", report(), report(version="0.7.0"))
 
 
 def test_changed_number_is_drift() -> None:

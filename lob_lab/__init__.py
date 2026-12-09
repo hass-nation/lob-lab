@@ -11,6 +11,19 @@ from .analytics import (
     plot_experiments,
     write_experiment_report,
 )
+from .calibration import (
+    BlockRuleCell,
+    CalibrationStudy,
+    CoverageRow,
+    block_rule_cells,
+    coverage_row,
+)
+from .capacity import (
+    CapacityPoint,
+    CapacityStudy,
+    run_capacity_study,
+    write_capacity_report,
+)
 from .config import EngineConfig
 from .datasets import (
     DatasetProvenance,
@@ -72,6 +85,18 @@ from .strategies import (
     VWAPStrategy,
 )
 from .synthetic import SyntheticConfig, generate_synthetic_events
+from .uncertainty import (
+    BOOTSTRAP_SEED,
+    CONFIDENCE,
+    RESAMPLES,
+    FillContribution,
+    RunShortfall,
+    ShortfallInterval,
+    bootstrap_shortfall_interval,
+    family_wise_lower_bound,
+    intervals_overlap,
+    point_shortfall_bps,
+)
 from .walkforward import (
     DISCLAIMER,
     CandidateScore,
@@ -82,6 +107,7 @@ from .walkforward import (
     RunRecord,
     Segment,
     SelectionRecord,
+    ShortfallSample,
     StrategyFamily,
     WalkForwardConfig,
     WalkForwardResult,
@@ -143,6 +169,25 @@ __all__ = [
     "TransactionCostAnalysis",
     "VWAPConfig",
     "VWAPStrategy",
+    "CapacityPoint",
+    "CapacityStudy",
+    "run_capacity_study",
+    "write_capacity_report",
+    "BlockRuleCell",
+    "CalibrationStudy",
+    "CoverageRow",
+    "block_rule_cells",
+    "coverage_row",
+    "BOOTSTRAP_SEED",
+    "CONFIDENCE",
+    "FillContribution",
+    "RESAMPLES",
+    "RunShortfall",
+    "ShortfallInterval",
+    "bootstrap_shortfall_interval",
+    "family_wise_lower_bound",
+    "intervals_overlap",
+    "point_shortfall_bps",
     "CandidateScore",
     "DISCLAIMER",
     "FoldRecord",
@@ -152,6 +197,7 @@ __all__ = [
     "RunRecord",
     "Segment",
     "SelectionRecord",
+    "ShortfallSample",
     "StrategyFamily",
     "WalkForwardConfig",
     "WalkForwardResult",

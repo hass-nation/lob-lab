@@ -36,7 +36,17 @@ and must not be used to route live orders or make real-money decisions.
   inventory risk, PnL/drawdown analytics, plots, and report outputs.
 - Chronological train/validation/test evaluation with validation-only parameter
   selection, a guarded held-out test replay, multi-seed reproducibility, and
-  JSON/Markdown reports that separate validation from test results.
+  JSON/Markdown reports that separate validation from test results. Reports
+  include a 95% bootstrap interval for implementation shortfall, the winner's
+  margin and a family-wise lower bound on it, an overlap flag, and an effective
+  path count so duplicated seeds cannot pass as independent evidence.
+- A capacity and size-sensitivity study that sweeps target quantity through the
+  same workflow and brackets the size where the shortfall interval clears a
+  stated budget, plus a seeded coverage and block-rule calibration report for
+  the interval itself.
+- `python -m lob_lab.compare a.json b.json` diffs two report documents leaf by
+  leaf, including interval bounds, margins, overlap flags and block sizes.
+  Exit code 0 means identical, 1 means differences, 2 means unreadable input.
 - Rolling folds repeat that workflow across several windows and aggregate
   disjoint held-out test results into one out-of-sample summary.
 - `load_dataset` records provenance for recorded CSV/Parquet inputs: per-file
@@ -59,6 +69,10 @@ lob_lab/
   strategies.py      Six configurable non-RL strategy baselines
   analytics.py       TCA, portfolio metrics, plots, CSV/JSON/Markdown reports
   walkforward.py     Split/rolling validation, isolated test replay, reports
+  uncertainty.py     Shortfall bootstrap, effective paths, family-wise bound
+  capacity.py        Target-size sweep and break-even bracketing
+  calibration.py     Seeded coverage and block-rule sensitivity study
+  compare.py         Leaf-by-leaf diff of two report documents
   rl_env.py          Optional Gymnasium execution environment and baseline
   _version.py        Package version single source
   code_provenance.py Package/interpreter/platform block embedded in reports
@@ -180,6 +194,19 @@ This writes `rolling_walk_forward.json` and `rolling_walk_forward_report.md` to
 `reports/rolling_walk_forward/`, including the parameters selected in each fold
 and the minimum, mean, and maximum fold result.
 
+To sweep target quantity through the same workflow and bracket the size where
+shortfall clears a budget, run:
+
+```bash
+python examples/run_capacity_study.py
+```
+
+This writes `capacity.json` and `capacity_report.md` to `reports/capacity/`.
+See [docs/capacity.md](docs/capacity.md). The interval calibration study is
+regenerated with `python scripts/calibrate_uncertainty.py` and writes
+`reports/uncertainty_calibration/`; its coverage table is summarised in
+[docs/walk-forward.md](docs/walk-forward.md).
+
 To evaluate recorded files instead of generated events, point the dataset
 example at quote and optional trade data:
 
@@ -209,6 +236,16 @@ the package version, Python, platform, and an optional `LOB_LAB_COMMIT`
 revision, and validates
 against [`schemas/report.schema.json`](schemas/report.schema.json); the check
 excludes those environment fields, which cannot match across machines.
+
+Reviewing what a change did to a published report is a separate operation:
+
+```bash
+python -m lob_lab.compare reports/walk_forward/walk_forward.json new.json
+```
+
+It prints one line per changed leaf with a numeric delta where one exists, and
+counts interval bounds, block sizes, family-wise bounds and overlap flags as
+results, not metadata.
 
 ## Tests
 

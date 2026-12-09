@@ -12,13 +12,25 @@
     },
     {
       "$ref": "#/$defs/experimentComparison"
+    },
+    {
+      "$ref": "#/$defs/capacityStudy"
+    },
+    {
+      "$ref": "#/$defs/calibrationStudy"
     }
   ],
   "$defs": {
     "code": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["package", "version", "python", "platform", "commit"],
+      "required": [
+        "package",
+        "version",
+        "python",
+        "platform",
+        "commit"
+      ],
       "properties": {
         "package": {
           "const": "lob-lab"
@@ -38,7 +50,10 @@
           "minLength": 1
         },
         "commit": {
-          "type": ["string", "null"],
+          "type": [
+            "string",
+            "null"
+          ],
           "minLength": 1
         }
       }
@@ -46,7 +61,10 @@
     "segment": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["start", "end"],
+      "required": [
+        "start",
+        "end"
+      ],
       "properties": {
         "start": {
           "type": "string",
@@ -61,7 +79,11 @@
     "split": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["train", "validation", "test"],
+      "required": [
+        "train",
+        "validation",
+        "test"
+      ],
       "properties": {
         "train": {
           "$ref": "#/$defs/segment"
@@ -81,7 +103,74 @@
       }
     },
     "metric": {
-      "type": ["string", "null"]
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "shortfallInterval": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "point",
+        "low",
+        "high",
+        "confidence",
+        "resamples",
+        "block_size",
+        "seed",
+        "method",
+        "standard_error",
+        "runs",
+        "effective_runs",
+        "seed_sd_bps"
+      ],
+      "properties": {
+        "point": {
+          "type": "string"
+        },
+        "low": {
+          "type": "string"
+        },
+        "high": {
+          "type": "string"
+        },
+        "confidence": {
+          "type": "string"
+        },
+        "resamples": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "block_size": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "seed": {
+          "type": "integer"
+        },
+        "method": {
+          "type": "string",
+          "minLength": 1
+        },
+        "standard_error": {
+          "type": "string"
+        },
+        "runs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "effective_runs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "seed_sd_bps": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
     },
     "metrics": {
       "type": "object",
@@ -146,7 +235,12 @@
     "latency": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["market_data_ms", "order_ms", "cancel_ms", "jitter_ms"],
+      "required": [
+        "market_data_ms",
+        "order_ms",
+        "cancel_ms",
+        "jitter_ms"
+      ],
       "properties": {
         "market_data_ms": {
           "type": "integer",
@@ -201,7 +295,10 @@
     "assumptions": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["impact_horizon_ms", "replay"],
+      "required": [
+        "impact_horizon_ms",
+        "replay"
+      ],
       "properties": {
         "impact_horizon_ms": {
           "type": "integer",
@@ -310,7 +407,10 @@
           "type": "string"
         },
         "symbol_filter": {
-          "type": ["string", "null"]
+          "type": [
+            "string",
+            "null"
+          ]
         },
         "allow_crossed_quotes": {
           "type": "boolean"
@@ -318,7 +418,10 @@
       }
     },
     "provenance": {
-      "type": ["object", "null"],
+      "type": [
+        "object",
+        "null"
+      ],
       "additionalProperties": false,
       "required": [
         "symbol",
@@ -366,7 +469,10 @@
           "additionalProperties": {
             "type": "object",
             "additionalProperties": {
-              "type": ["string", "null"]
+              "type": [
+                "string",
+                "null"
+              ]
             }
           }
         },
@@ -381,7 +487,11 @@
     "partition": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["seed", "events", "fingerprints"],
+      "required": [
+        "seed",
+        "events",
+        "fingerprints"
+      ],
       "properties": {
         "seed": {
           "type": "integer"
@@ -389,7 +499,11 @@
         "events": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["train", "validation", "test"],
+          "required": [
+            "train",
+            "validation",
+            "test"
+          ],
           "properties": {
             "train": {
               "type": "integer",
@@ -408,7 +522,11 @@
         "fingerprints": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["train", "validation", "test"],
+          "required": [
+            "train",
+            "validation",
+            "test"
+          ],
           "properties": {
             "train": {
               "type": "string",
@@ -429,20 +547,45 @@
     "candidate": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["parameters", "mean_validation_score"],
+      "required": [
+        "parameters",
+        "mean_validation_score",
+        "shortfall_interval"
+      ],
       "properties": {
         "parameters": {
           "$ref": "#/$defs/parameters"
         },
         "mean_validation_score": {
           "$ref": "#/$defs/metric"
+        },
+        "shortfall_interval": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/shortfallInterval"
+            }
+          ]
         }
       }
     },
     "strategySelection": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["name", "selected_parameters", "validation_score", "candidates"],
+      "required": [
+        "name",
+        "selected_parameters",
+        "validation_score",
+        "runner_up_score",
+        "winner_margin",
+        "intervals_overlap",
+        "test_shortfall_interval",
+        "candidates",
+        "winner_margin_lower_bound",
+        "family_wise_comparisons"
+      ],
       "properties": {
         "name": {
           "type": "string",
@@ -454,18 +597,55 @@
         "validation_score": {
           "$ref": "#/$defs/metric"
         },
+        "runner_up_score": {
+          "$ref": "#/$defs/metric"
+        },
+        "winner_margin": {
+          "$ref": "#/$defs/metric"
+        },
+        "intervals_overlap": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "test_shortfall_interval": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/shortfallInterval"
+            }
+          ]
+        },
         "candidates": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/candidate"
           }
+        },
+        "winner_margin_lower_bound": {
+          "$ref": "#/$defs/metric"
+        },
+        "family_wise_comparisons": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
         }
       }
     },
     "meanResult": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["strategy", "parameters", "seeds", "mean"],
+      "required": [
+        "strategy",
+        "parameters",
+        "seeds",
+        "mean"
+      ],
       "properties": {
         "strategy": {
           "type": "string",
@@ -510,7 +690,11 @@
       ],
       "properties": {
         "segment": {
-          "enum": ["train", "validation", "test"]
+          "enum": [
+            "train",
+            "validation",
+            "test"
+          ]
         },
         "strategy": {
           "type": "string",
@@ -566,7 +750,18 @@
     "foldSelection": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["strategy", "selected", "validation_score"],
+      "required": [
+        "strategy",
+        "selected",
+        "validation_score",
+        "runner_up_score",
+        "winner_margin",
+        "intervals_overlap",
+        "test_shortfall_interval",
+        "candidates",
+        "winner_margin_lower_bound",
+        "family_wise_comparisons"
+      ],
       "properties": {
         "strategy": {
           "type": "string",
@@ -577,6 +772,45 @@
         },
         "validation_score": {
           "$ref": "#/$defs/metric"
+        },
+        "runner_up_score": {
+          "$ref": "#/$defs/metric"
+        },
+        "winner_margin": {
+          "$ref": "#/$defs/metric"
+        },
+        "intervals_overlap": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "test_shortfall_interval": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/shortfallInterval"
+            }
+          ]
+        },
+        "candidates": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/candidate"
+          },
+          "minItems": 1
+        },
+        "winner_margin_lower_bound": {
+          "$ref": "#/$defs/metric"
+        },
+        "family_wise_comparisons": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
         }
       }
     },
@@ -635,7 +869,11 @@
     "perFold": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["fold", "parameters", "metrics"],
+      "required": [
+        "fold",
+        "parameters",
+        "metrics"
+      ],
       "properties": {
         "fold": {
           "type": "integer",
@@ -720,7 +958,11 @@
           "minimum": 0
         },
         "segment": {
-          "enum": ["train", "validation", "test"]
+          "enum": [
+            "train",
+            "validation",
+            "test"
+          ]
         },
         "strategy": {
           "type": "string",
@@ -869,14 +1111,20 @@
       ],
       "properties": {
         "order_id": {
-          "type": ["string", "integer"]
+          "type": [
+            "string",
+            "integer"
+          ]
         },
         "timestamp": {
           "type": "string",
           "format": "date-time"
         },
         "side": {
-          "enum": ["buy", "sell"]
+          "enum": [
+            "buy",
+            "sell"
+          ]
         },
         "price": {
           "type": "string"
@@ -901,7 +1149,12 @@
     "experiment": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["name", "tca", "performance", "fills"],
+      "required": [
+        "name",
+        "tca",
+        "performance",
+        "fills"
+      ],
       "properties": {
         "name": {
           "type": "string",
@@ -941,11 +1194,12 @@
         "partitions",
         "strategies",
         "results",
-        "runs"
+        "runs",
+        "uncertainty"
       ],
       "properties": {
         "schema_version": {
-          "const": 2
+          "const": 4
         },
         "kind": {
           "const": "walk_forward_evaluation"
@@ -962,7 +1216,10 @@
           "minLength": 1
         },
         "side": {
-          "enum": ["buy", "sell"]
+          "enum": [
+            "buy",
+            "sell"
+          ]
         },
         "target_quantity": {
           "type": "string"
@@ -984,7 +1241,10 @@
           ]
         },
         "selection_direction": {
-          "enum": ["higher_is_better", "lower_is_better"]
+          "enum": [
+            "higher_is_better",
+            "lower_is_better"
+          ]
         },
         "split": {
           "$ref": "#/$defs/split"
@@ -1012,7 +1272,11 @@
         "results": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["train", "validation", "test"],
+          "required": [
+            "train",
+            "validation",
+            "test"
+          ],
           "properties": {
             "train": {
               "type": "array",
@@ -1040,6 +1304,9 @@
             "$ref": "#/$defs/run"
           },
           "minItems": 1
+        },
+        "uncertainty": {
+          "$ref": "#/$defs/uncertainty"
         }
       }
     },
@@ -1062,11 +1329,12 @@
         "provenance",
         "folds",
         "out_of_sample",
-        "runs"
+        "runs",
+        "uncertainty"
       ],
       "properties": {
         "schema_version": {
-          "const": 2
+          "const": 4
         },
         "kind": {
           "const": "rolling_walk_forward_evaluation"
@@ -1083,7 +1351,10 @@
           "minLength": 1
         },
         "side": {
-          "enum": ["buy", "sell"]
+          "enum": [
+            "buy",
+            "sell"
+          ]
         },
         "target_quantity": {
           "type": "string"
@@ -1105,7 +1376,10 @@
           ]
         },
         "selection_direction": {
-          "enum": ["higher_is_better", "lower_is_better"]
+          "enum": [
+            "higher_is_better",
+            "lower_is_better"
+          ]
         },
         "spec": {
           "type": "object",
@@ -1171,16 +1445,24 @@
             "$ref": "#/$defs/rollingRun"
           },
           "minItems": 1
+        },
+        "uncertainty": {
+          "$ref": "#/$defs/uncertainty"
         }
       }
     },
     "experimentComparison": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["schema_version", "kind", "code", "experiments"],
+      "required": [
+        "schema_version",
+        "kind",
+        "code",
+        "experiments"
+      ],
       "properties": {
         "schema_version": {
-          "const": 2
+          "const": 4
         },
         "kind": {
           "const": "experiment_comparison"
@@ -1194,6 +1476,349 @@
             "$ref": "#/$defs/experiment"
           },
           "minItems": 1
+        }
+      }
+    },
+    "uncertainty": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "interval_metric",
+        "selection_metric_interval",
+        "note"
+      ],
+      "properties": {
+        "interval_metric": {
+          "const": "implementation_shortfall_bps"
+        },
+        "selection_metric_interval": {
+          "type": "boolean"
+        },
+        "note": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "capacityStudy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "kind",
+        "disclaimer",
+        "code",
+        "data_source",
+        "side",
+        "seeds",
+        "selection_metric",
+        "selection_direction",
+        "threshold_bps",
+        "sizes",
+        "points",
+        "break_even",
+        "notes",
+        "reference_size",
+        "split",
+        "assumptions"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": 4
+        },
+        "kind": {
+          "const": "capacity_study"
+        },
+        "disclaimer": {
+          "type": "string",
+          "minLength": 1
+        },
+        "code": {
+          "$ref": "#/$defs/code"
+        },
+        "data_source": {
+          "type": "string",
+          "minLength": 1
+        },
+        "side": {
+          "enum": [
+            "buy",
+            "sell"
+          ]
+        },
+        "seeds": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "selection_metric": {
+          "enum": [
+            "implementation_shortfall_bps",
+            "max_drawdown",
+            "total_pnl",
+            "fill_rate"
+          ]
+        },
+        "selection_direction": {
+          "enum": [
+            "higher_is_better",
+            "lower_is_better"
+          ]
+        },
+        "threshold_bps": {
+          "type": "string"
+        },
+        "sizes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        },
+        "points": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "size",
+              "strategy",
+              "selected_parameters",
+              "validation_score",
+              "test_interval",
+              "fill_rate",
+              "fees",
+              "total_pnl",
+              "market_impact_proxy_bps"
+            ],
+            "properties": {
+              "size": {
+                "type": "string"
+              },
+              "strategy": {
+                "type": "string",
+                "minLength": 1
+              },
+              "selected_parameters": {
+                "$ref": "#/$defs/parameters"
+              },
+              "validation_score": {
+                "$ref": "#/$defs/metric"
+              },
+              "test_interval": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/$defs/shortfallInterval"
+                  }
+                ]
+              },
+              "fill_rate": {
+                "$ref": "#/$defs/metric"
+              },
+              "fees": {
+                "$ref": "#/$defs/metric"
+              },
+              "total_pnl": {
+                "$ref": "#/$defs/metric"
+              },
+              "market_impact_proxy_bps": {
+                "$ref": "#/$defs/metric"
+              }
+            }
+          },
+          "minItems": 1
+        },
+        "break_even": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "strategy",
+              "threshold_bps",
+              "below_size",
+              "above_size"
+            ],
+            "properties": {
+              "strategy": {
+                "type": "string",
+                "minLength": 1
+              },
+              "threshold_bps": {
+                "type": "string"
+              },
+              "below_size": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "above_size": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          },
+          "minItems": 1
+        },
+        "notes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "reference_size": {
+          "type": "string"
+        },
+        "split": {
+          "$ref": "#/$defs/split"
+        },
+        "assumptions": {
+          "$ref": "#/$defs/assumptions"
+        }
+      }
+    },
+    "calibrationStudy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "kind",
+        "disclaimer",
+        "code",
+        "method",
+        "confidence",
+        "resamples",
+        "bootstrap_seed",
+        "trials",
+        "coverage",
+        "block_rule"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": 4
+        },
+        "kind": {
+          "const": "uncertainty_calibration"
+        },
+        "disclaimer": {
+          "type": "string",
+          "minLength": 1
+        },
+        "code": {
+          "$ref": "#/$defs/code"
+        },
+        "method": {
+          "type": "string",
+          "minLength": 1
+        },
+        "confidence": {
+          "type": "string"
+        },
+        "resamples": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "bootstrap_seed": {
+          "type": "integer"
+        },
+        "trials": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "coverage": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "phi",
+              "fills",
+              "runs",
+              "trials",
+              "coverage",
+              "mean_width_bps",
+              "seed"
+            ],
+            "properties": {
+              "phi": {
+                "type": "string"
+              },
+              "fills": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "runs": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "trials": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "coverage": {
+                "type": "string"
+              },
+              "mean_width_bps": {
+                "type": "string"
+              },
+              "seed": {
+                "type": "integer"
+              }
+            }
+          },
+          "minItems": 1
+        },
+        "block_rule": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "source",
+            "cells"
+          ],
+          "properties": {
+            "source": {
+              "type": "string",
+              "minLength": 1
+            },
+            "cells": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "threshold",
+                  "block_scale",
+                  "mean_width_bps",
+                  "mean_block_size"
+                ],
+                "properties": {
+                  "threshold": {
+                    "type": "string"
+                  },
+                  "block_scale": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "mean_width_bps": {
+                    "type": "string"
+                  },
+                  "mean_block_size": {
+                    "type": "string"
+                  }
+                }
+              },
+              "minItems": 1
+            }
+          }
         }
       }
     }

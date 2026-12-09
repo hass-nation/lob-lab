@@ -29,6 +29,14 @@ from .market_data import EventType, MarketEvent
 from .models import Side, as_decimal
 from .replay import ReplayAgent, ReplayConfig, ReplaySimulator
 from .report_schema import SCHEMA_VERSION
+from .uncertainty import (
+    FillContribution,
+    RunShortfall,
+    ShortfallInterval,
+    bootstrap_shortfall_interval,
+    family_wise_lower_bound,
+    intervals_overlap,
+)
 
 DISCLAIMER = (
     "Synthetic results exercise the software and its stated assumptions. They do not "
@@ -313,6 +321,7 @@ class WalkForwardConfig:
     selection_metric: str = "implementation_shortfall_bps"
     data_source: str = "unspecified market event source"
     provenance: DatasetProvenance | None = None
+    collect_shortfalls: bool = False
 
     def __post_init__(self) -> None:
         _apply_evaluation_defaults(self)
@@ -349,10 +358,11 @@ class RunRecord:
 
 @dataclass(frozen=True, slots=True)
 class CandidateScore:
-    """Validation-only score for one candidate parameter set."""
+    """Validation-only score and shortfall interval for one candidate."""
 
     parameters: tuple[tuple[str, str], ...]
     mean_score: Decimal | None
+    shortfall_interval: ShortfallInterval | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -363,6 +373,21 @@ class SelectionRecord:
     selected: tuple[tuple[str, str], ...]
     selected_score: Decimal | None
     candidates: tuple[CandidateScore, ...]
+    runner_up: Decimal | None = None
+    margin: Decimal | None = None
+    intervals_overlap: bool | None = None
+    margin_lower_bound: Decimal | None = None
+    comparisons: int | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class ShortfallSample:
+    """One candidate-and-seed shortfall kept for calibration studies."""
+
+    strategy: str
+    parameters: tuple[tuple[str, str], ...]
+    seed: int
+    shortfall: RunShortfall
 
 
 @dataclass(frozen=True, slots=True)
@@ -396,6 +421,8 @@ class WalkForwardResult:
     train_runs: tuple[RunRecord, ...]
     validation_runs: tuple[RunRecord, ...]
     test_runs: tuple[RunRecord, ...]
+    test_intervals: tuple[tuple[str, ShortfallInterval | None], ...] = ()
+    validation_shortfalls: tuple[ShortfallSample, ...] = ()
 
     def runs_for(self, segment: str) -> tuple[RunRecord, ...]:
         """Return run records for ``train``, ``validation``, or ``test``."""
@@ -407,6 +434,21 @@ class WalkForwardResult:
         if segment not in mapping:
             raise ValueError(f"unknown segment {segment!r}")
         return mapping[segment]
+
+    def test_interval_for(self, strategy: str) -> ShortfallInterval | None:
+        """Return the selected strategy's held-out shortfall interval."""
+        return dict(self.test_intervals).get(strategy)
+
+    def bootstrap_interval(self) -> ShortfallInterval | None:
+        """Return any interval carrying this result's bootstrap policy."""
+        for selection in self.selections:
+            for candidate in selection.candidates:
+                if candidate.shortfall_interval is not None:
+                    return candidate.shortfall_interval
+            interval = self.test_interval_for(selection.strategy)
+            if interval is not None:
+                return interval
+        return None
 
     def mean_metrics(self, segment: str) -> tuple[dict[str, object], ...]:
         """Mean metrics per strategy/parameter set for one segment."""
@@ -435,10 +477,23 @@ class WalkForwardResult:
                     "name": selection.strategy,
                     "selected_parameters": dict(selection.selected),
                     "validation_score": _text(selection.selected_score),
+                    "runner_up_score": _text(selection.runner_up),
+                    "winner_margin": _text(selection.margin),
+                    "winner_margin_lower_bound": _text(
+                        selection.margin_lower_bound
+                    ),
+                    "family_wise_comparisons": selection.comparisons,
+                    "intervals_overlap": selection.intervals_overlap,
+                    "test_shortfall_interval": _interval_dict(
+                        self.test_interval_for(selection.strategy)
+                    ),
                     "candidates": [
                         {
                             "parameters": dict(candidate.parameters),
                             "mean_validation_score": _text(candidate.mean_score),
+                            "shortfall_interval": _interval_dict(
+                                candidate.shortfall_interval
+                            ),
                         }
                         for candidate in selection.candidates
                     ],
@@ -493,6 +548,7 @@ def _base_dict(
             if config.selection_metric in HIGHER_IS_BETTER
             else "lower_is_better"
         ),
+        "uncertainty": _uncertainty_dict(config),
         window_key: window,
         "assumptions": {
             "impact_horizon_ms": config.impact_horizon_ms,
@@ -504,6 +560,33 @@ def _base_dict(
 
 def _text(value: object) -> str | None:
     return None if value is None else str(value)
+
+
+def _uncertainty_dict(
+    config: WalkForwardConfig | RollingWalkForwardConfig,
+) -> dict[str, object]:
+    """State which metric carries an interval and which one made the choice."""
+    supported = config.selection_metric == "implementation_shortfall_bps"
+    if supported:
+        note = (
+            "Intervals resample implementation shortfall, the metric that also "
+            "selected the winner."
+        )
+    else:
+        note = (
+            "Intervals describe implementation shortfall only; the selection "
+            f"metric {config.selection_metric!r} has no interval in this report, "
+            "and its overlap flag is not applicable."
+        )
+    return {
+        "interval_metric": "implementation_shortfall_bps",
+        "selection_metric_interval": supported,
+        "note": note,
+    }
+
+
+def _interval_dict(interval: ShortfallInterval | None) -> dict[str, object] | None:
+    return None if interval is None else interval.to_dict()
 
 
 def _mean(values: Iterable[Decimal | None]) -> Decimal | None:
@@ -582,7 +665,7 @@ def _execute(
     seed: int,
     events: Sequence[MarketEvent],
     config: WalkForwardConfig,
-) -> RunRecord:
+) -> tuple[RunRecord, RunShortfall]:
     window = _observed_window(events)
     agent = family.factory(window, dict(parameters), seed)
     replay = ReplaySimulator(replace(config.replay, seed=seed))
@@ -595,12 +678,36 @@ def _execute(
         market_events=events,
         impact_horizon_ms=config.impact_horizon_ms,
     )
-    return _record(
+    tca = analysis.tca
+    benchmark = tca.benchmark_price
+    sign = Decimal("1") if config.side is Side.BUY else Decimal("-1")
+    contributions: list[FillContribution] = []
+    if benchmark is not None:
+        for fill in result.fills:
+            if fill.side is not config.side:
+                continue
+            contributions.append(
+                FillContribution(
+                    cost=sign * (fill.price - benchmark) * fill.quantity + fill.fee,
+                )
+            )
+    filled_cost = sum((item.cost for item in contributions), Decimal("0"))
+    fixed_cost = (
+        tca.implementation_shortfall - filled_cost
+        if tca.implementation_shortfall is not None
+        else Decimal("0")
+    )
+    record = _record(
         role=role,
         family=family,
         parameters=_parameters_tuple(parameters),
         seed=seed,
         analysis=analysis,
+    )
+    return record, RunShortfall(
+        fills=tuple(contributions),
+        fixed_cost=fixed_cost,
+        denominator=tca.target_quantity * benchmark if benchmark is not None else Decimal("0"),
     )
 
 
@@ -646,46 +753,102 @@ def run_walk_forward(
 
     validation_runs: list[RunRecord] = []
     selections: list[SelectionRecord] = []
+    samples: list[ShortfallSample] = []
     higher_is_better = config.selection_metric in HIGHER_IS_BETTER
 
     for family in families:
-        scored: list[tuple[tuple[tuple[str, str], ...], list[RunRecord]]] = []
+        scored: list[
+            tuple[
+                tuple[tuple[str, str], ...],
+                list[RunRecord],
+                list[RunShortfall],
+            ]
+        ] = []
         for parameters in family.parameter_sets:
             runs: list[RunRecord] = []
+            shortfalls: list[RunShortfall] = []
             for seed, parts in prepared:
-                runs.append(
-                    _execute(
-                        role="validation",
-                        family=family,
-                        parameters=parameters,
-                        seed=seed,
-                        events=parts["validation"],
-                        config=config,
-                    )
+                record, shortfall = _execute(
+                    role="validation",
+                    family=family,
+                    parameters=parameters,
+                    seed=seed,
+                    events=parts["validation"],
+                    config=config,
                 )
+                runs.append(record)
+                shortfalls.append(shortfall)
+                if config.collect_shortfalls:
+                    samples.append(
+                        ShortfallSample(
+                            strategy=family.name,
+                            parameters=_parameters_tuple(parameters),
+                            seed=seed,
+                            shortfall=shortfall,
+                        )
+                    )
             validation_runs.extend(runs)
-            scored.append((_parameters_tuple(parameters), runs))
+            scored.append((_parameters_tuple(parameters), runs, shortfalls))
 
         candidate_scores = tuple(
             CandidateScore(
                 parameters=key,
                 mean_score=_mean(run.metric(config.selection_metric) for run in runs),
+                shortfall_interval=bootstrap_shortfall_interval(shortfalls),
             )
-            for key, runs in scored
+            for key, runs, shortfalls in scored
         )
-        best_index = min(
-            range(len(candidate_scores)),
-            key=lambda index: _rank_key(
-                candidate_scores[index].mean_score, higher_is_better
-            ),
+        ranked = sorted(
+            candidate_scores,
+            key=lambda candidate: _rank_key(candidate.mean_score, higher_is_better),
         )
-        best = candidate_scores[best_index]
+        best = ranked[0]
+        runner_up = ranked[1].mean_score if len(ranked) > 1 else None
+        if best.mean_score is None or runner_up is None:
+            margin = None
+        elif higher_is_better:
+            margin = best.mean_score - runner_up
+        else:
+            margin = runner_up - best.mean_score
+        if (
+            config.selection_metric != "implementation_shortfall_bps"
+            or best.shortfall_interval is None
+            or len(candidate_scores) < 2
+        ):
+            overlap = None
+        else:
+            overlap = any(
+                intervals_overlap(best.shortfall_interval, candidate.shortfall_interval)
+                is True
+                for candidate in candidate_scores
+                if candidate is not best
+            )
+        if (
+            config.selection_metric == "implementation_shortfall_bps"
+            and best.shortfall_interval is not None
+        ):
+            margin_lower_bound, comparisons = family_wise_lower_bound(
+                best.mean_score,
+                best.shortfall_interval,
+                [
+                    (candidate.mean_score, candidate.shortfall_interval)
+                    for candidate in ranked[1:]
+                ],
+                higher_is_better=higher_is_better,
+            )
+        else:
+            margin_lower_bound, comparisons = None, None
         selections.append(
             SelectionRecord(
                 strategy=family.name,
                 selected=best.parameters,
                 selected_score=best.mean_score,
                 candidates=candidate_scores,
+                runner_up=runner_up,
+                margin=margin,
+                intervals_overlap=overlap,
+                margin_lower_bound=margin_lower_bound,
+                comparisons=comparisons,
             )
         )
 
@@ -696,30 +859,39 @@ def run_walk_forward(
 
     train_runs: list[RunRecord] = []
     test_runs: list[RunRecord] = []
+    test_shortfalls: dict[str, list[RunShortfall]] = {}
     for family in families:
         parameters = selected_by_name[family.name]
         for seed, parts in prepared:
-            test_runs.append(
-                _execute(
-                    role="test",
-                    family=family,
-                    parameters=parameters,
-                    seed=seed,
-                    events=parts["test"],
-                    config=config,
-                )
+            test_record, test_shortfall = _execute(
+                role="test",
+                family=family,
+                parameters=parameters,
+                seed=seed,
+                events=parts["test"],
+                config=config,
             )
-            train_runs.append(
-                _execute(
-                    role="train",
-                    family=family,
-                    parameters=parameters,
-                    seed=seed,
-                    events=parts["train"],
-                    config=config,
-                )
+            test_runs.append(test_record)
+            test_shortfalls.setdefault(family.name, []).append(test_shortfall)
+            train_record, _ = _execute(
+                role="train",
+                family=family,
+                parameters=parameters,
+                seed=seed,
+                events=parts["train"],
+                config=config,
             )
+            train_runs.append(train_record)
 
+    test_intervals = tuple(
+        (
+            selection.strategy,
+            bootstrap_shortfall_interval(
+                test_shortfalls.get(selection.strategy, ())
+            ),
+        )
+        for selection in selections
+    )
     return WalkForwardResult(
         config=config,
         partitions=tuple(partitions),
@@ -727,6 +899,8 @@ def run_walk_forward(
         train_runs=tuple(train_runs),
         validation_runs=tuple(validation_runs),
         test_runs=tuple(test_runs),
+        test_intervals=test_intervals,
+        validation_shortfalls=tuple(samples),
     )
 
 
@@ -737,10 +911,70 @@ def _format(value: Decimal | None, *, places: int = 4, percent: bool = False) ->
     return f"{value:.2%}" if percent else f"{value:.{places}f}"
 
 
+def _bootstrap_policy_line(interval: ShortfallInterval | None) -> str:
+    if interval is None:
+        return (
+            "- Seed policy: replay seeds vary execution paths; no bootstrap "
+            "interval was produced."
+        )
+    return (
+        "- Seed policy: replay seeds vary execution paths; the bootstrap uses a "
+        f"fixed seed ({interval.seed}) and {interval.resamples:,} resamples, so "
+        "intervals regenerate identically. Identical fill-cost paths are counted "
+        "once, because duplicated seeds are not independent evidence."
+    )
+
+
+def _confidence_label(interval: ShortfallInterval | None) -> str:
+    if interval is None:
+        return "95%"
+    percent = (interval.confidence * Decimal("100")).normalize()
+    return f"{percent:f}%"
+
+
+def _interval_cell(interval: ShortfallInterval | None) -> str:
+    if interval is None:
+        return "n/a"
+    return (
+        f"{_format(interval.point)} "
+        f"[{_format(interval.low)}, {_format(interval.high)}]"
+    )
+
+
+def _overlap_label(value: bool | None) -> str:
+    if value is None:
+        return "not applicable"
+    return "yes" if value else "no"
+
+
+def _paths_cell(interval: ShortfallInterval | None) -> str:
+    """Effective seed paths over supplied runs behind one interval."""
+    if interval is None:
+        return "n/a"
+    return f"{interval.effective_runs}/{interval.runs}"
+
+
+def _resolution_label(bound: Decimal | None) -> str:
+    """Verdict from the family-wise lower bound on the winner's advantage."""
+    if bound is None:
+        return "not applicable"
+    return "resolved" if bound > 0 else "not resolved"
+
+
+def _selected_interval(selection: SelectionRecord) -> ShortfallInterval | None:
+    """Return the selected candidate's interval."""
+    for candidate in selection.candidates:
+        if candidate.parameters == selection.selected:
+            return candidate.shortfall_interval
+    return None
+
+
 def _markdown_report(result: WalkForwardResult) -> str:
     config = result.config
     split = config.split
     first = result.partitions[0]
+    policy = result.bootstrap_interval()
+    confidence = _confidence_label(policy)
     counts = dict(first.counts)
     variable = any(
         dict(partition.counts) != counts for partition in result.partitions[1:]
@@ -754,6 +988,7 @@ def _markdown_report(result: WalkForwardResult) -> str:
         "",
         f"- Data source: {config.data_source}",
         f"- Seeds: {', '.join(str(seed) for seed in config.seeds)}",
+        _bootstrap_policy_line(policy),
         f"- Side and target quantity: {config.side.value} {config.target_quantity}",
         f"- Parameter selection metric: {config.selection_metric} "
         f"({'higher' if config.selection_metric in HIGHER_IS_BETTER else 'lower'} is better)",
@@ -781,8 +1016,9 @@ def _markdown_report(result: WalkForwardResult) -> str:
             "",
             "## Parameter selection (validation segment only)",
             "",
-            f"| Strategy | Candidate | Mean {config.selection_metric} | Selected |",
-            "|---|---|---:|---|",
+            f"| Strategy | Candidate | Mean {config.selection_metric} | "
+            f"IS {confidence} CI (bps) | Paths | Selected |",
+            "|---|---|---:|---:|---:|---|",
         ]
     )
     for selection in result.selections:
@@ -790,8 +1026,44 @@ def _markdown_report(result: WalkForwardResult) -> str:
             chosen = candidate.parameters == selection.selected
             lines.append(
                 f"| {selection.strategy} | {_parameters_label(candidate.parameters)} | "
-                f"{_format(candidate.mean_score)} | {'yes' if chosen else 'no'} |"
+                f"{_format(candidate.mean_score)} | "
+                f"{_interval_cell(candidate.shortfall_interval)} | "
+                f"{_paths_cell(candidate.shortfall_interval)} | "
+                f"{'yes' if chosen else 'no'} |"
             )
+    lines.extend(["", "### Selection uncertainty", ""])
+    for selection in result.selections:
+        chosen_interval = _selected_interval(selection)
+        lines.append(
+            f"- **{selection.strategy}**: winner margin "
+            f"{_format(selection.margin)} on `{config.selection_metric}`; "
+            f"family-wise {confidence} lower bound "
+            f"{_format(selection.margin_lower_bound)} over "
+            f"{selection.comparisons if selection.comparisons is not None else 'n/a'} "
+            f"comparison(s), so the selection is "
+            f"{_resolution_label(selection.margin_lower_bound)}; "
+            f"{confidence} shortfall interval overlaps another candidate: "
+            f"{_overlap_label(selection.intervals_overlap)}; effective seed paths "
+            f"{_paths_cell(chosen_interval)}, seed SD "
+            f"{_format(chosen_interval.seed_sd_bps if chosen_interval else None)} "
+            f"bps."
+        )
+    lines.extend(
+        [
+            "",
+            "_The family-wise bound tests the difference between candidates "
+            "directly; the overlap flag compares the two marginal intervals and is "
+            "conservative, so a positive bound can coexist with overlapping "
+            "intervals._",
+        ]
+    )
+    if config.selection_metric != "implementation_shortfall_bps":
+        lines.append(
+            "- **Uncertainty limitation:** this report selects on "
+            f"`{config.selection_metric}`, but the intervals above describe "
+            "implementation shortfall only. No interval or overlap test accompanies "
+            "the selected metric."
+        )
     lines.extend(
         [
             "",
@@ -817,6 +1089,28 @@ def _markdown_report(result: WalkForwardResult) -> str:
         ]
     )
     lines.extend(_results_rows(result.mean_metrics("test")))
+    lines.extend(
+        [
+            "",
+            "## Held-out shortfall uncertainty",
+            "",
+            "_The interval resamples fills within each seed's test run (in blocks when "
+            "serial dependence is detected) and holds the unfilled remainder fixed. "
+            "It is conditional on this test window "
+            "and the replay assumptions, not an interval for future profitability._",
+            "",
+            f"| Strategy | Test IS (bps) | {confidence} CI low | {confidence} CI high |",
+            "|---|---:|---:|---:|",
+        ]
+    )
+    for selection in result.selections:
+        interval = result.test_interval_for(selection.strategy)
+        lines.append(
+            f"| {selection.strategy} | "
+            f"{_format(interval.point if interval else None)} | "
+            f"{_format(interval.low if interval else None)} | "
+            f"{_format(interval.high if interval else None)} |"
+        )
     lines.extend(
         [
             "",
@@ -859,6 +1153,9 @@ def _markdown_report(result: WalkForwardResult) -> str:
             "- Results come from a top-of-book replay with displayed-size fills and a "
             "queue-ahead estimate; full depth and cancellations are not reconstructed.",
             "- Fees, slippage, and latency are configuration assumptions, not venue data.",
+            f"- The {confidence} intervals use a moving-block bootstrap over fills "
+            "with a fixed RNG seed; they measure fill-path sampling noise "
+            "conditional on the data and model, not regime or model risk.",
             "- Parameter selection uses the validation segment only; the reported test "
             "segment is replayed once per seed with the selected configuration.",
             "- A single train/validation/test split is not a rolling walk-forward; regime "
@@ -1207,6 +1504,24 @@ def _fold_dict(fold: FoldRecord) -> dict[str, object]:
                 "strategy": selection.strategy,
                 "selected": dict(selection.selected),
                 "validation_score": _text(selection.selected_score),
+                "runner_up_score": _text(selection.runner_up),
+                "winner_margin": _text(selection.margin),
+                "winner_margin_lower_bound": _text(selection.margin_lower_bound),
+                "family_wise_comparisons": selection.comparisons,
+                "intervals_overlap": selection.intervals_overlap,
+                "test_shortfall_interval": _interval_dict(
+                    result.test_interval_for(selection.strategy)
+                ),
+                "candidates": [
+                    {
+                        "parameters": dict(candidate.parameters),
+                        "mean_validation_score": _text(candidate.mean_score),
+                        "shortfall_interval": _interval_dict(
+                            candidate.shortfall_interval
+                        ),
+                    }
+                    for candidate in selection.candidates
+                ],
             }
             for selection in result.selections
         ],
@@ -1262,6 +1577,8 @@ def run_rolling_walk_forward(
 def _rolling_markdown_report(result: RollingWalkForwardResult) -> str:
     config = result.config
     spec = config.spec
+    policy = result.folds[0].result.bootstrap_interval() if result.folds else None
+    confidence = _confidence_label(policy)
     lines = [
         "# Rolling walk-forward evaluation report",
         "",
@@ -1276,6 +1593,7 @@ def _rolling_markdown_report(result: RollingWalkForwardResult) -> str:
         f"- Fold step: {spec.step} (held-out test windows never overlap)",
         f"- Folds: {spec.folds}",
         f"- Seeds: {', '.join(str(seed) for seed in config.seeds)}",
+        _bootstrap_policy_line(policy),
         f"- Side and target quantity: {config.side.value} {config.target_quantity}",
         f"- Parameter selection metric: {config.selection_metric} "
         f"({'higher' if config.selection_metric in HIGHER_IS_BETTER else 'lower'} is better)",
@@ -1304,8 +1622,9 @@ def _rolling_markdown_report(result: RollingWalkForwardResult) -> str:
             "",
             "## Parameter selection per fold (validation segment only)",
             "",
-            "| Fold | Strategy | Selected | Validation score |",
-            "|---|---|---|---:|",
+            "| Fold | Strategy | Selected | Validation score | Winner margin | "
+            "Family-wise low | Verdict | Paths | CI overlap |",
+            "|---|---|---|---:|---:|---:|---|---:|---|",
         ]
     )
     for fold in result.folds:
@@ -1313,7 +1632,12 @@ def _rolling_markdown_report(result: RollingWalkForwardResult) -> str:
             lines.append(
                 f"| {fold.index} | {selection.strategy} | "
                 f"{_parameters_label(selection.selected)} | "
-                f"{_format(selection.selected_score)} |"
+                f"{_format(selection.selected_score)} | "
+                f"{_format(selection.margin)} | "
+                f"{_format(selection.margin_lower_bound)} | "
+                f"{_resolution_label(selection.margin_lower_bound)} | "
+                f"{_paths_cell(_selected_interval(selection))} | "
+                f"{_overlap_label(selection.intervals_overlap)} |"
             )
     lines.extend(
         [
@@ -1323,16 +1647,18 @@ def _rolling_markdown_report(result: RollingWalkForwardResult) -> str:
             "_Each row averages that fold's seeds; test windows are disjoint across folds._",
             "",
             "| Fold | Strategy | Filled / target | Fill rate | IS (bps) | Fees | "
-            "Inventory RMS | PnL | Max drawdown |",
-            "|---|---|---:|---:|---:|---:|---:|---:|---:|",
+            f"Inventory RMS | PnL | Max drawdown | IS {confidence} CI (bps) |",
+            "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|",
         ]
     )
     for fold in result.folds:
         for summary in fold.result.mean_metrics("test"):
             mean = summary["mean"]
             assert isinstance(mean, dict)
+            interval = fold.result.test_interval_for(summary["strategy"])
             lines.append(
-                f"| {fold.index} | {_summary_label(summary)} | {_metric_cells(mean)}"
+                f"| {fold.index} | {_summary_label(summary)} | {_metric_cells(mean)} "
+                f"{_interval_cell(interval)} |"
             )
     lines.extend(
         [
@@ -1363,6 +1689,27 @@ def _rolling_markdown_report(result: RollingWalkForwardResult) -> str:
         )
     lines.extend(
         [
+            "",
+            "## Uncertainty",
+            "",
+            f"- The {confidence} intervals bootstrap each fold's fills (in blocks "
+            "only when serial dependence is detected) with a fixed RNG seed and "
+            f"{policy.resamples:,} resamples; they measure fill-path sampling "
+            "noise conditional on the data and model, not regime or model risk.",
+            "- Identical fill-cost paths across seeds are counted once, so the "
+            "interval does not shrink when replay jitter leaves every fill unchanged.",
+            "- The family-wise lower bound is Bonferroni-adjusted over the other "
+            "candidates and treats the two bootstrap standard errors as "
+            "independent, which is an approximation.",
+            "- Overlap flags are reported only when the selection metric is "
+            "`implementation_shortfall_bps`; otherwise the flag is not applicable."
+            + (
+                f" This report selects on `{config.selection_metric}`, so the "
+                "intervals describe implementation shortfall only; there is no "
+                "interval for the selected metric."
+                if config.selection_metric != "implementation_shortfall_bps"
+                else ""
+            ),
             "",
             "## Code provenance",
             "",

@@ -6,4 +6,4 @@ asserts the two agree, so a release bump cannot update one and forget the other.
 
 from __future__ import annotations
 
-__version__ = "0.7.0"
+__version__ = "0.8.0"

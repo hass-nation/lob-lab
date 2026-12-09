@@ -2,6 +2,48 @@
 
 ## Unreleased
 
+- Added shortfall uncertainty to walk-forward reports: a 95%
+  moving-block bootstrap interval per candidate and for the selected held-out
+  runs, the winner's margin over the runner-up, and an overlap flag when the
+  selection metric is `implementation_shortfall_bps`. The bootstrap uses a
+  fixed seed, 2,000 resamples, blocks only when fill costs show serial
+  dependence, and is documented in `docs/walk-forward.md`.
+- **Breaking (report contract):** every JSON report is now `schema_version` 4.
+  Interval objects add `standard_error`, `runs`, `effective_runs` and
+  `seed_sd_bps`; selection objects add `winner_margin_lower_bound` and
+  `family_wise_comparisons`; documents add an `uncertainty` statement naming
+  the interval metric and whether the selection metric carries an interval.
+  Regenerated artifacts are committed; readers of v3 documents must update.
+- Identical seed paths are no longer counted as independent evidence. The
+  estimator fingerprints the cost contributions it resamples, collapses
+  duplicate runs to one effective path, and reports `effective_runs` and the
+  between-path standard deviation. The dataset report collapses from three
+  seeds to one effective path, so its published interval widens; the old
+  interval was roughly 47% too narrow.
+- Added a Bonferroni family-wise lower bound on the winner's advantage over the
+  best remaining candidate, beside the existing runner-up margin. It is a
+  different question from interval overlap, which is conservative by
+  construction.
+- Non-shortfall selection metrics now state their limitation explicitly: a
+  report selected on `total_pnl`, `max_drawdown` or `fill_rate` still carries
+  shortfall intervals, but marks `uncertainty.selection_metric_interval` false
+  and prints that no interval accompanies the selected metric.
+- Added `lob_lab.compare` and `python -m lob_lab.compare a.json b.json`: a
+  leaf-by-leaf diff that treats interval bounds, block sizes, margins and
+  overlap flags as results. Exit code 0 means identical, 1 means differences,
+  2 means unreadable input.
+- Added a capacity and size-sensitivity study
+  (`examples/run_capacity_study.py`, `lob_lab.capacity`, `docs/capacity.md`)
+  that freezes each family's validation winner at the smallest size, sweeps
+  target quantity through the walk-forward workflow, and brackets the
+  break-even size where the shortfall interval clears a stated budget. The
+  committed study puts Participation between 60 and 80 units at 15 bps; TWAP's
+  interval lower bound does not reach the budget by 200 units.
+- Added a seeded interval calibration study
+  (`scripts/calibrate_uncertainty.py`, `reports/uncertainty_calibration/`):
+  coverage over AR(1) fill costs, which shows severe undercoverage on short,
+  persistent runs, and a block-rule sensitivity grid over the committed
+  validation fills. Both new JSON documents have schema branches.
 - Added `lob_lab.walkforward`: explicit chronological train/validation/test
   boundaries with overlap rejection, validation-only parameter selection, a
   guarded held-out test replay, fixed multi-seed runs, and JSON/Markdown reports

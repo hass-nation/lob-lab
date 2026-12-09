@@ -32,6 +32,8 @@ KIND_DEFS = {
     "walk_forward_evaluation": "walkForward",
     "rolling_walk_forward_evaluation": "rollingWalkForward",
     "experiment_comparison": "experimentComparison",
+    "capacity_study": "capacityStudy",
+    "uncertainty_calibration": "calibrationStudy",
 }
 
 
@@ -151,14 +153,35 @@ def _add_unknown_field(document: dict[str, object]) -> None:
     document["unexpected"] = True
 
 
+def _drop_fold_selection_margin(document: dict[str, object]) -> None:
+    document["folds"][0]["selection"][0].pop("winner_margin")
+
+
 @pytest.mark.parametrize(
     "mutate",
-    (_drop_code, _stale_schema_version, _add_unknown_field),
-    ids=("missing-code", "stale-schema-version", "unknown-field"),
+    (
+        _drop_code,
+        _stale_schema_version,
+        _add_unknown_field,
+        _drop_fold_selection_margin,
+    ),
+    ids=("missing-code", "stale-schema-version", "unknown-field", "missing-margin"),
 )
 def test_schema_rejects_contract_violations(mutate) -> None:
-    document = load_document(COMMITTED_REPORTS[0])
+    document = load_document(
+        ROOT / "reports" / "rolling_walk_forward" / "rolling_walk_forward.json"
+    )
     mutate(document)
+    validator = Draft202012Validator(
+        branch_schema(document), format_checker=FormatChecker()
+    )
+    assert not validator.is_valid(document)
+
+
+def test_schema_rejects_a_candidate_without_its_shortfall_interval() -> None:
+    path = ROOT / "reports" / "walk_forward" / "walk_forward.json"
+    document = load_document(path)
+    document["strategies"][0]["candidates"][0].pop("shortfall_interval")
     validator = Draft202012Validator(
         branch_schema(document), format_checker=FormatChecker()
     )

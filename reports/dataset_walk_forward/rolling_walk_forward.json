@@ -1,10 +1,10 @@
 {
-  "schema_version": 2,
+  "schema_version": 4,
   "kind": "rolling_walk_forward_evaluation",
   "disclaimer": "Synthetic results exercise the software and its stated assumptions. They do not establish profitability, a real-market trading edge, or any expectation about live execution.",
   "code": {
     "package": "lob-lab",
-    "version": "0.7.0",
+    "version": "0.8.0",
     "python": "3.12.10",
     "platform": "Windows-11-10.0.26300-SP0",
     "commit": null
@@ -19,6 +19,11 @@
   ],
   "selection_metric": "implementation_shortfall_bps",
   "selection_direction": "lower_is_better",
+  "uncertainty": {
+    "interval_metric": "implementation_shortfall_bps",
+    "selection_metric_interval": true,
+    "note": "Intervals resample implementation shortfall, the metric that also selected the winner."
+  },
   "spec": {
     "start": "2026-01-02T09:30:00+00:00",
     "train_seconds": 20.0,
@@ -174,19 +179,200 @@
           "selected": {
             "slices": "5"
           },
-          "validation_score": "2.033590007333333333333333333"
+          "validation_score": "2.033590007333333333333333333",
+          "runner_up_score": "2.8085733370000",
+          "winner_margin": "0.774983329666666666666666667",
+          "winner_margin_lower_bound": "-0.7365",
+          "family_wise_comparisons": 2,
+          "intervals_overlap": true,
+          "test_shortfall_interval": {
+            "point": "5.235404149326397225556889422",
+            "low": "1.7112",
+            "high": "8.7597",
+            "confidence": "0.95",
+            "resamples": 2000,
+            "block_size": 1,
+            "seed": 20260101,
+            "method": "moving-block bootstrap standard-error interval",
+            "standard_error": "1.2695",
+            "runs": 3,
+            "effective_runs": 1,
+            "seed_sd_bps": null
+          },
+          "candidates": [
+            {
+              "parameters": {
+                "slices": "5"
+              },
+              "mean_validation_score": "2.033590007333333333333333333",
+              "shortfall_interval": {
+                "point": "2.033590007333333333333333333",
+                "low": "0.5559",
+                "high": "3.5113",
+                "confidence": "0.95",
+                "resamples": 2000,
+                "block_size": 1,
+                "seed": 20260101,
+                "method": "moving-block bootstrap standard-error interval",
+                "standard_error": "0.5323",
+                "runs": 3,
+                "effective_runs": 1,
+                "seed_sd_bps": null
+              }
+            },
+            {
+              "parameters": {
+                "slices": "10"
+              },
+              "mean_validation_score": "2.8085733370000",
+              "shortfall_interval": {
+                "point": "2.8085733370000",
+                "low": "1.0273",
+                "high": "4.5898",
+                "confidence": "0.95",
+                "resamples": 2000,
+                "block_size": 4,
+                "seed": 20260101,
+                "method": "moving-block bootstrap standard-error interval",
+                "standard_error": "0.4140",
+                "runs": 3,
+                "effective_runs": 1,
+                "seed_sd_bps": null
+              }
+            },
+            {
+              "parameters": {
+                "slices": "20"
+              },
+              "mean_validation_score": "3.8588233530000",
+              "shortfall_interval": {
+                "point": "3.8588233530000",
+                "low": "2.7202",
+                "high": "4.9975",
+                "confidence": "0.95",
+                "resamples": 2000,
+                "block_size": 1,
+                "seed": 20260101,
+                "method": "moving-block bootstrap standard-error interval",
+                "standard_error": "0.5440",
+                "runs": 3,
+                "effective_runs": 1,
+                "seed_sd_bps": null
+              }
+            }
+          ]
         },
         {
           "strategy": "VWAP (fixed ex-ante curve)",
           "selected": {},
-          "validation_score": "2.72358033780000"
+          "validation_score": "2.72358033780000",
+          "runner_up_score": null,
+          "winner_margin": null,
+          "winner_margin_lower_bound": null,
+          "family_wise_comparisons": null,
+          "intervals_overlap": null,
+          "test_shortfall_interval": {
+            "point": "5.782440307056155795651593971",
+            "low": "0.6987",
+            "high": "10.8662",
+            "confidence": "0.95",
+            "resamples": 2000,
+            "block_size": 4,
+            "seed": 20260101,
+            "method": "moving-block bootstrap standard-error interval",
+            "standard_error": "1.1814",
+            "runs": 3,
+            "effective_runs": 1,
+            "seed_sd_bps": null
+          },
+          "candidates": [
+            {
+              "parameters": {},
+              "mean_validation_score": "2.72358033780000",
+              "shortfall_interval": {
+                "point": "2.72358033780000",
+                "low": "1.2646",
+                "high": "4.1825",
+                "confidence": "0.95",
+                "resamples": 2000,
+                "block_size": 1,
+                "seed": 20260101,
+                "method": "moving-block bootstrap standard-error interval",
+                "standard_error": "0.6450",
+                "runs": 3,
+                "effective_runs": 1,
+                "seed_sd_bps": null
+              }
+            }
+          ]
         },
         {
           "strategy": "Participation",
           "selected": {
             "rate": "0.1"
           },
-          "validation_score": "4.65903086650000"
+          "validation_score": "4.65903086650000",
+          "runner_up_score": "4.948836507708333333333333333",
+          "winner_margin": "0.289805641208333333333333333",
+          "winner_margin_lower_bound": "-1.9754",
+          "family_wise_comparisons": 1,
+          "intervals_overlap": true,
+          "test_shortfall_interval": {
+            "point": "7.582573457633053221288515406",
+            "low": "6.4809",
+            "high": "8.6843",
+            "confidence": "0.95",
+            "resamples": 2000,
+            "block_size": 1,
+            "seed": 20260101,
+            "method": "moving-block bootstrap standard-error interval",
+            "standard_error": "0.5451",
+            "runs": 3,
+            "effective_runs": 1,
+            "seed_sd_bps": null
+          },
+          "candidates": [
+            {
+              "parameters": {
+                "rate": "0.1"
+              },
+              "mean_validation_score": "4.65903086650000",
+              "shortfall_interval": {
+                "point": "4.65903086650000",
+                "low": "2.4294",
+                "high": "6.8887",
+                "confidence": "0.95",
+                "resamples": 2000,
+                "block_size": 7,
+                "seed": 20260101,
+                "method": "moving-block bootstrap standard-error interval",
+                "standard_error": "0.8672",
+                "runs": 3,
+                "effective_runs": 1,
+                "seed_sd_bps": null
+              }
+            },
+            {
+              "parameters": {
+                "rate": "0.25"
+              },
+              "mean_validation_score": "4.948836507708333333333333333",
+              "shortfall_interval": {
+                "point": "4.948836507708333333333333333",
+                "low": "3.3205",
+                "high": "6.5772",
+                "confidence": "0.95",
+                "resamples": 2000,
+                "block_size": 1,
+                "seed": 20260101,
+                "method": "moving-block bootstrap standard-error interval",
+                "standard_error": "0.7640",
+                "runs": 3,
+                "effective_runs": 1,
+                "seed_sd_bps": null
+              }
+            }
+          ]
         }
       ],
       "train": [
@@ -565,19 +751,200 @@
           "selected": {
             "slices": "5"
           },
-          "validation_score": "7.01806517451745174517451745"
+          "validation_score": "7.01806517451745174517451745",
+          "runner_up_score": "7.101519360436043604360436043",
+          "winner_margin": "0.083454185918591859185918593",
+          "winner_margin_lower_bound": "-2.2090",
+          "family_wise_comparisons": 2,
+          "intervals_overlap": true,
+          "test_shortfall_interval": {
+            "point": "6.462235319354301880512564487",
+            "low": "0.5619",
+            "high": "12.3625",
+            "confidence": "0.95",
+            "resamples": 2000,
+            "block_size": 3,
+            "seed": 20260101,
+            "method": "moving-block bootstrap standard-error interval",
+            "standard_error": "0.4644",
+            "runs": 3,
+            "effective_runs": 1,
+            "seed_sd_bps": null
+          },
+          "candidates": [
+            {
+              "parameters": {
+                "slices": "5"
+              },
+              "mean_validation_score": "7.01806517451745174517451745",
+              "shortfall_interval": {
+                "point": "7.018065174517451745174517452",
+                "low": "4.4705",
+                "high": "9.5657",
+                "confidence": "0.95",
+                "resamples": 2000,
+                "block_size": 1,
+                "seed": 20260101,
+                "method": "moving-block bootstrap standard-error interval",
+                "standard_error": "0.9177",
+                "runs": 3,
+                "effective_runs": 1,
+                "seed_sd_bps": null
+              }
+            },
+            {
+              "parameters": {
+                "slices": "10"
+              },
+              "mean_validation_score": "7.101519360436043604360436043",
+              "shortfall_interval": {
+                "point": "7.101519360436043604360436044",
+                "low": "6.0800",
+                "high": "8.1230",
+                "confidence": "0.95",
+                "resamples": 2000,
+                "block_size": 1,
+                "seed": 20260101,
+                "method": "moving-block bootstrap standard-error interval",
+                "standard_error": "0.4516",
+                "runs": 3,
+                "effective_runs": 1,
+                "seed_sd_bps": null
+              }
+            },
+            {
+              "parameters": {
+                "slices": "20"
+              },
+              "mean_validation_score": "7.33523775527552755275527553",
+              "shortfall_interval": {
+                "point": "7.335237755275527552755275528",
+                "low": "6.1237",
+                "high": "8.5468",
+                "confidence": "0.95",
+                "resamples": 2000,
+                "block_size": 1,
+                "seed": 20260101,
+                "method": "moving-block bootstrap standard-error interval",
+                "standard_error": "0.5788",
+                "runs": 3,
+                "effective_runs": 1,
+                "seed_sd_bps": null
+              }
+            }
+          ]
         },
         {
           "strategy": "VWAP (fixed ex-ante curve)",
           "selected": {},
-          "validation_score": "6.974895368036803680368036803"
+          "validation_score": "6.974895368036803680368036803",
+          "runner_up_score": null,
+          "winner_margin": null,
+          "winner_margin_lower_bound": null,
+          "family_wise_comparisons": null,
+          "intervals_overlap": null,
+          "test_shortfall_interval": {
+            "point": "8.150496978865035779663837577",
+            "low": "5.5017",
+            "high": "10.7993",
+            "confidence": "0.95",
+            "resamples": 2000,
+            "block_size": 1,
+            "seed": 20260101,
+            "method": "moving-block bootstrap standard-error interval",
+            "standard_error": "1.1710",
+            "runs": 3,
+            "effective_runs": 1,
+            "seed_sd_bps": null
+          },
+          "candidates": [
+            {
+              "parameters": {},
+              "mean_validation_score": "6.974895368036803680368036803",
+              "shortfall_interval": {
+                "point": "6.974895368036803680368036804",
+                "low": "5.3780",
+                "high": "8.5718",
+                "confidence": "0.95",
+                "resamples": 2000,
+                "block_size": 1,
+                "seed": 20260101,
+                "method": "moving-block bootstrap standard-error interval",
+                "standard_error": "0.7060",
+                "runs": 3,
+                "effective_runs": 1,
+                "seed_sd_bps": null
+              }
+            }
+          ]
         },
         {
           "strategy": "Participation",
           "selected": {
             "rate": "0.25"
           },
-          "validation_score": "6.011711621162116211621162117"
+          "validation_score": "6.011711621162116211621162117",
+          "runner_up_score": "6.689175221272127212721272127",
+          "winner_margin": "0.677463600110011001100110010",
+          "winner_margin_lower_bound": "-0.9554",
+          "family_wise_comparisons": 1,
+          "intervals_overlap": true,
+          "test_shortfall_interval": {
+            "point": "8.274738273839241138292561158",
+            "low": "5.1896",
+            "high": "11.3599",
+            "confidence": "0.95",
+            "resamples": 2000,
+            "block_size": 1,
+            "seed": 20260101,
+            "method": "moving-block bootstrap standard-error interval",
+            "standard_error": "1.4790",
+            "runs": 3,
+            "effective_runs": 1,
+            "seed_sd_bps": null
+          },
+          "candidates": [
+            {
+              "parameters": {
+                "rate": "0.1"
+              },
+              "mean_validation_score": "6.689175221272127212721272127",
+              "shortfall_interval": {
+                "point": "6.689175221272127212721272127",
+                "low": "5.6016",
+                "high": "7.7768",
+                "confidence": "0.95",
+                "resamples": 2000,
+                "block_size": 1,
+                "seed": 20260101,
+                "method": "moving-block bootstrap standard-error interval",
+                "standard_error": "0.5400",
+                "runs": 3,
+                "effective_runs": 1,
+                "seed_sd_bps": null
+              }
+            },
+            {
+              "parameters": {
+                "rate": "0.25"
+              },
+              "mean_validation_score": "6.011711621162116211621162117",
+              "shortfall_interval": {
+                "point": "6.011711621162116211621162116",
+                "low": "4.6789",
+                "high": "7.3445",
+                "confidence": "0.95",
+                "resamples": 2000,
+                "block_size": 1,
+                "seed": 20260101,
+                "method": "moving-block bootstrap standard-error interval",
+                "standard_error": "0.6344",
+                "runs": 3,
+                "effective_runs": 1,
+                "seed_sd_bps": null
+              }
+            }
+          ]
         }
       ],
       "train": [
@@ -956,19 +1323,200 @@
           "selected": {
             "slices": "5"
           },
-          "validation_score": "1.352195311033449825262106840"
+          "validation_score": "1.352195311033449825262106840",
+          "runner_up_score": "3.732662156265601597603594607",
+          "winner_margin": "2.380466845232151772341487767",
+          "winner_margin_lower_bound": "-0.5265",
+          "family_wise_comparisons": 2,
+          "intervals_overlap": true,
+          "test_shortfall_interval": {
+            "point": "-4.241088477304539092181563687",
+            "low": "-11.2980",
+            "high": "2.8158",
+            "confidence": "0.95",
+            "resamples": 2000,
+            "block_size": 1,
+            "seed": 20260101,
+            "method": "moving-block bootstrap standard-error interval",
+            "standard_error": "2.5421",
+            "runs": 3,
+            "effective_runs": 1,
+            "seed_sd_bps": null
+          },
+          "candidates": [
+            {
+              "parameters": {
+                "slices": "5"
+              },
+              "mean_validation_score": "1.352195311033449825262106840",
+              "shortfall_interval": {
+                "point": "1.352195311033449825262106840",
+                "low": "0.2760",
+                "high": "2.4284",
+                "confidence": "0.95",
+                "resamples": 2000,
+                "block_size": 1,
+                "seed": 20260101,
+                "method": "moving-block bootstrap standard-error interval",
+                "standard_error": "0.3877",
+                "runs": 3,
+                "effective_runs": 1,
+                "seed_sd_bps": null
+              }
+            },
+            {
+              "parameters": {
+                "slices": "10"
+              },
+              "mean_validation_score": "3.732662156265601597603594607",
+              "shortfall_interval": {
+                "point": "3.732662156265601597603594608",
+                "low": "1.7253",
+                "high": "5.7401",
+                "confidence": "0.95",
+                "resamples": 2000,
+                "block_size": 1,
+                "seed": 20260101,
+                "method": "moving-block bootstrap standard-error interval",
+                "standard_error": "0.8874",
+                "runs": 3,
+                "effective_runs": 1,
+                "seed_sd_bps": null
+              }
+            },
+            {
+              "parameters": {
+                "slices": "20"
+              },
+              "mean_validation_score": "3.915769997004493260109835247",
+              "shortfall_interval": {
+                "point": "3.915769997004493260109835247",
+                "low": "-0.2942",
+                "high": "8.1257",
+                "confidence": "0.95",
+                "resamples": 2000,
+                "block_size": 5,
+                "seed": 20260101,
+                "method": "moving-block bootstrap standard-error interval",
+                "standard_error": "1.3230",
+                "runs": 3,
+                "effective_runs": 1,
+                "seed_sd_bps": null
+              }
+            }
+          ]
         },
         {
           "strategy": "VWAP (fixed ex-ante curve)",
           "selected": {},
-          "validation_score": "4.012325666400399400898652023"
+          "validation_score": "4.012325666400399400898652023",
+          "runner_up_score": null,
+          "winner_margin": null,
+          "winner_margin_lower_bound": null,
+          "family_wise_comparisons": null,
+          "intervals_overlap": null,
+          "test_shortfall_interval": {
+            "point": "-4.080990821302406185429580751",
+            "low": "-14.5101",
+            "high": "6.3481",
+            "confidence": "0.95",
+            "resamples": 2000,
+            "block_size": 4,
+            "seed": 20260101,
+            "method": "moving-block bootstrap standard-error interval",
+            "standard_error": "2.4237",
+            "runs": 3,
+            "effective_runs": 1,
+            "seed_sd_bps": null
+          },
+          "candidates": [
+            {
+              "parameters": {},
+              "mean_validation_score": "4.012325666400399400898652023",
+              "shortfall_interval": {
+                "point": "4.012325666400399400898652022",
+                "low": "1.7049",
+                "high": "6.3198",
+                "confidence": "0.95",
+                "resamples": 2000,
+                "block_size": 1,
+                "seed": 20260101,
+                "method": "moving-block bootstrap standard-error interval",
+                "standard_error": "1.0201",
+                "runs": 3,
+                "effective_runs": 1,
+                "seed_sd_bps": null
+              }
+            }
+          ]
         },
         {
           "strategy": "Participation",
           "selected": {
             "rate": "0.25"
           },
-          "validation_score": "4.675279082626060908637044433"
+          "validation_score": "4.675279082626060908637044433",
+          "runner_up_score": "5.189240649525711432850723913",
+          "winner_margin": "0.513961566899650524213679480",
+          "winner_margin_lower_bound": "-1.2905",
+          "family_wise_comparisons": 1,
+          "intervals_overlap": true,
+          "test_shortfall_interval": {
+            "point": "2.855168643354662400853162701",
+            "low": "1.6449",
+            "high": "4.0655",
+            "confidence": "0.95",
+            "resamples": 2000,
+            "block_size": 1,
+            "seed": 20260101,
+            "method": "moving-block bootstrap standard-error interval",
+            "standard_error": "0.5678",
+            "runs": 3,
+            "effective_runs": 1,
+            "seed_sd_bps": null
+          },
+          "candidates": [
+            {
+              "parameters": {
+                "rate": "0.1"
+              },
+              "mean_validation_score": "5.189240649525711432850723913",
+              "shortfall_interval": {
+                "point": "5.189240649525711432850723914",
+                "low": "3.9096",
+                "high": "6.4689",
+                "confidence": "0.95",
+                "resamples": 2000,
+                "block_size": 1,
+                "seed": 20260101,
+                "method": "moving-block bootstrap standard-error interval",
+                "standard_error": "0.6345",
+                "runs": 3,
+                "effective_runs": 1,
+                "seed_sd_bps": null
+              }
+            },
+            {
+              "parameters": {
+                "rate": "0.25"
+              },
+              "mean_validation_score": "4.675279082626060908637044433",
+              "shortfall_interval": {
+                "point": "4.675279082626060908637044433",
+                "low": "3.2737",
+                "high": "6.0769",
+                "confidence": "0.95",
+                "resamples": 2000,
+                "block_size": 1,
+                "seed": 20260101,
+                "method": "moving-block bootstrap standard-error interval",
+                "standard_error": "0.6671",
+                "runs": 3,
+                "effective_runs": 1,
+                "seed_sd_bps": null
+              }
+            }
+          ]
         }
       ],
       "train": [

@@ -411,3 +411,21 @@ def test_rolling_json_records_fold_boundaries_and_selections(tmp_path):
     assert first["selection"]
     assert first["partitions"][0]["events"]["test"] == 10
     assert "test" in first and first["test"]
+
+
+def test_rolling_report_renders_fold_uncertainty(tmp_path):
+    result = run_rolling_walk_forward(config(), families(), source())
+    report = write_rolling_walk_forward_report(result, tmp_path).read_text(encoding="utf-8")
+    assert "Winner margin" in report
+    assert "IS 95% CI" in report
+    assert "## Uncertainty" in report
+
+    payload = json.loads(
+        (tmp_path / "rolling_walk_forward.json").read_text(encoding="utf-8")
+    )
+    first = payload["folds"][0]["selection"][0]
+    assert D(first["winner_margin"]) >= 0
+    assert first["intervals_overlap"] in (True, False)
+    interval = first["test_shortfall_interval"]
+    assert interval is not None
+    assert D(interval["low"]) <= D(interval["high"])

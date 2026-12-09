@@ -81,6 +81,16 @@ REPORT_SETS = (
         output="reports/dataset_walk_forward",
         artifacts=("rolling_walk_forward.json", "rolling_walk_forward_report.md"),
     ),
+    ReportSet(
+        example="examples/run_capacity_study.py",
+        output="reports/capacity",
+        artifacts=("capacity.json", "capacity_report.md"),
+    ),
+    ReportSet(
+        example="scripts/calibrate_uncertainty.py",
+        output="reports/uncertainty_calibration",
+        artifacts=("calibration.json", "calibration.md"),
+    ),
 )
 
 

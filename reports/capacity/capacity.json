@@ -1,0 +1,447 @@
+{
+  "schema_version": 4,
+  "kind": "capacity_study",
+  "disclaimer": "Synthetic results exercise the software and its stated assumptions. They do not establish profitability, a real-market trading edge, or any expectation about live execution.",
+  "code": {
+    "package": "lob-lab",
+    "version": "0.8.0",
+    "python": "3.12.10",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "commit": null
+  },
+  "data_source": "seeded synthetic LOBX top-of-book/trade stream, 900 events per seed, sell-side capacity sweep",
+  "side": "sell",
+  "seeds": [
+    17,
+    23,
+    29
+  ],
+  "split": {
+    "train": {
+      "start": "2026-01-02T09:30:00+00:00",
+      "end": "2026-01-02T09:30:44.950000+00:00"
+    },
+    "validation": {
+      "start": "2026-01-02T09:30:44.950000+00:00",
+      "end": "2026-01-02T09:31:07.425000+00:00"
+    },
+    "test": {
+      "start": "2026-01-02T09:31:07.425000+00:00",
+      "end": "2026-01-02T09:31:30+00:00"
+    }
+  },
+  "assumptions": {
+    "impact_horizon_ms": 1000,
+    "replay": {
+      "maker_fee_bps": "0",
+      "taker_fee_bps": "2",
+      "slippage_bps": "1",
+      "slippage_ticks": "0",
+      "price_tick": "0.01",
+      "latency": {
+        "market_data_ms": 5,
+        "order_ms": 3,
+        "cancel_ms": 2,
+        "jitter_ms": 1
+      }
+    }
+  },
+  "selection_metric": "implementation_shortfall_bps",
+  "selection_direction": "lower_is_better",
+  "threshold_bps": "15",
+  "sizes": [
+    "20",
+    "40",
+    "60",
+    "80",
+    "120",
+    "160",
+    "200"
+  ],
+  "reference_size": "20",
+  "points": [
+    {
+      "size": "20",
+      "strategy": "TWAP",
+      "selected_parameters": {
+        "slices": "20"
+      },
+      "validation_score": "-0.6833735083808872640806014117",
+      "test_interval": {
+        "point": "14.99170633974050739740240116",
+        "low": "11.1928",
+        "high": "18.7906",
+        "confidence": "0.95",
+        "resamples": 2000,
+        "block_size": 5,
+        "seed": 20260101,
+        "method": "moving-block bootstrap standard-error interval",
+        "standard_error": "1.6794",
+        "runs": 3,
+        "effective_runs": 3,
+        "seed_sd_bps": "9.7853"
+      },
+      "fill_rate": "1",
+      "fees": "1.2007579122",
+      "total_pnl": "2.7888030878",
+      "market_impact_proxy_bps": "0.9646425147408647276805597063"
+    },
+    {
+      "size": "20",
+      "strategy": "Participation",
+      "selected_parameters": {
+        "rate": "0.1"
+      },
+      "validation_score": "-1.047100688097668473160045781",
+      "test_interval": {
+        "point": "9.862162275049381128340306747",
+        "low": "8.6211",
+        "high": "11.1032",
+        "confidence": "0.95",
+        "resamples": 2000,
+        "block_size": 1,
+        "seed": 20260101,
+        "method": "moving-block bootstrap standard-error interval",
+        "standard_error": "0.6257",
+        "runs": 3,
+        "effective_runs": 3,
+        "seed_sd_bps": "4.4486"
+      },
+      "fill_rate": "0.9716666666666666666666666667",
+      "fees": "1.16738005032",
+      "total_pnl": "5.87187154968",
+      "market_impact_proxy_bps": "1.179035353293858268794533111"
+    },
+    {
+      "size": "40",
+      "strategy": "TWAP",
+      "selected_parameters": {
+        "slices": "20"
+      },
+      "validation_score": "-0.7750344552173083121065641287",
+      "test_interval": {
+        "point": "15.22425809648088751212612683",
+        "low": "11.4194",
+        "high": "19.0291",
+        "confidence": "0.95",
+        "resamples": 2000,
+        "block_size": 5,
+        "seed": 20260101,
+        "method": "moving-block bootstrap standard-error interval",
+        "standard_error": "1.6821",
+        "runs": 3,
+        "effective_runs": 3,
+        "seed_sd_bps": "9.5652"
+      },
+      "fill_rate": "0.950",
+      "fees": "2.2813038468",
+      "total_pnl": "5.2979301532",
+      "market_impact_proxy_bps": "0.8893440283094004891782879823"
+    },
+    {
+      "size": "40",
+      "strategy": "Participation",
+      "selected_parameters": {
+        "rate": "0.1"
+      },
+      "validation_score": "-0.8083112294918915464980842403",
+      "test_interval": {
+        "point": "13.12390782447813786889364419",
+        "low": "11.6500",
+        "high": "14.5978",
+        "confidence": "0.95",
+        "resamples": 2000,
+        "block_size": 1,
+        "seed": 20260101,
+        "method": "moving-block bootstrap standard-error interval",
+        "standard_error": "0.7479",
+        "runs": 3,
+        "effective_runs": 3,
+        "seed_sd_bps": "8.8556"
+      },
+      "fill_rate": "0.9858333333333333333333333333",
+      "fees": "2.36797037928",
+      "total_pnl": "7.82292602072",
+      "market_impact_proxy_bps": "0.9253930056872149641057554483"
+    },
+    {
+      "size": "60",
+      "strategy": "TWAP",
+      "selected_parameters": {
+        "slices": "20"
+      },
+      "validation_score": "-0.833459675345375863324029069",
+      "test_interval": {
+        "point": "15.31280106941793794318308168",
+        "low": "11.5739",
+        "high": "19.0517",
+        "confidence": "0.95",
+        "resamples": 2000,
+        "block_size": 5,
+        "seed": 20260101,
+        "method": "moving-block bootstrap standard-error interval",
+        "standard_error": "1.6529",
+        "runs": 3,
+        "effective_runs": 3,
+        "seed_sd_bps": "9.4881"
+      },
+      "fill_rate": "0.9111111111111111111111111113",
+      "fees": "3.2817697902",
+      "total_pnl": "7.7871812098",
+      "market_impact_proxy_bps": "0.8055259382978134802523365863"
+    },
+    {
+      "size": "60",
+      "strategy": "Participation",
+      "selected_parameters": {
+        "rate": "0.1"
+      },
+      "validation_score": "-0.7566769960587652955061803343",
+      "test_interval": {
+        "point": "15.44417966129438188681326239",
+        "low": "14.1558",
+        "high": "16.7326",
+        "confidence": "0.95",
+        "resamples": 2000,
+        "block_size": 1,
+        "seed": 20260101,
+        "method": "moving-block bootstrap standard-error interval",
+        "standard_error": "0.6549",
+        "runs": 3,
+        "effective_runs": 3,
+        "seed_sd_bps": "9.9684"
+      },
+      "fill_rate": "0.957222222222222222222222222",
+      "fees": "3.44817494802",
+      "total_pnl": "7.55056515198",
+      "market_impact_proxy_bps": "0.7550453424107266754844678797"
+    },
+    {
+      "size": "80",
+      "strategy": "TWAP",
+      "selected_parameters": {
+        "slices": "20"
+      },
+      "validation_score": "-0.9460714151165317310028979113",
+      "test_interval": {
+        "point": "15.59006141318203580922723002",
+        "low": "11.9281",
+        "high": "19.2520",
+        "confidence": "0.95",
+        "resamples": 2000,
+        "block_size": 5,
+        "seed": 20260101,
+        "method": "moving-block bootstrap standard-error interval",
+        "standard_error": "1.6189",
+        "runs": 3,
+        "effective_runs": 3,
+        "seed_sd_bps": "9.9725"
+      },
+      "fill_rate": "0.8625",
+      "fees": "4.1422617324",
+      "total_pnl": "9.7164002676",
+      "market_impact_proxy_bps": "0.738733379807413021633343283"
+    },
+    {
+      "size": "80",
+      "strategy": "Participation",
+      "selected_parameters": {
+        "rate": "0.1"
+      },
+      "validation_score": "-1.414467504844542669743993120",
+      "test_interval": {
+        "point": "16.54382802310472910900700787",
+        "low": "15.5798",
+        "high": "17.5078",
+        "confidence": "0.95",
+        "resamples": 2000,
+        "block_size": 1,
+        "seed": 20260101,
+        "method": "moving-block bootstrap standard-error interval",
+        "standard_error": "0.4901",
+        "runs": 3,
+        "effective_runs": 3,
+        "seed_sd_bps": "10.7302"
+      },
+      "fill_rate": "0.7329166666666666666666666667",
+      "fees": "3.52025033976",
+      "total_pnl": "7.42344846024",
+      "market_impact_proxy_bps": "0.7550453424107266754844678797"
+    },
+    {
+      "size": "120",
+      "strategy": "TWAP",
+      "selected_parameters": {
+        "slices": "20"
+      },
+      "validation_score": "-1.303221657040408007464098350",
+      "test_interval": {
+        "point": "16.18336097791109401037510225",
+        "low": "12.4343",
+        "high": "19.9324",
+        "confidence": "0.95",
+        "resamples": 2000,
+        "block_size": 5,
+        "seed": 20260101,
+        "method": "moving-block bootstrap standard-error interval",
+        "standard_error": "1.6574",
+        "runs": 3,
+        "effective_runs": 3,
+        "seed_sd_bps": "10.7311"
+      },
+      "fill_rate": "0.763888888888888888888888889",
+      "fees": "5.5030696380",
+      "total_pnl": "12.4351203620",
+      "market_impact_proxy_bps": "0.5895285575509704670724398377"
+    },
+    {
+      "size": "120",
+      "strategy": "Participation",
+      "selected_parameters": {
+        "rate": "0.1"
+      },
+      "validation_score": "-2.165543948894729340863658262",
+      "test_interval": {
+        "point": "17.57301805477439988702236365",
+        "low": "16.9303",
+        "high": "18.2157",
+        "confidence": "0.95",
+        "resamples": 2000,
+        "block_size": 1,
+        "seed": 20260101,
+        "method": "moving-block bootstrap standard-error interval",
+        "standard_error": "0.3267",
+        "runs": 3,
+        "effective_runs": 3,
+        "seed_sd_bps": "11.5799"
+      },
+      "fill_rate": "0.488611111111111111111111111",
+      "fees": "3.52025033976",
+      "total_pnl": "7.42344846024",
+      "market_impact_proxy_bps": "0.7550453424107266754844678797"
+    },
+    {
+      "size": "160",
+      "strategy": "TWAP",
+      "selected_parameters": {
+        "slices": "20"
+      },
+      "validation_score": "-1.733688917434073109042677364",
+      "test_interval": {
+        "point": "16.73771533819409970449506066",
+        "low": "12.9136",
+        "high": "20.5618",
+        "confidence": "0.95",
+        "resamples": 2000,
+        "block_size": 5,
+        "seed": 20260101,
+        "method": "moving-block bootstrap standard-error interval",
+        "standard_error": "1.6906",
+        "runs": 3,
+        "effective_runs": 3,
+        "seed_sd_bps": "11.2226"
+      },
+      "fill_rate": "0.6666666666666666666666666667",
+      "fees": "6.4034035956",
+      "total_pnl": "13.9145744044",
+      "market_impact_proxy_bps": "0.4791933203668695709440602593"
+    },
+    {
+      "size": "160",
+      "strategy": "Participation",
+      "selected_parameters": {
+        "rate": "0.1"
+      },
+      "validation_score": "-2.541082170919822676423490835",
+      "test_interval": {
+        "point": "18.08761307060923527603004154",
+        "low": "17.6056",
+        "high": "18.5696",
+        "confidence": "0.95",
+        "resamples": 2000,
+        "block_size": 1,
+        "seed": 20260101,
+        "method": "moving-block bootstrap standard-error interval",
+        "standard_error": "0.2450",
+        "runs": 3,
+        "effective_runs": 3,
+        "seed_sd_bps": "12.0074"
+      },
+      "fill_rate": "0.3664583333333333333333333333",
+      "fees": "3.52025033976",
+      "total_pnl": "7.42344846024",
+      "market_impact_proxy_bps": "0.7550453424107266754844678797"
+    },
+    {
+      "size": "200",
+      "strategy": "TWAP",
+      "selected_parameters": {
+        "slices": "20"
+      },
+      "validation_score": "-2.106929891495054529679375233",
+      "test_interval": {
+        "point": "17.24832426472191641646248610",
+        "low": "13.7758",
+        "high": "20.7208",
+        "confidence": "0.95",
+        "resamples": 2000,
+        "block_size": 5,
+        "seed": 20260101,
+        "method": "moving-block bootstrap standard-error interval",
+        "standard_error": "1.5352",
+        "runs": 3,
+        "effective_runs": 3,
+        "seed_sd_bps": "11.6872"
+      },
+      "fill_rate": "0.5716666666666666666666666667",
+      "fees": "6.8636495664",
+      "total_pnl": "14.3241824336",
+      "market_impact_proxy_bps": "0.4934643696092254511252326733"
+    },
+    {
+      "size": "200",
+      "strategy": "Participation",
+      "selected_parameters": {
+        "rate": "0.1"
+      },
+      "validation_score": "-2.766405104134878677759390378",
+      "test_interval": {
+        "point": "18.39637008011013650943464827",
+        "low": "18.0108",
+        "high": "18.7820",
+        "confidence": "0.95",
+        "resamples": 2000,
+        "block_size": 1,
+        "seed": 20260101,
+        "method": "moving-block bootstrap standard-error interval",
+        "standard_error": "0.1960",
+        "runs": 3,
+        "effective_runs": 3,
+        "seed_sd_bps": "12.2647"
+      },
+      "fill_rate": "0.2931666666666666666666666667",
+      "fees": "3.52025033976",
+      "total_pnl": "7.42344846024",
+      "market_impact_proxy_bps": "0.7550453424107266754844678797"
+    }
+  ],
+  "break_even": [
+    {
+      "strategy": "TWAP",
+      "threshold_bps": "15",
+      "below_size": "200",
+      "above_size": null
+    },
+    {
+      "strategy": "Participation",
+      "threshold_bps": "15",
+      "below_size": "60",
+      "above_size": "80"
+    }
+  ],
+  "notes": [
+    "Buy-side implementation shortfall is negative across this sweep on the same stream, so the cost threshold is only meaningful on the sell side.",
+    "Each family's parameters are selected once at the smallest size and then frozen, so the curve compares one configuration rather than a different validation winner at every size.",
+    "Fill rate falls as target size grows because the replay fills against displayed top-of-book size only."
+  ]
+}

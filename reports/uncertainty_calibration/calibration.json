@@ -1,0 +1,168 @@
+{
+  "schema_version": 4,
+  "kind": "uncertainty_calibration",
+  "disclaimer": "Synthetic results exercise the software and its stated assumptions. They do not establish profitability, a real-market trading edge, or any expectation about live execution.",
+  "code": {
+    "package": "lob-lab",
+    "version": "0.8.0",
+    "python": "3.12.10",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "commit": null
+  },
+  "method": "moving-block bootstrap standard-error interval",
+  "confidence": "0.95",
+  "resamples": 400,
+  "bootstrap_seed": 20260101,
+  "trials": 200,
+  "coverage": [
+    {
+      "phi": "0.0",
+      "fills": 5,
+      "runs": 3,
+      "trials": 200,
+      "coverage": "0.9150",
+      "mean_width_bps": "47.9425",
+      "seed": 20260102
+    },
+    {
+      "phi": "0.0",
+      "fills": 20,
+      "runs": 3,
+      "trials": 200,
+      "coverage": "0.9350",
+      "mean_width_bps": "100.2547",
+      "seed": 20260103
+    },
+    {
+      "phi": "0.0",
+      "fills": 100,
+      "runs": 3,
+      "trials": 200,
+      "coverage": "0.9600",
+      "mean_width_bps": "224.5178",
+      "seed": 20260104
+    },
+    {
+      "phi": "0.3",
+      "fills": 5,
+      "runs": 3,
+      "trials": 200,
+      "coverage": "0.8050",
+      "mean_width_bps": "45.6232",
+      "seed": 20260105
+    },
+    {
+      "phi": "0.3",
+      "fills": 20,
+      "runs": 3,
+      "trials": 200,
+      "coverage": "0.8850",
+      "mean_width_bps": "102.5647",
+      "seed": 20260106
+    },
+    {
+      "phi": "0.3",
+      "fills": 100,
+      "runs": 3,
+      "trials": 200,
+      "coverage": "0.8550",
+      "mean_width_bps": "228.3621",
+      "seed": 20260107
+    },
+    {
+      "phi": "0.6",
+      "fills": 5,
+      "runs": 3,
+      "trials": 200,
+      "coverage": "0.6000",
+      "mean_width_bps": "37.5945",
+      "seed": 20260108
+    },
+    {
+      "phi": "0.6",
+      "fills": 20,
+      "runs": 3,
+      "trials": 200,
+      "coverage": "0.7900",
+      "mean_width_bps": "143.6728",
+      "seed": 20260109
+    },
+    {
+      "phi": "0.6",
+      "fills": 100,
+      "runs": 3,
+      "trials": 200,
+      "coverage": "0.9350",
+      "mean_width_bps": "393.5385",
+      "seed": 20260110
+    },
+    {
+      "phi": "0.9",
+      "fills": 5,
+      "runs": 3,
+      "trials": 200,
+      "coverage": "0.3400",
+      "mean_width_bps": "21.3322",
+      "seed": 20260111
+    },
+    {
+      "phi": "0.9",
+      "fills": 20,
+      "runs": 3,
+      "trials": 200,
+      "coverage": "0.6100",
+      "mean_width_bps": "130.2640",
+      "seed": 20260112
+    },
+    {
+      "phi": "0.9",
+      "fills": 100,
+      "runs": 3,
+      "trials": 200,
+      "coverage": "0.7200",
+      "mean_width_bps": "542.7213",
+      "seed": 20260113
+    }
+  ],
+  "block_rule": {
+    "source": "validation fills of the walk-forward example (8 candidate pools, 900 events, seeds 17/23/29)",
+    "cells": [
+      {
+        "threshold": "0.2",
+        "block_scale": 1,
+        "mean_width_bps": "5.5187",
+        "mean_block_size": "3.50"
+      },
+      {
+        "threshold": "0.2",
+        "block_scale": 2,
+        "mean_width_bps": "5.7898",
+        "mean_block_size": "7.00"
+      },
+      {
+        "threshold": "0.4",
+        "block_scale": 1,
+        "mean_width_bps": "5.2421",
+        "mean_block_size": "2.75"
+      },
+      {
+        "threshold": "0.4",
+        "block_scale": 2,
+        "mean_width_bps": "5.3654",
+        "mean_block_size": "5.50"
+      },
+      {
+        "threshold": "0.6",
+        "block_scale": 1,
+        "mean_width_bps": "4.7345",
+        "mean_block_size": "2.00"
+      },
+      {
+        "threshold": "0.6",
+        "block_scale": 2,
+        "mean_width_bps": "5.4070",
+        "mean_block_size": "4.00"
+      }
+    ]
+  }
+}

@@ -25,6 +25,7 @@ from lob_lab import (
     write_walk_forward_report,
 )
 from lob_lab.report_schema import SCHEMA_VERSION
+from lob_lab.uncertainty import BOOTSTRAP_SEED, RESAMPLES
 
 D = Decimal
 T0 = datetime(2026, 1, 2, 9, 30, tzinfo=UTC)
@@ -497,3 +498,164 @@ def test_run_records_include_required_evaluation_metrics():
         assert run.metric(field) is not None
     with pytest.raises(KeyError):
         run.metric("sharpe")
+
+
+# --------------------------------------------------------------------------
+# Selection uncertainty
+# --------------------------------------------------------------------------
+
+
+def test_selection_reports_shortfall_interval_margin_and_overlap():
+    result = run_walk_forward(config(), families(), source())
+    payload = result.to_dict()
+    assert len(payload["strategies"]) == 2
+    test_means = {
+        item["strategy"]: item["mean"] for item in result.mean_metrics("test")
+    }
+    for raw, selection in zip(payload["strategies"], result.selections, strict=True):
+        assert selection.selected_score is not None
+        if len(selection.candidates) > 1:
+            assert selection.runner_up is not None
+            assert D(raw["runner_up_score"]) == selection.runner_up
+            assert (
+                D(raw["winner_margin"])
+                == selection.runner_up - selection.selected_score
+            )
+            assert raw["intervals_overlap"] in (True, False)
+        else:
+            assert selection.runner_up is None
+            assert selection.margin is None
+            assert raw["intervals_overlap"] is None
+        assert result.test_interval_for(selection.strategy) is not None
+        test_interval = raw["test_shortfall_interval"]
+        assert D(test_interval["low"]) < D(test_interval["high"])
+        mean_is = test_means[selection.strategy]["implementation_shortfall_bps"]
+        assert D(mean_is) == D(test_interval["point"])
+        for candidate in raw["candidates"]:
+            interval = candidate["shortfall_interval"]
+            assert interval is not None
+            assert D(interval["point"]) == D(candidate["mean_validation_score"])
+            assert D(interval["low"]) < D(interval["high"])
+            assert D(interval["low"]) <= D(interval["point"]) <= D(interval["high"])
+            assert interval["runs"] == len(result.config.seeds)
+            assert 1 <= interval["effective_runs"] <= interval["runs"]
+            assert D(interval["standard_error"]) >= 0
+        if len(selection.candidates) > 1:
+            assert raw["family_wise_comparisons"] == len(selection.candidates) - 1
+            assert selection.margin_lower_bound is not None
+        else:
+            assert raw["family_wise_comparisons"] is None
+            assert selection.margin_lower_bound is None
+    assert payload["uncertainty"]["selection_metric_interval"] is True
+
+
+def test_identical_candidates_report_zero_margin_and_overlapping_intervals():
+    def fixed_factory(segment: Segment, parameters: dict, seed: int) -> ReplayAgent:
+        return TWAPStrategy(
+            TWAPConfig(Side.BUY, D("10"), segment.start, segment.end, slices=10)
+        )
+
+    family = StrategyFamily(
+        name="Fixed",
+        factory=fixed_factory,
+        parameter_sets=({"variant": "a"}, {"variant": "b"}),
+    )
+    result = run_walk_forward(config(seeds=(7,)), (family,), source())
+    selection = result.selections[0]
+    assert selection.margin == 0
+    assert selection.intervals_overlap is True
+    assert (
+        selection.candidates[0].shortfall_interval
+        == selection.candidates[1].shortfall_interval
+    )
+
+
+def test_non_shortfall_selection_reports_margin_but_no_overlap_flag():
+    result = run_walk_forward(config(selection_metric="total_pnl"), families(), source())
+    payload = result.to_dict()
+    assert payload["uncertainty"]["selection_metric_interval"] is False
+    assert "total_pnl" in payload["uncertainty"]["note"]
+    for selection in result.selections:
+        if len(selection.candidates) > 1:
+            assert selection.runner_up is not None
+            assert selection.margin is not None
+            assert selection.margin >= 0
+            assert selection.margin == selection.selected_score - selection.runner_up
+        assert selection.intervals_overlap is None
+
+
+def test_non_shortfall_report_states_the_uncertainty_limitation(tmp_path):
+    result = run_walk_forward(config(selection_metric="total_pnl"), families(), source())
+    report = write_walk_forward_report(result, tmp_path).read_text(encoding="utf-8")
+    assert "Uncertainty limitation" in report
+    assert "No interval or overlap test accompanies" in report
+
+
+def test_collect_shortfalls_is_opt_in_and_records_every_validation_run():
+    assert run_walk_forward(config(), families(), source()).validation_shortfalls == ()
+    collected = run_walk_forward(
+        config(collect_shortfalls=True), families(), source()
+    )
+    expected = sum(len(family.parameter_sets) for family in families()) * len(
+        collected.config.seeds
+    )
+    assert len(collected.validation_shortfalls) == expected
+
+
+def test_tied_selection_report_says_not_resolved(tmp_path):
+    def fixed_factory(segment: Segment, parameters: dict, seed: int) -> ReplayAgent:
+        return TWAPStrategy(
+            TWAPConfig(Side.BUY, D("10"), segment.start, segment.end, slices=10)
+        )
+
+    family = StrategyFamily(
+        name="Fixed",
+        factory=fixed_factory,
+        parameter_sets=(
+            {"variant": "a"},
+            {"variant": "b"},
+            {"variant": "c"},
+        ),
+    )
+    result = run_walk_forward(config(seeds=(7, 11)), (family,), source())
+    report = write_walk_forward_report(result, tmp_path).read_text(encoding="utf-8")
+    assert "the selection is not resolved" in report
+    assert "resolved" in report
+
+
+def test_wider_jitter_can_yield_distinct_seed_paths():
+    result = run_walk_forward(
+        config(
+            seeds=(7, 11, 23),
+            replay=ReplayConfig(
+                taker_fee_bps="2",
+                slippage_bps="1",
+                latency=LatencyModel(jitter_ms=90),
+            ),
+        ),
+        families(),
+        source(),
+    )
+    intervals = [
+        candidate.shortfall_interval
+        for selection in result.selections
+        for candidate in selection.candidates
+    ]
+    assert any(
+        interval is not None and interval.effective_runs == 3 and interval.runs == 3
+        for interval in intervals
+    )
+
+
+def test_report_renders_selection_uncertainty_and_seed_policy(tmp_path):
+    result = run_walk_forward(config(), families(), source())
+    report = write_walk_forward_report(result, tmp_path).read_text(encoding="utf-8")
+    assert "Seed policy" in report
+    assert "Selection uncertainty" in report
+    assert "winner margin" in report
+    assert "Held-out shortfall uncertainty" in report
+    assert "95% CI" in report
+    assert f"fixed seed ({BOOTSTRAP_SEED}) and {RESAMPLES:,} resamples" in report
+    margin = result.selections[0].margin
+    assert margin is not None
+    assert f"winner margin {margin:.4f}" in report

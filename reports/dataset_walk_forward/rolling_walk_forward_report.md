@@ -10,6 +10,7 @@
 - Fold step: 0:00:20 (held-out test windows never overlap)
 - Folds: 3
 - Seeds: 17, 23, 29
+- Seed policy: replay seeds vary execution paths; the bootstrap uses a fixed seed (20260101) and 2,000 resamples, so intervals regenerate identically. Identical fill-cost paths are counted once, because duplicated seeds are not independent evidence.
 - Side and target quantity: buy 24
 - Parameter selection metric: implementation_shortfall_bps (lower is better)
 
@@ -46,33 +47,33 @@
 
 ## Parameter selection per fold (validation segment only)
 
-| Fold | Strategy | Selected | Validation score |
-|---|---|---|---:|
-| 0 | TWAP | slices=5 | 2.0336 |
-| 0 | VWAP (fixed ex-ante curve) | default | 2.7236 |
-| 0 | Participation | rate=0.1 | 4.6590 |
-| 1 | TWAP | slices=5 | 7.0181 |
-| 1 | VWAP (fixed ex-ante curve) | default | 6.9749 |
-| 1 | Participation | rate=0.25 | 6.0117 |
-| 2 | TWAP | slices=5 | 1.3522 |
-| 2 | VWAP (fixed ex-ante curve) | default | 4.0123 |
-| 2 | Participation | rate=0.25 | 4.6753 |
+| Fold | Strategy | Selected | Validation score | Winner margin | Family-wise low | Verdict | Paths | CI overlap |
+|---|---|---|---:|---:|---:|---|---:|---|
+| 0 | TWAP | slices=5 | 2.0336 | 0.7750 | -0.7365 | not resolved | 1/3 | yes |
+| 0 | VWAP (fixed ex-ante curve) | default | 2.7236 | n/a | n/a | not applicable | 1/3 | not applicable |
+| 0 | Participation | rate=0.1 | 4.6590 | 0.2898 | -1.9754 | not resolved | 1/3 | yes |
+| 1 | TWAP | slices=5 | 7.0181 | 0.0835 | -2.2090 | not resolved | 1/3 | yes |
+| 1 | VWAP (fixed ex-ante curve) | default | 6.9749 | n/a | n/a | not applicable | 1/3 | not applicable |
+| 1 | Participation | rate=0.25 | 6.0117 | 0.6775 | -0.9554 | not resolved | 1/3 | yes |
+| 2 | TWAP | slices=5 | 1.3522 | 2.3805 | -0.5265 | not resolved | 1/3 | yes |
+| 2 | VWAP (fixed ex-ante curve) | default | 4.0123 | n/a | n/a | not applicable | 1/3 | not applicable |
+| 2 | Participation | rate=0.25 | 4.6753 | 0.5140 | -1.2905 | not resolved | 1/3 | yes |
 
 ## Held-out test results by fold
 
 _Each row averages that fold's seeds; test windows are disjoint across folds._
 
-| Fold | Strategy | Filled / target | Fill rate | IS (bps) | Fees | Inventory RMS | PnL | Max drawdown |
-|---|---|---:|---:|---:|---:|---:|---:|---:|
-| 0 | TWAP (slices=5) | 19.40 / 24.00 | 80.83% | 5.2354 | 0.3880 | 13.78 | -1.0160 | 1.6940 |
-| 0 | VWAP (fixed ex-ante curve) | 19.60 / 24.00 | 81.67% | 5.7824 | 0.3920 | 12.62 | -1.1472 | 1.6681 |
-| 0 | Participation (rate=0.1) | 24.00 / 24.00 | 100.00% | 7.5826 | 0.4801 | 15.61 | -1.5791 | 2.3011 |
-| 1 | TWAP (slices=5) | 21.20 / 24.00 | 88.33% | 6.4622 | 0.4249 | 13.76 | -1.3133 | 1.6967 |
-| 1 | VWAP (fixed ex-ante curve) | 22.88 / 24.00 | 95.33% | 8.1505 | 0.4586 | 14.23 | -1.7191 | 1.9059 |
-| 1 | Participation (rate=0.25) | 21.75 / 24.00 | 90.62% | 8.2747 | 0.4360 | 17.93 | -1.7489 | 2.0253 |
-| 2 | TWAP (slices=5) | 18.60 / 24.00 | 77.50% | -4.2411 | 0.3720 | 11.33 | -2.8219 | 3.2339 |
-| 2 | VWAP (fixed ex-ante curve) | 18.20 / 24.00 | 75.83% | -4.0810 | 0.3640 | 10.88 | -2.8604 | 3.2411 |
-| 2 | Participation (rate=0.25) | 20.00 / 24.00 | 83.33% | 2.8552 | 0.4003 | 17.34 | -4.5254 | 4.9254 |
+| Fold | Strategy | Filled / target | Fill rate | IS (bps) | Fees | Inventory RMS | PnL | Max drawdown | IS 95% CI (bps) |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 0 | TWAP (slices=5) | 19.40 / 24.00 | 80.83% | 5.2354 | 0.3880 | 13.78 | -1.0160 | 1.6940 | 5.2354 [1.7112, 8.7597] |
+| 0 | VWAP (fixed ex-ante curve) | 19.60 / 24.00 | 81.67% | 5.7824 | 0.3920 | 12.62 | -1.1472 | 1.6681 | 5.7824 [0.6987, 10.8662] |
+| 0 | Participation (rate=0.1) | 24.00 / 24.00 | 100.00% | 7.5826 | 0.4801 | 15.61 | -1.5791 | 2.3011 | 7.5826 [6.4809, 8.6843] |
+| 1 | TWAP (slices=5) | 21.20 / 24.00 | 88.33% | 6.4622 | 0.4249 | 13.76 | -1.3133 | 1.6967 | 6.4622 [0.5619, 12.3625] |
+| 1 | VWAP (fixed ex-ante curve) | 22.88 / 24.00 | 95.33% | 8.1505 | 0.4586 | 14.23 | -1.7191 | 1.9059 | 8.1505 [5.5017, 10.7993] |
+| 1 | Participation (rate=0.25) | 21.75 / 24.00 | 90.62% | 8.2747 | 0.4360 | 17.93 | -1.7489 | 2.0253 | 8.2747 [5.1896, 11.3599] |
+| 2 | TWAP (slices=5) | 18.60 / 24.00 | 77.50% | -4.2411 | 0.3720 | 11.33 | -2.8219 | 3.2339 | -4.2411 [-11.2980, 2.8158] |
+| 2 | VWAP (fixed ex-ante curve) | 18.20 / 24.00 | 75.83% | -4.0810 | 0.3640 | 10.88 | -2.8604 | 3.2411 | -4.0810 [-14.5101, 6.3481] |
+| 2 | Participation (rate=0.25) | 20.00 / 24.00 | 83.33% | 2.8552 | 0.4003 | 17.34 | -4.5254 | 4.9254 | 2.8552 [1.6449, 4.0655] |
 
 ## Out-of-sample aggregate (3 folds x 3 seeds)
 
@@ -82,9 +83,16 @@ _Each row averages that fold's seeds; test windows are disjoint across folds._
 | VWAP (fixed ex-ante curve) | 3 | 84.28% | 3.2840 | -4.0810 | 8.1505 | 0.4049 | 12.58 | -1.9089 | 2.2717 |
 | Participation | 3 | 91.32% | 6.2375 | 2.8552 | 8.2747 | 0.4388 | 16.96 | -2.6178 | 3.0839 |
 
+## Uncertainty
+
+- The 95% intervals bootstrap each fold's fills (in blocks only when serial dependence is detected) with a fixed RNG seed and 2,000 resamples; they measure fill-path sampling noise conditional on the data and model, not regime or model risk.
+- Identical fill-cost paths across seeds are counted once, so the interval does not shrink when replay jitter leaves every fill unchanged.
+- The family-wise lower bound is Bonferroni-adjusted over the other candidates and treats the two bootstrap standard errors as independent, which is an approximation.
+- Overlap flags are reported only when the selection metric is `implementation_shortfall_bps`; otherwise the flag is not applicable.
+
 ## Code provenance
 
-Generated by `lob-lab 0.7.0`. The `code` block in `rolling_walk_forward.json` records the package version, Python version, and platform that produced these numbers, plus the commit when `LOB_LAB_COMMIT` is set.
+Generated by `lob-lab 0.8.0`. The `code` block in `rolling_walk_forward.json` records the package version, Python version, and platform that produced these numbers, plus the commit when `LOB_LAB_COMMIT` is set.
 
 ## Interpretation limits
 

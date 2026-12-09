@@ -1,9 +1,9 @@
 {
-  "schema_version": 2,
+  "schema_version": 4,
   "kind": "experiment_comparison",
   "code": {
     "package": "lob-lab",
-    "version": "0.7.0",
+    "version": "0.8.0",
     "python": "3.12.10",
     "platform": "Windows-11-10.0.26300-SP0",
     "commit": null
