@@ -65,7 +65,14 @@ reports portable), format, SHA-256 and byte size, rows read and accepted, and
 the loader's quality counters for each file, plus the symbol, event count, first
 and last timestamp, normalization policies, column mapping, and a SHA-256 of the
 normalized stream. Walk-forward configs accept `provenance=` so the JSON and
-Markdown outputs carry this audit trail. See
+Markdown outputs carry this audit trail.
+
+The stream hash is SHA-256 over one line per event, each line ending in a
+newline. A line joins the event fields with `|` in this order: timestamp
+(ISO-8601), symbol, event type, price, quantity, side, bid price, ask price, bid
+quantity, ask quantity, sequence. Enum fields contribute their value, a missing
+side contributes an empty field, and other missing fields contribute `None`.
+The layout is pinned by a test, so changing it changes every recorded hash. See
 [walk-forward.md](walk-forward.md#running-on-recorded-data) for the evaluation
 side.
 

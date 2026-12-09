@@ -118,26 +118,40 @@ def _hash_file(path: Path) -> tuple[str, int]:
     return digest.hexdigest(), size
 
 
+# The event fields covered by the provenance hash, in serialization order. The
+# layout is documented in docs/market-data.md and pinned by a test, so a field
+# added to MarketEvent fails the suite instead of silently dropping out.
+_HASH_FIELDS = (
+    "timestamp",
+    "symbol",
+    "event_type",
+    "price",
+    "quantity",
+    "side",
+    "bid_price",
+    "ask_price",
+    "bid_quantity",
+    "ask_quantity",
+    "sequence",
+)
+
+
+def _hash_field(name: str, event: MarketEvent) -> str:
+    value = getattr(event, name)
+    if name == "timestamp":
+        return value.isoformat()
+    if name == "event_type":
+        return value.value
+    if name == "side":
+        return "" if value is None else value.value
+    return str(value)
+
+
 def _hash_events(events: Sequence[MarketEvent]) -> str:
     digest = hashlib.sha256()
     for event in events:
-        digest.update(
-            "|".join(
-                (
-                    event.timestamp.isoformat(),
-                    event.symbol,
-                    event.event_type.value,
-                    str(event.price),
-                    str(event.quantity),
-                    "" if event.side is None else event.side.value,
-                    str(event.bid_price),
-                    str(event.ask_price),
-                    str(event.bid_quantity),
-                    str(event.ask_quantity),
-                    str(event.sequence),
-                )
-            ).encode("utf-8")
-        )
+        row = "|".join(_hash_field(name, event) for name in _HASH_FIELDS)
+        digest.update(row.encode("utf-8"))
         digest.update(b"\n")
     return digest.hexdigest()
 

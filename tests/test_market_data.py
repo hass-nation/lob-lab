@@ -401,7 +401,7 @@ def test_invalid_load_policy_is_rejected() -> None:
         LoadOptions(duplicates="guess")
 
 
-def test_market_enums_stringify_to_their_values() -> None:
+def test_market_and_model_enums_stringify_to_their_values() -> None:
     assert str(EventType.QUOTE) == "quote"
     assert f"{EventType.TRADE}" == "trade"
     assert str(Side.BUY) == "buy"

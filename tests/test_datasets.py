@@ -3,6 +3,7 @@
 import csv
 import hashlib
 import json
+from dataclasses import fields
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 from pathlib import Path
@@ -25,6 +26,7 @@ from lob_lab import (
     TWAPStrategy,
     WalkForwardConfig,
     WalkForwardSplit,
+    datasets,
     load_dataset,
     run_rolling_walk_forward,
     run_walk_forward,
@@ -197,6 +199,11 @@ def test_provenance_hash_is_stable_for_a_fixed_stream(tmp_path):
     assert dataset.provenance.events_sha256 == (
         "6448d66a2f4a27af6361d0c2908c5757146ff8b7d918cfc9ce7ae7c9c8f4bc0b"
     )
+
+
+def test_provenance_hash_covers_every_market_event_field():
+    hashed = set(datasets._HASH_FIELDS)
+    assert hashed == {field.name for field in fields(datasets.MarketEvent)}
 
 
 def test_provenance_records_load_options_and_column_mapping(tmp_path):

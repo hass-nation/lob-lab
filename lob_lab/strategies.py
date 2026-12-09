@@ -288,9 +288,7 @@ _MM_FIELDS = (
     "inventory_skew_ticks",
     "tick_size",
 )
-_POSITIVE_ONLY = frozenset(
-    {"order_quantity", "inventory_limit", "half_spread_ticks", "tick_size"}
-)
+_POSITIVE_ONLY = frozenset(set(_MM_FIELDS) - {"inventory_skew_ticks"})
 
 
 @dataclass(frozen=True, slots=True)
