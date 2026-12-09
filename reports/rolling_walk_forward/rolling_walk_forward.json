@@ -1,7 +1,14 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "kind": "rolling_walk_forward_evaluation",
   "disclaimer": "Synthetic results exercise the software and its stated assumptions. They do not establish profitability, a real-market trading edge, or any expectation about live execution.",
+  "code": {
+    "package": "lob-lab",
+    "version": "0.7.0",
+    "python": "3.12.10",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "commit": null
+  },
   "data_source": "seeded synthetic LOBX top-of-book/trade stream, 1200 events per seed, identical timestamps across seeds",
   "side": "buy",
   "target_quantity": "24",

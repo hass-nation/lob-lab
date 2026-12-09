@@ -1,5 +1,6 @@
 """LOB Lab: transparent components for limit-order-book research."""
 
+from ._version import __version__
 from .analytics import (
     ExperimentAnalysis,
     PerformanceMetrics,
@@ -95,6 +96,7 @@ from .walkforward import (
 )
 
 __all__ = [
+    "__version__",
     "Account",
     "BookLevel",
     "CancelRequest",

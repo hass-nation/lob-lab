@@ -1,5 +1,6 @@
 # Core engine uses only the Python standard library.
 # Development/test tools:
+jsonschema>=4.20
 pytest>=8.0
 pytest-cov>=5.0
 # Optional Parquet ingestion: install the project extra with pip install -e ".[data]".

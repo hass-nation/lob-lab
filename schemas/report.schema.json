@@ -1,0 +1,1201 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/hass-nation/lob-lab/schemas/report.schema.json",
+  "title": "LOB Lab report document",
+  "description": "Machine-readable report written by lob-lab. Every document records its schema version and the code provenance that produced it. Validation is covered by tests/test_report_schemas.py.",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/walkForward"
+    },
+    {
+      "$ref": "#/$defs/rollingWalkForward"
+    },
+    {
+      "$ref": "#/$defs/experimentComparison"
+    }
+  ],
+  "$defs": {
+    "code": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["package", "version", "python", "platform", "commit"],
+      "properties": {
+        "package": {
+          "const": "lob-lab"
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[0-9]",
+          "description": "Package version. The schema checks that it looks like a PEP 440 version; tests assert equality with pyproject.toml."
+        },
+        "python": {
+          "type": "string",
+          "minLength": 1
+        },
+        "platform": {
+          "type": "string",
+          "minLength": 1
+        },
+        "commit": {
+          "type": ["string", "null"],
+          "minLength": 1
+        }
+      }
+    },
+    "segment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["start", "end"],
+      "properties": {
+        "start": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "end": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "split": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["train", "validation", "test"],
+      "properties": {
+        "train": {
+          "$ref": "#/$defs/segment"
+        },
+        "validation": {
+          "$ref": "#/$defs/segment"
+        },
+        "test": {
+          "$ref": "#/$defs/segment"
+        }
+      }
+    },
+    "parameters": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "metric": {
+      "type": ["string", "null"]
+    },
+    "metrics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "target_quantity",
+        "filled_quantity",
+        "fill_rate",
+        "average_fill_price",
+        "implementation_shortfall",
+        "implementation_shortfall_bps",
+        "slippage_bps",
+        "market_impact_proxy_bps",
+        "turnover",
+        "fees",
+        "total_pnl",
+        "max_drawdown",
+        "inventory_risk_rms"
+      ],
+      "properties": {
+        "target_quantity": {
+          "$ref": "#/$defs/metric"
+        },
+        "filled_quantity": {
+          "$ref": "#/$defs/metric"
+        },
+        "fill_rate": {
+          "$ref": "#/$defs/metric"
+        },
+        "average_fill_price": {
+          "$ref": "#/$defs/metric"
+        },
+        "implementation_shortfall": {
+          "$ref": "#/$defs/metric"
+        },
+        "implementation_shortfall_bps": {
+          "$ref": "#/$defs/metric"
+        },
+        "slippage_bps": {
+          "$ref": "#/$defs/metric"
+        },
+        "market_impact_proxy_bps": {
+          "$ref": "#/$defs/metric"
+        },
+        "turnover": {
+          "$ref": "#/$defs/metric"
+        },
+        "fees": {
+          "$ref": "#/$defs/metric"
+        },
+        "total_pnl": {
+          "$ref": "#/$defs/metric"
+        },
+        "max_drawdown": {
+          "$ref": "#/$defs/metric"
+        },
+        "inventory_risk_rms": {
+          "$ref": "#/$defs/metric"
+        }
+      }
+    },
+    "latency": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["market_data_ms", "order_ms", "cancel_ms", "jitter_ms"],
+      "properties": {
+        "market_data_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "order_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "cancel_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "jitter_ms": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "replay": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "maker_fee_bps",
+        "taker_fee_bps",
+        "slippage_bps",
+        "slippage_ticks",
+        "price_tick",
+        "latency"
+      ],
+      "properties": {
+        "maker_fee_bps": {
+          "type": "string"
+        },
+        "taker_fee_bps": {
+          "type": "string"
+        },
+        "slippage_bps": {
+          "type": "string"
+        },
+        "slippage_ticks": {
+          "type": "string"
+        },
+        "price_tick": {
+          "type": "string"
+        },
+        "latency": {
+          "$ref": "#/$defs/latency"
+        }
+      }
+    },
+    "assumptions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["impact_horizon_ms", "replay"],
+      "properties": {
+        "impact_horizon_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "replay": {
+          "$ref": "#/$defs/replay"
+        }
+      }
+    },
+    "provenanceFile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "role",
+        "path",
+        "format",
+        "sha256",
+        "size_bytes",
+        "rows_read",
+        "rows_accepted",
+        "missing_rows_dropped",
+        "invalid_rows_dropped",
+        "duplicates_removed",
+        "out_of_order_rows",
+        "symbol_rows_filtered"
+      ],
+      "properties": {
+        "role": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        },
+        "format": {
+          "type": "string"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "size_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "rows_read": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "rows_accepted": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "missing_rows_dropped": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "invalid_rows_dropped": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "duplicates_removed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "out_of_order_rows": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "symbol_rows_filtered": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "loadOptions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "missing",
+        "invalid",
+        "duplicates",
+        "out_of_order",
+        "naive_timezone",
+        "epoch_unit",
+        "symbol_filter",
+        "allow_crossed_quotes"
+      ],
+      "properties": {
+        "missing": {
+          "type": "string"
+        },
+        "invalid": {
+          "type": "string"
+        },
+        "duplicates": {
+          "type": "string"
+        },
+        "out_of_order": {
+          "type": "string"
+        },
+        "naive_timezone": {
+          "type": "string"
+        },
+        "epoch_unit": {
+          "type": "string"
+        },
+        "symbol_filter": {
+          "type": ["string", "null"]
+        },
+        "allow_crossed_quotes": {
+          "type": "boolean"
+        }
+      }
+    },
+    "provenance": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": [
+        "symbol",
+        "event_count",
+        "first_timestamp",
+        "last_timestamp",
+        "events_sha256",
+        "files",
+        "load_options",
+        "column_mapping",
+        "notes"
+      ],
+      "properties": {
+        "symbol": {
+          "type": "string",
+          "minLength": 1
+        },
+        "event_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "first_timestamp": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "last_timestamp": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "events_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "files": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/provenanceFile"
+          }
+        },
+        "load_options": {
+          "$ref": "#/$defs/loadOptions"
+        },
+        "column_mapping": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": {
+              "type": ["string", "null"]
+            }
+          }
+        },
+        "notes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "partition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["seed", "events", "fingerprints"],
+      "properties": {
+        "seed": {
+          "type": "integer"
+        },
+        "events": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["train", "validation", "test"],
+          "properties": {
+            "train": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "validation": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "test": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "fingerprints": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["train", "validation", "test"],
+          "properties": {
+            "train": {
+              "type": "string",
+              "minLength": 1
+            },
+            "validation": {
+              "type": "string",
+              "minLength": 1
+            },
+            "test": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    },
+    "candidate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["parameters", "mean_validation_score"],
+      "properties": {
+        "parameters": {
+          "$ref": "#/$defs/parameters"
+        },
+        "mean_validation_score": {
+          "$ref": "#/$defs/metric"
+        }
+      }
+    },
+    "strategySelection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "selected_parameters", "validation_score", "candidates"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "selected_parameters": {
+          "$ref": "#/$defs/parameters"
+        },
+        "validation_score": {
+          "$ref": "#/$defs/metric"
+        },
+        "candidates": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/candidate"
+          }
+        }
+      }
+    },
+    "meanResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["strategy", "parameters", "seeds", "mean"],
+      "properties": {
+        "strategy": {
+          "type": "string",
+          "minLength": 1
+        },
+        "parameters": {
+          "$ref": "#/$defs/parameters"
+        },
+        "seeds": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 1
+        },
+        "mean": {
+          "$ref": "#/$defs/metrics"
+        }
+      }
+    },
+    "run": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "segment",
+        "strategy",
+        "parameters",
+        "seed",
+        "target_quantity",
+        "filled_quantity",
+        "fill_rate",
+        "average_fill_price",
+        "implementation_shortfall",
+        "implementation_shortfall_bps",
+        "slippage_bps",
+        "market_impact_proxy_bps",
+        "turnover",
+        "fees",
+        "total_pnl",
+        "max_drawdown",
+        "inventory_risk_rms"
+      ],
+      "properties": {
+        "segment": {
+          "enum": ["train", "validation", "test"]
+        },
+        "strategy": {
+          "type": "string",
+          "minLength": 1
+        },
+        "parameters": {
+          "$ref": "#/$defs/parameters"
+        },
+        "seed": {
+          "type": "integer"
+        },
+        "target_quantity": {
+          "$ref": "#/$defs/metric"
+        },
+        "filled_quantity": {
+          "$ref": "#/$defs/metric"
+        },
+        "fill_rate": {
+          "$ref": "#/$defs/metric"
+        },
+        "average_fill_price": {
+          "$ref": "#/$defs/metric"
+        },
+        "implementation_shortfall": {
+          "$ref": "#/$defs/metric"
+        },
+        "implementation_shortfall_bps": {
+          "$ref": "#/$defs/metric"
+        },
+        "slippage_bps": {
+          "$ref": "#/$defs/metric"
+        },
+        "market_impact_proxy_bps": {
+          "$ref": "#/$defs/metric"
+        },
+        "turnover": {
+          "$ref": "#/$defs/metric"
+        },
+        "fees": {
+          "$ref": "#/$defs/metric"
+        },
+        "total_pnl": {
+          "$ref": "#/$defs/metric"
+        },
+        "max_drawdown": {
+          "$ref": "#/$defs/metric"
+        },
+        "inventory_risk_rms": {
+          "$ref": "#/$defs/metric"
+        }
+      }
+    },
+    "foldSelection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["strategy", "selected", "validation_score"],
+      "properties": {
+        "strategy": {
+          "type": "string",
+          "minLength": 1
+        },
+        "selected": {
+          "$ref": "#/$defs/parameters"
+        },
+        "validation_score": {
+          "$ref": "#/$defs/metric"
+        }
+      }
+    },
+    "fold": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "index",
+        "split",
+        "partitions",
+        "selection",
+        "train",
+        "validation",
+        "test"
+      ],
+      "properties": {
+        "index": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "split": {
+          "$ref": "#/$defs/split"
+        },
+        "partitions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/partition"
+          }
+        },
+        "selection": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/foldSelection"
+          }
+        },
+        "train": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/meanResult"
+          }
+        },
+        "validation": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/meanResult"
+          }
+        },
+        "test": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/meanResult"
+          }
+        }
+      }
+    },
+    "perFold": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["fold", "parameters", "metrics"],
+      "properties": {
+        "fold": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "parameters": {
+          "$ref": "#/$defs/parameters"
+        },
+        "metrics": {
+          "$ref": "#/$defs/metrics"
+        }
+      }
+    },
+    "outOfSample": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "strategy",
+        "fold_count",
+        "seed_count",
+        "per_fold",
+        "mean",
+        "min",
+        "max"
+      ],
+      "properties": {
+        "strategy": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fold_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "seed_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "per_fold": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/perFold"
+          }
+        },
+        "mean": {
+          "$ref": "#/$defs/metrics"
+        },
+        "min": {
+          "$ref": "#/$defs/metrics"
+        },
+        "max": {
+          "$ref": "#/$defs/metrics"
+        }
+      }
+    },
+    "rollingRun": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fold",
+        "segment",
+        "strategy",
+        "parameters",
+        "seed",
+        "target_quantity",
+        "filled_quantity",
+        "fill_rate",
+        "average_fill_price",
+        "implementation_shortfall",
+        "implementation_shortfall_bps",
+        "slippage_bps",
+        "market_impact_proxy_bps",
+        "turnover",
+        "fees",
+        "total_pnl",
+        "max_drawdown",
+        "inventory_risk_rms"
+      ],
+      "properties": {
+        "fold": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "segment": {
+          "enum": ["train", "validation", "test"]
+        },
+        "strategy": {
+          "type": "string",
+          "minLength": 1
+        },
+        "parameters": {
+          "$ref": "#/$defs/parameters"
+        },
+        "seed": {
+          "type": "integer"
+        },
+        "target_quantity": {
+          "$ref": "#/$defs/metric"
+        },
+        "filled_quantity": {
+          "$ref": "#/$defs/metric"
+        },
+        "fill_rate": {
+          "$ref": "#/$defs/metric"
+        },
+        "average_fill_price": {
+          "$ref": "#/$defs/metric"
+        },
+        "implementation_shortfall": {
+          "$ref": "#/$defs/metric"
+        },
+        "implementation_shortfall_bps": {
+          "$ref": "#/$defs/metric"
+        },
+        "slippage_bps": {
+          "$ref": "#/$defs/metric"
+        },
+        "market_impact_proxy_bps": {
+          "$ref": "#/$defs/metric"
+        },
+        "turnover": {
+          "$ref": "#/$defs/metric"
+        },
+        "fees": {
+          "$ref": "#/$defs/metric"
+        },
+        "total_pnl": {
+          "$ref": "#/$defs/metric"
+        },
+        "max_drawdown": {
+          "$ref": "#/$defs/metric"
+        },
+        "inventory_risk_rms": {
+          "$ref": "#/$defs/metric"
+        }
+      }
+    },
+    "tca": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "target_quantity",
+        "filled_quantity",
+        "fill_rate",
+        "average_fill_price",
+        "benchmark_price",
+        "implementation_shortfall",
+        "implementation_shortfall_bps",
+        "slippage_bps",
+        "market_impact_proxy_bps",
+        "turnover",
+        "fees"
+      ],
+      "properties": {
+        "target_quantity": {
+          "$ref": "#/$defs/metric"
+        },
+        "filled_quantity": {
+          "$ref": "#/$defs/metric"
+        },
+        "fill_rate": {
+          "$ref": "#/$defs/metric"
+        },
+        "average_fill_price": {
+          "$ref": "#/$defs/metric"
+        },
+        "benchmark_price": {
+          "$ref": "#/$defs/metric"
+        },
+        "implementation_shortfall": {
+          "$ref": "#/$defs/metric"
+        },
+        "implementation_shortfall_bps": {
+          "$ref": "#/$defs/metric"
+        },
+        "slippage_bps": {
+          "$ref": "#/$defs/metric"
+        },
+        "market_impact_proxy_bps": {
+          "$ref": "#/$defs/metric"
+        },
+        "turnover": {
+          "$ref": "#/$defs/metric"
+        },
+        "fees": {
+          "$ref": "#/$defs/metric"
+        }
+      }
+    },
+    "performance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "total_pnl",
+        "max_drawdown",
+        "turnover",
+        "inventory_risk_rms",
+        "fees_paid"
+      ],
+      "properties": {
+        "total_pnl": {
+          "$ref": "#/$defs/metric"
+        },
+        "max_drawdown": {
+          "$ref": "#/$defs/metric"
+        },
+        "turnover": {
+          "$ref": "#/$defs/metric"
+        },
+        "inventory_risk_rms": {
+          "$ref": "#/$defs/metric"
+        },
+        "fees_paid": {
+          "$ref": "#/$defs/metric"
+        }
+      }
+    },
+    "fill": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "order_id",
+        "timestamp",
+        "side",
+        "price",
+        "quantity",
+        "fee",
+        "maker",
+        "reference_price",
+        "decision_midprice"
+      ],
+      "properties": {
+        "order_id": {
+          "type": ["string", "integer"]
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "side": {
+          "enum": ["buy", "sell"]
+        },
+        "price": {
+          "type": "string"
+        },
+        "quantity": {
+          "type": "string"
+        },
+        "fee": {
+          "type": "string"
+        },
+        "maker": {
+          "type": "boolean"
+        },
+        "reference_price": {
+          "type": "string"
+        },
+        "decision_midprice": {
+          "$ref": "#/$defs/metric"
+        }
+      }
+    },
+    "experiment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "tca", "performance", "fills"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tca": {
+          "$ref": "#/$defs/tca"
+        },
+        "performance": {
+          "$ref": "#/$defs/performance"
+        },
+        "fills": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/fill"
+          }
+        }
+      }
+    },
+    "walkForward": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "kind",
+        "disclaimer",
+        "code",
+        "data_source",
+        "side",
+        "target_quantity",
+        "seeds",
+        "selection_metric",
+        "selection_direction",
+        "split",
+        "assumptions",
+        "provenance",
+        "partitions",
+        "strategies",
+        "results",
+        "runs"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": 2
+        },
+        "kind": {
+          "const": "walk_forward_evaluation"
+        },
+        "disclaimer": {
+          "type": "string",
+          "minLength": 1
+        },
+        "code": {
+          "$ref": "#/$defs/code"
+        },
+        "data_source": {
+          "type": "string",
+          "minLength": 1
+        },
+        "side": {
+          "enum": ["buy", "sell"]
+        },
+        "target_quantity": {
+          "type": "string"
+        },
+        "seeds": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "selection_metric": {
+          "enum": [
+            "implementation_shortfall_bps",
+            "max_drawdown",
+            "total_pnl",
+            "fill_rate"
+          ]
+        },
+        "selection_direction": {
+          "enum": ["higher_is_better", "lower_is_better"]
+        },
+        "split": {
+          "$ref": "#/$defs/split"
+        },
+        "assumptions": {
+          "$ref": "#/$defs/assumptions"
+        },
+        "provenance": {
+          "$ref": "#/$defs/provenance"
+        },
+        "partitions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/partition"
+          },
+          "minItems": 1
+        },
+        "strategies": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/strategySelection"
+          },
+          "minItems": 1
+        },
+        "results": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["train", "validation", "test"],
+          "properties": {
+            "train": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/meanResult"
+              }
+            },
+            "validation": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/meanResult"
+              }
+            },
+            "test": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/meanResult"
+              }
+            }
+          }
+        },
+        "runs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/run"
+          },
+          "minItems": 1
+        }
+      }
+    },
+    "rollingWalkForward": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "kind",
+        "disclaimer",
+        "code",
+        "data_source",
+        "side",
+        "target_quantity",
+        "seeds",
+        "selection_metric",
+        "selection_direction",
+        "spec",
+        "assumptions",
+        "provenance",
+        "folds",
+        "out_of_sample",
+        "runs"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": 2
+        },
+        "kind": {
+          "const": "rolling_walk_forward_evaluation"
+        },
+        "disclaimer": {
+          "type": "string",
+          "minLength": 1
+        },
+        "code": {
+          "$ref": "#/$defs/code"
+        },
+        "data_source": {
+          "type": "string",
+          "minLength": 1
+        },
+        "side": {
+          "enum": ["buy", "sell"]
+        },
+        "target_quantity": {
+          "type": "string"
+        },
+        "seeds": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "selection_metric": {
+          "enum": [
+            "implementation_shortfall_bps",
+            "max_drawdown",
+            "total_pnl",
+            "fill_rate"
+          ]
+        },
+        "selection_direction": {
+          "enum": ["higher_is_better", "lower_is_better"]
+        },
+        "spec": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "start",
+            "train_seconds",
+            "validation_seconds",
+            "test_seconds",
+            "step_seconds",
+            "folds"
+          ],
+          "properties": {
+            "start": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "train_seconds": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "validation_seconds": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "test_seconds": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "step_seconds": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "folds": {
+              "type": "integer",
+              "minimum": 2
+            }
+          }
+        },
+        "assumptions": {
+          "$ref": "#/$defs/assumptions"
+        },
+        "provenance": {
+          "$ref": "#/$defs/provenance"
+        },
+        "folds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/fold"
+          },
+          "minItems": 2
+        },
+        "out_of_sample": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/outOfSample"
+          },
+          "minItems": 1
+        },
+        "runs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/rollingRun"
+          },
+          "minItems": 1
+        }
+      }
+    },
+    "experimentComparison": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema_version", "kind", "code", "experiments"],
+      "properties": {
+        "schema_version": {
+          "const": 2
+        },
+        "kind": {
+          "const": "experiment_comparison"
+        },
+        "code": {
+          "$ref": "#/$defs/code"
+        },
+        "experiments": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/experiment"
+          },
+          "minItems": 1
+        }
+      }
+    }
+  }
+}

@@ -3,6 +3,8 @@
 - [ ] Run `python -m pytest` on Python 3.11 and 3.12.
 - [ ] Run the three quickstart/comparison examples from a clean editable
   install; install optional extras only for the features being exercised.
+- [ ] Run `python scripts/regen_reports.py` and `python scripts/check_reports.py`;
+  the committed reports must match the regenerated artifacts.
 - [ ] Review synthetic report assumptions and confirm no profitability claim
   is made.
 - [ ] Confirm generated results use fixed seeds and include fee/latency

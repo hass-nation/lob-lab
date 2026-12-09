@@ -19,6 +19,7 @@ from lob_lab import (
     compute_tca,
     write_experiment_report,
 )
+from lob_lab.report_schema import SCHEMA_VERSION
 
 D = Decimal
 T0 = datetime(2026, 1, 2, 9, 30, tzinfo=UTC)
@@ -116,9 +117,12 @@ def test_report_writes_csv_json_and_markdown(tmp_path):
     assert path.name == "research_report.md"
     assert (tmp_path / "summary.csv").exists()
     data = json.loads((tmp_path / "results.json").read_text(encoding="utf-8"))
-    assert data[0]["name"] == "baseline"
+    assert data["schema_version"] == SCHEMA_VERSION
+    assert data["code"]["package"] == "lob-lab"
+    assert data["experiments"][0]["name"] == "baseline"
     report = path.read_text(encoding="utf-8")
     assert "Fill rate" in report
+    assert "## Code provenance" in report
     assert "seed=1" in report
     assert "not evidence of a tradable edge" in report
 
@@ -126,6 +130,14 @@ def test_report_writes_csv_json_and_markdown(tmp_path):
 def test_empty_report_is_rejected(tmp_path):
     with pytest.raises(ValueError, match="at least one"):
         write_experiment_report([], tmp_path)
+
+
+def test_empty_experiment_name_is_rejected():
+    result, events = sample_result()
+    with pytest.raises(ValueError, match="experiment name"):
+        analyze_experiment(
+            "  ", result, side=Side.BUY, target_quantity=1, market_events=events
+        )
 
 
 def test_plotting_requires_optional_matplotlib_when_missing(monkeypatch, tmp_path):

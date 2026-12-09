@@ -25,6 +25,7 @@ from lob_lab import (
     run_rolling_walk_forward,
     write_rolling_walk_forward_report,
 )
+from lob_lab.report_schema import SCHEMA_VERSION
 
 D = Decimal
 T0 = datetime(2026, 1, 2, 9, 30, tzinfo=UTC)
@@ -388,7 +389,9 @@ def test_rolling_report_writes_machine_and_human_outputs(tmp_path):
     payload = json.loads(
         (tmp_path / "rolling_walk_forward.json").read_text(encoding="utf-8")
     )
+    assert payload["schema_version"] == SCHEMA_VERSION
     assert payload["kind"] == "rolling_walk_forward_evaluation"
+    assert payload["code"]["package"] == "lob-lab"
     assert payload["spec"]["folds"] == 3
     assert payload["spec"]["step_seconds"] == 2.0
     assert payload["seeds"] == [7, 11]

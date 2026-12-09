@@ -60,6 +60,9 @@ lob_lab/
   analytics.py       TCA, portfolio metrics, plots, CSV/JSON/Markdown reports
   walkforward.py     Split/rolling validation, isolated test replay, reports
   rl_env.py          Optional Gymnasium execution environment and baseline
+  _version.py        Package version single source
+  code_provenance.py Package/interpreter/platform block embedded in reports
+  report_schema.py   Machine-readable report contract version
 tests/
   test_matching_engine.py
   test_market_data.py
@@ -70,6 +73,8 @@ tests/
   test_walkforward.py
   test_rolling_walkforward.py
   test_datasets.py
+schemas/
+  report.schema.json  Published JSON Schema for report documents
 ```
 
 `MatchingEngine` is the single-threaded coordinator. It stores a deque per
@@ -194,6 +199,16 @@ latency jitter only.
 The committed [sample report](reports/synthetic_comparison/research_report.md)
 and [summary CSV](reports/synthetic_comparison/summary.csv) were generated with
 seed 17. The charts and raw fill output are in the same folder.
+
+The committed reports are reproducible: `python scripts/regen_reports.py`
+rewrites every report set in place, and `python scripts/check_reports.py` (the
+CI gate) fails when a declared artifact is missing, or when a regenerated JSON,
+Markdown, or CSV artifact's content differs from what is committed. Each JSON
+report carries a `code` block with
+the package version, Python, platform, and an optional `LOB_LAB_COMMIT`
+revision, and validates
+against [`schemas/report.schema.json`](schemas/report.schema.json); the check
+excludes those environment fields, which cannot match across machines.
 
 ## Tests
 

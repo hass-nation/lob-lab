@@ -24,6 +24,7 @@ from lob_lab import (
     run_walk_forward,
     write_walk_forward_report,
 )
+from lob_lab.report_schema import SCHEMA_VERSION
 
 D = Decimal
 T0 = datetime(2026, 1, 2, 9, 30, tzinfo=UTC)
@@ -381,7 +382,9 @@ def test_partial_fills_are_reflected_in_fill_rate():
 
 def test_machine_readable_output_records_full_provenance():
     payload = run_walk_forward(config(), families(), source()).to_dict()
+    assert payload["schema_version"] == SCHEMA_VERSION
     assert payload["kind"] == "walk_forward_evaluation"
+    assert payload["code"]["package"] == "lob-lab"
     assert payload["data_source"] == "synthetic LOBX test stream"
     assert payload["seeds"] == [7, 11]
     assert payload["side"] == "buy"
@@ -418,6 +421,7 @@ def test_report_includes_selection_and_assumptions(tmp_path):
     assert "Taker fee: 2 bps" in report
     assert "jitter 0..0" in report
     assert "## Reproducibility" in report
+    assert "## Code provenance" in report
 
 
 # --------------------------------------------------------------------------

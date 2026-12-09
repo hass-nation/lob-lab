@@ -9,6 +9,7 @@ from decimal import Decimal
 from pathlib import Path
 
 import pytest
+from jsonschema import Draft202012Validator, FormatChecker
 
 from lob_lab import (
     DatasetProvenance,
@@ -33,11 +34,33 @@ from lob_lab import (
     write_rolling_walk_forward_report,
     write_walk_forward_report,
 )
+from lob_lab.report_schema import SCHEMA_VERSION
 
 D = Decimal
 T0 = datetime(2026, 1, 2, 9, 30, tzinfo=UTC)
 QUOTE_HEADER = ("timestamp", "symbol", "bid_price", "ask_price", "bid_quantity", "ask_quantity")
 TRADE_HEADER = ("timestamp", "symbol", "price", "quantity", "side")
+ROOT = Path(__file__).resolve().parent.parent
+KIND_DEFS = {
+    "walk_forward_evaluation": "walkForward",
+    "rolling_walk_forward_evaluation": "rollingWalkForward",
+    "experiment_comparison": "experimentComparison",
+}
+
+
+def assert_matches_report_schema(document: dict[str, object]) -> None:
+    """Validate one writer's document against its published schema branch."""
+    schema = json.loads(
+        (ROOT / "schemas" / "report.schema.json").read_text(encoding="utf-8")
+    )
+    branch = {
+        "$schema": schema["$schema"],
+        "$defs": schema["$defs"],
+        "$ref": f"#/$defs/{KIND_DEFS[document['kind']]}",
+    }
+    validator = Draft202012Validator(branch, format_checker=FormatChecker())
+    errors = list(validator.iter_errors(document))
+    assert not errors, [error.message for error in errors]
 
 
 def write_csv(path: Path, header, rows) -> Path:
@@ -313,6 +336,10 @@ def test_walk_forward_output_records_provenance(tmp_path):
     assert len(provenance["files"]) == 2
     assert provenance["files"][0]["sha256"] == dataset.provenance.files[0].sha256
     assert provenance["events_sha256"] == dataset.provenance.events_sha256
+    # ``make_dataset`` loads without ``symbol=``, so the recorded filter is None.
+    assert payload["schema_version"] == SCHEMA_VERSION
+    assert provenance["load_options"]["symbol_filter"] is None
+    assert_matches_report_schema(payload)
 
     report = write_walk_forward_report(result, tmp_path / "out").read_text(encoding="utf-8")
     assert "## Data provenance" in report

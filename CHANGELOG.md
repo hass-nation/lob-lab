@@ -31,6 +31,26 @@
   clean under the configured rule set, so the tests workflow runs plain
   `ruff check .` with no exclusion list. CI also installs the `data` extra so
   the Parquet path runs instead of being skipped, and fails if any test skips.
+- Added `scripts/regen_reports.py` and a `reports` CI job: the job regenerates
+  every committed report set in place and fails when a JSON, Markdown, or CSV
+  artifact's content differs from the committed version, so a change that moves
+  a published number cannot land without its reports. The comparison ignores
+  line-ending-only differences and ignores chart PNG bytes, which are binary
+  and platform-dependent; every declared chart must still exist in the index
+  and the regenerated tree. The charts also no longer embed the Matplotlib
+  version (pixels are unchanged), so a plotting patch release does not rewrite
+  them.
+- Added a `code` provenance block to every JSON report (package
+  version, Python, platform, and an optional `LOB_LAB_COMMIT` revision) and
+  bumped `schema_version` to 2. The schema is published as
+  `schemas/report.schema.json`, `tests/test_report_schemas.py` validates every
+  committed report against it, and `scripts/check_reports.py` replaces the raw
+  git-diff report gate so the recorded environment does not fail the check on a
+  different machine. The schema test uses `jsonschema`, added to the `dev`
+  extra.
+- **Changed:** `write_experiment_report` now writes `results.json` as a
+  `schema_version` 2 object with `code` and `experiments` keys instead of a bare
+  array of experiments.
 
 ## 0.7.0 - 2026-12-01
 

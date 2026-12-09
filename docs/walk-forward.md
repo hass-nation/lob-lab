@@ -45,7 +45,8 @@ A run records the data source, the three boundaries, the side, target quantity,
 fee/slippage/price-tick settings, latency model, selection metric, every seed,
 and the event counts plus a content fingerprint for each segment. Re-running the
 same configuration and event source produces an identical `WalkForwardResult`
-and identical JSON.
+and identical reported numbers; the `code` block records the interpreter and
+platform, plus the commit when `LOB_LAB_COMMIT` is set.
 
 Seeds control the replay RNG (latency jitter) and, when the source is synthetic,
 the generated price path. `WalkForwardConfig.seeds` is replayed in order, and
@@ -86,6 +87,15 @@ metric that is unavailable for every seed sorts last.
   individual run.
 - `walk_forward_report.md` — split table, assumptions, the selection table,
   and separate validation, held-out test, and train-reference tables.
+
+Every JSON report is a `schema_version` 2 document. Its `code`
+block records the package version, Python version, platform, and an optional
+`LOB_LAB_COMMIT` revision; the environment fields are excluded from the
+reproducibility check because CI regenerates on a different machine. The
+committed artifacts validate against the published
+[`schemas/report.schema.json`](../schemas/report.schema.json) in
+`tests/test_report_schemas.py`. CSV tables such as `summary.csv` stay pure data;
+the sibling JSON and Markdown reports carry the provenance.
 
 ## Rolling folds
 
