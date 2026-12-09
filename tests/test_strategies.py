@@ -1,6 +1,6 @@
 """Tests for baseline strategy schedules, signals, and inventory constraints."""
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 
 import pytest
@@ -25,14 +25,13 @@ from lob_lab import (
     SyntheticConfig,
     TWAPConfig,
     TWAPStrategy,
-    TimeInForce,
     VWAPConfig,
     VWAPStrategy,
     generate_synthetic_events,
 )
 
 D = Decimal
-T0 = datetime(2026, 1, 2, 9, 30, tzinfo=timezone.utc)
+T0 = datetime(2026, 1, 2, 9, 30, tzinfo=UTC)
 
 
 def quote(ms, bid="99", ask="101", bid_qty="100", ask_qty="100"):
@@ -139,7 +138,9 @@ def test_momentum_and_mean_reversion_take_opposite_sides():
     )
     mean_reversion = ReplaySimulator().run(
         up,
-        RecordAgent(MeanReversionStrategy(SignalConfig(lookback=1, threshold_bps=1, max_signals=1))),
+        RecordAgent(
+            MeanReversionStrategy(SignalConfig(lookback=1, threshold_bps=1, max_signals=1))
+        ),
     )
     assert momentum.fills[0].side is Side.BUY
     assert mean_reversion.fills[0].side is Side.SELL

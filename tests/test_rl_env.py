@@ -5,7 +5,8 @@ import pytest
 
 gym = pytest.importorskip("gymnasium")
 
-from lob_lab.rl_env import ExecutionEnv, TWAPExecutionBaseline
+# Imported after the importorskip so the module loads only when gymnasium exists.
+from lob_lab.rl_env import ExecutionEnv, TWAPExecutionBaseline  # noqa: E402
 
 
 def test_environment_observation_action_spaces_and_reset_seed():

@@ -82,7 +82,11 @@ class ExecutionEnv(gym.Env):
         super().reset(seed=seed)
         effective_seed = int(self.np_random.integers(0, 2**32 - 1))
         events = generate_synthetic_events(
-            SyntheticConfig(n_events=2 * self.steps - 1, seed=effective_seed, tick_size=self.tick_size)
+            SyntheticConfig(
+                n_events=2 * self.steps - 1,
+                seed=effective_seed,
+                tick_size=self.tick_size,
+            )
         )
         self._quotes = tuple(event for event in events if event.event_type is EventType.QUOTE)
         self._index = 0
@@ -168,7 +172,8 @@ class ExecutionEnv(gym.Env):
         return_bps = (mid - previous) / previous * Decimal("10000") if previous else Decimal("0")
         returns = [
             float((b - a) / a * Decimal("10000"))
-            for a, b in zip(self._mid_history[-10:-1], self._mid_history[-9:])
+            # The slices are offset by one, so the shorter one ends the pairing.
+            for a, b in zip(self._mid_history[-10:-1], self._mid_history[-9:], strict=False)
             if a > 0
         ]
         volatility = float(np.std(returns)) if returns else 0.0

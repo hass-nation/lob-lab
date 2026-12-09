@@ -33,7 +33,7 @@
 - Symbol: LOBX
 - Normalized events: 800
 - Event window: 2026-01-02T09:30:00+00:00 to 2026-01-02T09:31:19.900000+00:00
-- Event stream SHA-256: `bd58d4115417febdc5944137bc6d8315637e90874b8404e4c758f5c1e9e49af1`
+- Event stream SHA-256: `933bd0427ccb780ebcd9078b997eac3dbe0f27489dd93b93cf6285795cade24c`
 - Load policies: missing=drop, invalid=raise, duplicates=drop, out_of_order=sort, epoch_unit=auto, symbol_filter=LOBX
 - Recorded events are identical for every seed; seeds vary seeded replay latency jitter only, so runs coincide when jitter cannot change a fill.
 

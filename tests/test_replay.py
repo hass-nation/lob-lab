@@ -1,6 +1,6 @@
 """Integration tests for event replay, information timing, and execution costs."""
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 
 import pytest
@@ -13,14 +13,12 @@ from lob_lab import (
     Order,
     OrderType,
     ReplayConfig,
-    ReplayContext,
     ReplaySimulator,
     Side,
-    TimeInForce,
 )
 
 D = Decimal
-T0 = datetime(2026, 1, 2, 9, 30, tzinfo=timezone.utc)
+T0 = datetime(2026, 1, 2, 9, 30, tzinfo=UTC)
 
 
 def quote(ms=0, bid="99", ask="101", bid_qty="5", ask_qty="5", symbol="X"):
@@ -82,13 +80,17 @@ def test_replay_rejects_out_of_order_events():
 
 def test_replay_supports_only_one_symbol_per_run():
     with pytest.raises(ValueError, match="one symbol"):
-        ReplaySimulator().run([quote(symbol="X"), quote(1, symbol="Y")], OneShotAgent(lambda *_: ()))
+        ReplaySimulator().run(
+            [quote(symbol="X"), quote(1, symbol="Y")], OneShotAgent(lambda *_: ())
+        )
 
 
 def test_delayed_feed_context_does_not_expose_later_quote():
     events = [quote(0, bid="99", ask="101"), quote(1, bid="199", ask="201")]
     agent = OneShotAgent(lambda *_: ())
-    result = ReplaySimulator(ReplayConfig(latency=LatencyModel(market_data_ms=10))).run(events, agent)
+    result = ReplaySimulator(
+        ReplayConfig(latency=LatencyModel(market_data_ms=10))
+    ).run(events, agent)
     assert [record.best_bid for record in result.observations] == [D("99"), D("199")]
     assert agent.contexts[0].timestamp == T0 + timedelta(milliseconds=10)
     assert agent.contexts[0].best_ask == D("101")
@@ -301,7 +303,9 @@ def test_replay_context_contains_only_current_visible_event():
 
     class InspectAgent:
         def on_event(self, event, context):
-            observed.append((event.timestamp, context.visible_event.timestamp, context.observations_seen))
+            observed.append(
+                (event.timestamp, context.visible_event.timestamp, context.observations_seen)
+            )
             return ()
 
     ReplaySimulator().run([quote(0), quote(1), quote(2)], InspectAgent())

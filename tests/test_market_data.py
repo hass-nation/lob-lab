@@ -3,7 +3,7 @@
 import csv
 import sys
 import types
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from decimal import Decimal
 
 import pytest
@@ -60,17 +60,17 @@ def quote_row(timestamp="2026-01-02T09:30:00Z", **updates):
 
 def test_normalizes_iso_utc_z_timestamp() -> None:
     result = normalize_timestamp("2026-01-02T09:30:00Z")
-    assert result == datetime(2026, 1, 2, 9, 30, tzinfo=timezone.utc)
+    assert result == datetime(2026, 1, 2, 9, 30, tzinfo=UTC)
 
 
 def test_converts_offset_timestamp_to_utc() -> None:
     result = normalize_timestamp("2026-01-02T10:30:00+01:00")
-    assert result == datetime(2026, 1, 2, 9, 30, tzinfo=timezone.utc)
+    assert result == datetime(2026, 1, 2, 9, 30, tzinfo=UTC)
 
 
 def test_naive_timestamp_defaults_to_utc() -> None:
     result = normalize_timestamp("2026-01-02 09:30:00")
-    assert result.tzinfo is timezone.utc
+    assert result.tzinfo is UTC
 
 
 @pytest.mark.parametrize(
@@ -78,7 +78,7 @@ def test_naive_timestamp_defaults_to_utc() -> None:
     [1767346200, 1767346200000, 1767346200000000, 1767346200000000000],
 )
 def test_auto_detects_unix_epoch_units(epoch) -> None:
-    expected = datetime(2026, 1, 2, 9, 30, tzinfo=timezone.utc)
+    expected = datetime(2026, 1, 2, 9, 30, tzinfo=UTC)
     assert normalize_timestamp(epoch) == expected
 
 
@@ -89,10 +89,17 @@ def test_invalid_timestamps_raise(value) -> None:
 
 
 def test_trade_loader_normalizes_aliases_decimal_fields_and_side(tmp_path) -> None:
+    row = {
+        "ts": "2026-01-02T09:30:00Z",
+        "ticker": " msft ",
+        "trade_price": "12.50",
+        "qty": "3",
+        "aggressor_side": "buyer",
+    }
     path = write_csv(
         tmp_path / "trades.csv",
         ["ts", "ticker", "trade_price", "qty", "aggressor_side"],
-        [{"ts": "2026-01-02T09:30:00Z", "ticker": " msft ", "trade_price": "12.50", "qty": "3", "aggressor_side": "buyer"}],
+        [row],
     )
     batch = load_trades(path)
     event = batch.events[0]
@@ -104,10 +111,17 @@ def test_trade_loader_normalizes_aliases_decimal_fields_and_side(tmp_path) -> No
 
 
 def test_trade_loader_accepts_explicit_column_mapping(tmp_path) -> None:
+    row = {
+        "when": "2026-01-02T09:30:00Z",
+        "asset_code": "x",
+        "px": "3",
+        "amount": "2",
+        "direction": "S",
+    }
     path = write_csv(
         tmp_path / "mapped.csv",
         ["when", "asset_code", "px", "amount", "direction"],
-        [{"when": "2026-01-02T09:30:00Z", "asset_code": "x", "px": "3", "amount": "2", "direction": "S"}],
+        [row],
     )
     batch = load_trades(
         path,
@@ -333,7 +347,7 @@ def test_synthetic_generator_alternates_quotes_and_trades() -> None:
 
 def test_synthetic_trades_execute_at_current_displayed_touch() -> None:
     events = generate_synthetic_events(SyntheticConfig(n_events=8, seed=12))
-    for quote, trade in zip(events[::2], events[1::2]):
+    for quote, trade in zip(events[::2], events[1::2], strict=True):
         assert quote.event_type is EventType.QUOTE
         assert trade.event_type is EventType.TRADE
         assert trade.price == (quote.ask_price if trade.side is Side.BUY else quote.bid_price)
@@ -341,7 +355,7 @@ def test_synthetic_trades_execute_at_current_displayed_touch() -> None:
 
 def test_synthetic_events_have_increasing_utc_timestamps_and_sequence() -> None:
     events = generate_synthetic_events(SyntheticConfig(n_events=10))
-    assert all(a.timestamp < b.timestamp for a, b in zip(events, events[1:]))
+    assert all(a.timestamp < b.timestamp for a, b in zip(events, events[1:], strict=False))
     assert [event.sequence for event in events] == list(range(10))
     assert all(event.timestamp.utcoffset().total_seconds() == 0 for event in events)
 
@@ -385,3 +399,9 @@ def test_naive_synthetic_start_is_rejected() -> None:
 def test_invalid_load_policy_is_rejected() -> None:
     with pytest.raises(ValueError, match="duplicates"):
         LoadOptions(duplicates="guess")
+
+
+def test_market_enums_stringify_to_their_values() -> None:
+    assert str(EventType.QUOTE) == "quote"
+    assert f"{EventType.TRADE}" == "trade"
+    assert str(Side.BUY) == "buy"

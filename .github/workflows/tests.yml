@@ -40,7 +40,7 @@ jobs:
     env:
       # Files that predate the linter and still carry findings; remove a path as
       # its file is cleaned up. Everything else, including new files, is linted.
-      LEGACY_FILES: "lob_lab/analytics.py,lob_lab/models.py,lob_lab/replay.py,lob_lab/rl_env.py,lob_lab/strategies.py,tests/test_analytics.py,tests/test_market_data.py,tests/test_matching_engine.py,tests/test_replay.py,tests/test_rl_env.py,tests/test_strategies.py"
+      LEGACY_FILES: "lob_lab/analytics.py,lob_lab/replay.py,lob_lab/strategies.py"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

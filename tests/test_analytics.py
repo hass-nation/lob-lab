@@ -1,7 +1,7 @@
 """Tests for transaction-cost and performance reporting."""
 
 import json
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 
 import pytest
@@ -14,15 +14,14 @@ from lob_lab import (
     ReplayConfig,
     ReplaySimulator,
     Side,
-    TransactionCostAnalysis,
+    analyze_experiment,
     compute_performance,
     compute_tca,
-    analyze_experiment,
     write_experiment_report,
 )
 
 D = Decimal
-T0 = datetime(2026, 1, 2, 9, 30, tzinfo=timezone.utc)
+T0 = datetime(2026, 1, 2, 9, 30, tzinfo=UTC)
 
 
 def quote(ms, bid, ask, size="10"):
@@ -108,8 +107,12 @@ def test_tca_rejects_non_positive_target_and_negative_horizon():
 
 def test_report_writes_csv_json_and_markdown(tmp_path):
     result, events = sample_result()
-    analysis = analyze_experiment("baseline", result, side=Side.BUY, target_quantity=2, market_events=events)
-    path = write_experiment_report([analysis], tmp_path, assumptions=("seed=1",), include_plots=False)
+    analysis = analyze_experiment(
+        "baseline", result, side=Side.BUY, target_quantity=2, market_events=events
+    )
+    path = write_experiment_report(
+        [analysis], tmp_path, assumptions=("seed=1",), include_plots=False
+    )
     assert path.name == "research_report.md"
     assert (tmp_path / "summary.csv").exists()
     data = json.loads((tmp_path / "results.json").read_text(encoding="utf-8"))
@@ -129,7 +132,9 @@ def test_plotting_requires_optional_matplotlib_when_missing(monkeypatch, tmp_pat
     import builtins
 
     result, events = sample_result()
-    analysis = analyze_experiment("baseline", result, side=Side.BUY, target_quantity=1, market_events=events)
+    analysis = analyze_experiment(
+        "baseline", result, side=Side.BUY, target_quantity=1, market_events=events
+    )
     original_import = builtins.__import__
 
     def without_matplotlib(name, *args, **kwargs):
@@ -147,7 +152,9 @@ def test_plotting_requires_optional_matplotlib_when_missing(monkeypatch, tmp_pat
 def test_plot_report_writes_all_required_pngs(tmp_path):
     pytest.importorskip("matplotlib")
     result, events = sample_result()
-    analysis = analyze_experiment("baseline", result, side=Side.BUY, target_quantity=1, market_events=events)
+    analysis = analyze_experiment(
+        "baseline", result, side=Side.BUY, target_quantity=1, market_events=events
+    )
     write_experiment_report([analysis], tmp_path)
     assert {
         "cumulative_pnl.png",

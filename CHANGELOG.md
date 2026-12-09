@@ -19,6 +19,11 @@
   train segment only.
 - Added `examples/run_walk_forward.py`, `docs/walk-forward.md`, and
   `tests/test_walkforward.py`.
+- `EventType`, `Side`, `OrderType`, `TimeInForce`, and `OrderStatus` are now
+  `StrEnum` subclasses, so `str()` and f-strings render the member value
+  (`"buy"`) rather than `Side.BUY`. Comparison, hashing, `repr()`, and JSON
+  output are unchanged. The recorded-dataset event hash formats the side
+  through its value explicitly instead of relying on enum stringification.
 - Tooling: `ruff` is now part of the `dev` extra and the walk-forward and
   dataset modules, tests, and examples are clean under the configured rule set.
   The tests workflow lints everything except the files with pre-existing

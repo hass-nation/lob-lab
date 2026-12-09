@@ -129,7 +129,7 @@ def _hash_events(events: Sequence[MarketEvent]) -> str:
                     event.event_type.value,
                     str(event.price),
                     str(event.quantity),
-                    str(event.side),
+                    "" if event.side is None else event.side.value,
                     str(event.bid_price),
                     str(event.ask_price),
                     str(event.bid_quantity),

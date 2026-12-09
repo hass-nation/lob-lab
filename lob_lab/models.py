@@ -3,9 +3,9 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import datetime
 from decimal import Decimal, InvalidOperation
-from enum import Enum
+from enum import StrEnum
 from typing import Any
 
 
@@ -20,7 +20,7 @@ def as_decimal(value: Decimal | int | float | str, *, name: str) -> Decimal:
     return result
 
 
-class Side(str, Enum):
+class Side(StrEnum):
     """Aggressor/order direction."""
 
     BUY = "buy"
@@ -32,21 +32,21 @@ class Side(str, Enum):
         return Side.SELL if self is Side.BUY else Side.BUY
 
 
-class OrderType(str, Enum):
+class OrderType(StrEnum):
     """Supported order types."""
 
     LIMIT = "limit"
     MARKET = "market"
 
 
-class TimeInForce(str, Enum):
+class TimeInForce(StrEnum):
     """How unfilled quantity is handled after the immediate match attempt."""
 
     GTC = "gtc"
     IOC = "ioc"
 
 
-class OrderStatus(str, Enum):
+class OrderStatus(StrEnum):
     """Lifecycle status of an order submission/result."""
 
     NEW = "new"
