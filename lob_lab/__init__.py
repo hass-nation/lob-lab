@@ -1,6 +1,22 @@
 """LOB Lab: transparent components for limit-order-book research."""
 
+from .analytics import (
+    ExperimentAnalysis,
+    PerformanceMetrics,
+    TransactionCostAnalysis,
+    analyze_experiment,
+    compute_performance,
+    compute_tca,
+    plot_experiments,
+    write_experiment_report,
+)
 from .config import EngineConfig
+from .datasets import (
+    DatasetProvenance,
+    FileProvenance,
+    MarketDataset,
+    load_dataset,
+)
 from .engine import MatchingEngine
 from .market_data import (
     DataQualityReport,
@@ -41,13 +57,6 @@ from .replay import (
     ReplayResult,
     ReplaySimulator,
 )
-from .datasets import (
-    DatasetProvenance,
-    FileProvenance,
-    MarketDataset,
-    load_dataset,
-)
-from .synthetic import SyntheticConfig, generate_synthetic_events
 from .strategies import (
     MarketMakingConfig,
     MarketMakingStrategy,
@@ -61,6 +70,7 @@ from .strategies import (
     VWAPConfig,
     VWAPStrategy,
 )
+from .synthetic import SyntheticConfig, generate_synthetic_events
 from .walkforward import (
     DISCLAIMER,
     CandidateScore,
@@ -82,16 +92,6 @@ from .walkforward import (
     run_walk_forward,
     write_rolling_walk_forward_report,
     write_walk_forward_report,
-)
-from .analytics import (
-    ExperimentAnalysis,
-    PerformanceMetrics,
-    TransactionCostAnalysis,
-    analyze_experiment,
-    compute_performance,
-    compute_tca,
-    plot_experiments,
-    write_experiment_report,
 )
 
 __all__ = [

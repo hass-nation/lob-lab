@@ -14,10 +14,10 @@ seed sees exactly the same events; seeds only vary seeded latency jitter.
 from __future__ import annotations
 
 import hashlib
+from collections.abc import Callable, Sequence
 from dataclasses import asdict, dataclass, replace
 from datetime import datetime
 from pathlib import Path
-from typing import Callable, Sequence
 
 from .market_data import (
     EventType,

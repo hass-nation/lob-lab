@@ -13,7 +13,7 @@ authors = [{ name = "LOB Lab contributors" }]
 dependencies = []
 
 [project.optional-dependencies]
-dev = ["pytest>=8.0", "pytest-cov>=5.0"]
+dev = ["pytest>=8.0", "pytest-cov>=5.0", "ruff>=0.17,<0.18"]
 data = ["pandas>=2.1", "pyarrow>=14"]
 research = ["matplotlib>=3.8"]
 rl = ["gymnasium>=1.0"]

@@ -19,6 +19,11 @@
   train segment only.
 - Added `examples/run_walk_forward.py`, `docs/walk-forward.md`, and
   `tests/test_walkforward.py`.
+- Tooling: `ruff` is now part of the `dev` extra and the walk-forward and
+  dataset modules, tests, and examples are clean under the configured rule set.
+  The tests workflow lints everything except the files with pre-existing
+  findings, installs the `data` extra so the Parquet path runs instead of being
+  skipped, and fails if any test skips.
 
 ## 0.7.0 - 2026-12-01
 

@@ -1,7 +1,7 @@
 """Tests for rolling walk-forward folds and out-of-sample aggregation."""
 
 import json
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 
 import pytest
@@ -27,7 +27,7 @@ from lob_lab import (
 )
 
 D = Decimal
-T0 = datetime(2026, 1, 2, 9, 30, tzinfo=timezone.utc)
+T0 = datetime(2026, 1, 2, 9, 30, tzinfo=UTC)
 STEP_MS = 100
 COUNT = 80
 
@@ -168,7 +168,7 @@ def test_default_step_covers_validation_and_test():
 def test_folds_step_forward_with_disjoint_test_windows():
     splits = build_rolling_splits(SPEC)
     assert len(splits) == 3
-    for earlier, later in zip(splits, splits[1:]):
+    for earlier, later in zip(splits, splits[1:], strict=False):
         assert earlier.test.end <= later.test.start
     assert splits[1].train.start == splits[0].validation.start
     assert splits[0].test.start == T0 + timedelta(seconds=3)
@@ -235,7 +235,7 @@ def test_rolling_run_creates_one_result_per_fold():
     result = run_rolling_walk_forward(config(), families(), source())
     splits = build_rolling_splits(SPEC)
     assert [fold.index for fold in result.folds] == [0, 1, 2]
-    for fold, split in zip(result.folds, splits):
+    for fold, split in zip(result.folds, splits, strict=True):
         assert fold.split == split
         assert fold.result.config.split == split
 

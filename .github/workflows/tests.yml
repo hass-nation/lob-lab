@@ -10,11 +10,43 @@ jobs:
     strategy:
       matrix:
         python-version: ["3.11", "3.12"]
+    env:
+      REPORT: pytest-report.xml
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
       - run: python -m pip install --upgrade pip
-      - run: python -m pip install -e ".[dev,research,rl]"
-      - run: python -m pytest
+      # The data extra is required here, not optional: the Parquet tests skip
+      # themselves without pandas/pyarrow, which would hide a broken data path.
+      - run: python -m pip install -e ".[dev,research,rl,data]"
+      - run: python -m pytest -q --junitxml="$REPORT"
+      # xfail is expected and allowed; a real skip means the environment is
+      # missing a dependency, and a missing report means the guard cannot speak.
+      - name: Fail if any test was skipped
+        run: |
+          if [ ! -f "$REPORT" ]; then
+            echo "::error::pytest report missing; the skip guard cannot run."
+            exit 1
+          fi
+          if grep -q 'type="pytest.skip"' "$REPORT"; then
+            echo "::error::A test was skipped; CI runs the full suite with every extra installed."
+            exit 1
+          fi
+
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install --upgrade pip
+      - run: python -m pip install -e ".[dev]"
+      # Everything is linted except the comma-separated files below, which
+      # predate the linter and still carry findings. Remove a path as its file is
+      # cleaned up; new files are picked up automatically.
+      - run: >-
+          python -m ruff check .
+          --extend-exclude examples/data_quickstart.py,examples/quickstart.py,examples/run_synthetic_comparison.py,lob_lab/analytics.py,lob_lab/engine.py,lob_lab/market_data.py,lob_lab/models.py,lob_lab/replay.py,lob_lab/rl_env.py,lob_lab/strategies.py,lob_lab/synthetic.py,tests/test_analytics.py,tests/test_market_data.py,tests/test_matching_engine.py,tests/test_replay.py,tests/test_rl_env.py,tests/test_strategies.py

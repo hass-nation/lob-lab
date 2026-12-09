@@ -91,7 +91,9 @@ def main() -> None:
     parser.add_argument("--trades", help="optional recorded trade CSV or Parquet file")
     parser.add_argument("--symbol", help="symbol to evaluate in multi-symbol files")
     parser.add_argument("--output", default="reports/dataset_walk_forward")
-    parser.add_argument("--events", type=int, default=800, help="demo events when --quotes is absent")
+    parser.add_argument(
+        "--events", type=int, default=800, help="demo events when --quotes is absent"
+    )
     parser.add_argument("--seeds", type=int, nargs="+", default=[17, 23, 29])
     parser.add_argument("--target", default="24")
     parser.add_argument("--folds", type=int, default=3)

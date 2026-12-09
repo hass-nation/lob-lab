@@ -3,7 +3,7 @@
 import csv
 import hashlib
 import json
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 from pathlib import Path
 
@@ -33,7 +33,7 @@ from lob_lab import (
 )
 
 D = Decimal
-T0 = datetime(2026, 1, 2, 9, 30, tzinfo=timezone.utc)
+T0 = datetime(2026, 1, 2, 9, 30, tzinfo=UTC)
 QUOTE_HEADER = ("timestamp", "symbol", "bid_price", "ask_price", "bid_quantity", "ask_quantity")
 TRADE_HEADER = ("timestamp", "symbol", "price", "quantity", "side")
 
@@ -232,20 +232,17 @@ def test_relative_paths_are_recorded_as_supplied(tmp_path, monkeypatch):
 
 
 def test_multiple_symbols_are_rejected_without_a_filter(tmp_path):
-    quotes = write_csv(
-        tmp_path / "quotes.csv", QUOTE_HEADER, quote_rows(count=5) + quote_rows(count=5, symbol="MSFT")
-    )
+    rows = quote_rows(count=5) + quote_rows(count=5, symbol="MSFT")
+    quotes = write_csv(tmp_path / "quotes.csv", QUOTE_HEADER, rows)
     with pytest.raises(ValueError, match="multiple symbols"):
         load_dataset(quotes)
 
 
 def test_symbol_argument_filters_both_files(tmp_path):
-    quotes = write_csv(
-        tmp_path / "quotes.csv", QUOTE_HEADER, quote_rows(count=5) + quote_rows(count=5, symbol="MSFT")
-    )
-    trades = write_csv(
-        tmp_path / "trades.csv", TRADE_HEADER, trade_rows(count=5) + trade_rows(count=5, symbol="MSFT")
-    )
+    quote_data = quote_rows(count=5) + quote_rows(count=5, symbol="MSFT")
+    trade_data = trade_rows(count=5) + trade_rows(count=5, symbol="MSFT")
+    quotes = write_csv(tmp_path / "quotes.csv", QUOTE_HEADER, quote_data)
+    trades = write_csv(tmp_path / "trades.csv", TRADE_HEADER, trade_data)
     dataset = load_dataset(quotes, trades, symbol="msft")
     assert dataset.provenance.symbol == "MSFT"
     assert {event.symbol for event in dataset.events} == {"MSFT"}

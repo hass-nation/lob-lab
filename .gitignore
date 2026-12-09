@@ -14,3 +14,4 @@ logs/
 .vscode/
 .DS_Store
 reports/*/inputs/
+pytest-report.xml

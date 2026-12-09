@@ -1,7 +1,7 @@
 """Tests for chronological walk-forward splits, isolation, and reporting."""
 
 import json
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 
 import pytest
@@ -12,13 +12,13 @@ from lob_lab import (
     MarketEvent,
     ReplayAgent,
     ReplayConfig,
+    Segment,
     Side,
+    StrategyFamily,
     TWAPConfig,
     TWAPStrategy,
     WalkForwardConfig,
     WalkForwardSplit,
-    Segment,
-    StrategyFamily,
     estimate_volume_profile,
     partition_events,
     run_walk_forward,
@@ -26,7 +26,7 @@ from lob_lab import (
 )
 
 D = Decimal
-T0 = datetime(2026, 1, 2, 9, 30, tzinfo=timezone.utc)
+T0 = datetime(2026, 1, 2, 9, 30, tzinfo=UTC)
 STEP_MS = 100
 COUNT = 48
 

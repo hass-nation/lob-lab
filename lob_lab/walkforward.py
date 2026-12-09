@@ -16,11 +16,11 @@ from __future__ import annotations
 
 import hashlib
 import json
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field, replace
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 from pathlib import Path
-from typing import Callable, Iterable, Mapping, Sequence
 
 from .analytics import analyze_experiment
 from .datasets import DatasetProvenance
@@ -144,7 +144,7 @@ def partition_events(
     ordered = tuple(events)
     if not ordered:
         raise ValueError("walk-forward evaluation requires at least one market event")
-    for previous, current in zip(ordered, ordered[1:]):
+    for previous, current in zip(ordered, ordered[1:], strict=False):
         if current.timestamp < previous.timestamp:
             raise ValueError("walk-forward events must be sorted by timestamp")
 
@@ -690,7 +690,7 @@ def run_walk_forward(
 
     selected_by_name = {
         family.name: dict(selection.selected)
-        for family, selection in zip(families, selections)
+        for family, selection in zip(families, selections, strict=True)
     }
 
     train_runs: list[RunRecord] = []
@@ -995,7 +995,7 @@ def write_walk_forward_report(
 
 def _ts(value: datetime) -> str:
     """Compact UTC timestamp for report tables."""
-    return value.astimezone(timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
+    return value.astimezone(UTC).strftime("%Y-%m-%d %H:%M:%S")
 
 
 @dataclass(frozen=True, slots=True)
@@ -1209,6 +1209,13 @@ def _fold_dict(fold: FoldRecord) -> dict[str, object]:
     }
 
 
+def _sliced_source(
+    by_seed: Mapping[int, tuple[MarketEvent, ...]],
+) -> Callable[[int], Iterable[MarketEvent]]:
+    """Return a seed-keyed event source over one fold's sliced stream."""
+    return lambda seed: by_seed[seed]
+
+
 def run_rolling_walk_forward(
     config: RollingWalkForwardConfig,
     families: Sequence[StrategyFamily],
@@ -1237,7 +1244,7 @@ def run_rolling_walk_forward(
         }
         try:
             result = run_walk_forward(
-                config.for_split(split), families, lambda seed: sliced[seed]
+                config.for_split(split), families, _sliced_source(sliced)
             )
         except ValueError as exc:
             raise ValueError(f"fold {index}: {exc}") from exc
