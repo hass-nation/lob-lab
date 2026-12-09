@@ -80,6 +80,51 @@ metric that is unavailable for every seed sorts last.
 - `walk_forward_report.md` — split table, assumptions, the selection table,
   and separate validation, held-out test, and train-reference tables.
 
+## Rolling folds
+
+A single split answers one question on one window. `RollingSpec` and
+`run_rolling_walk_forward` repeat the select-then-test workflow across several
+consecutive folds:
+
+```python
+spec = RollingSpec(
+    start=T0,
+    train=timedelta(seconds=30),
+    validation=timedelta(seconds=15),
+    test=timedelta(seconds=15),
+    folds=3,          # step defaults to validation + test
+)
+result = run_rolling_walk_forward(config, families, event_source)
+write_rolling_walk_forward_report(result, "reports/rolling_walk_forward")
+```
+
+Each fold shifts forward by `step`. The default step (validation + test
+duration) tiles the data so held-out test windows are adjacent and disjoint,
+while training windows roll forward and may overlap. A step shorter than the
+test duration would overlap test windows and is rejected, because overlapping
+windows would not be separate out-of-sample evidence.
+
+Fold isolation is stronger than the single-split case: the event stream is
+sliced to `[train.start, test.end)` before partitioning, so an earlier fold's
+test window never appears in a later fold's training data.
+
+Per fold, `WalkForwardResult` is produced exactly as above, so each fold has its
+own validation-only selection and its own test replay. The rolling aggregate
+reports, for each strategy:
+
+- `fold_count` and `seed_count`;
+- the parameters selected in each fold, so instability is visible;
+- the mean of per-fold test means, plus the minimum and maximum fold mean, for
+every metric.
+
+The aggregate therefore measures the **select-then-test workflow**, not one
+frozen configuration. Folds still share a regime and overlapping training data,
+so they are not independent samples.
+
+`write_rolling_walk_forward_report` writes `rolling_walk_forward.json` and
+`rolling_walk_forward_report.md` with a fold table, per-fold selections,
+per-fold held-out results, and the aggregate table.
+
 ## Command
 
 ```bash
@@ -90,11 +135,20 @@ Outputs land in `reports/walk_forward/`. The example compares TWAP, a VWAP
 curve fitted on the train segment, and a participation schedule across three
 parameter candidates each.
 
+For rolling folds:
+
+```bash
+python examples/run_rolling_walk_forward.py --seeds 17 23 29 --folds 3
+```
+
+Outputs land in `reports/rolling_walk_forward/`.
+
 ## Limitations
 
 - One instrument, one side, one target quantity per evaluation.
-- A fixed three-way split is not a rolling walk-forward; regime change between
-  windows and per-window refitting are out of scope.
+- Rolling folds refit per window and produce several disjoint test windows, but
+  they still cover one instrument and one regime family, and their training
+  windows overlap; folds are not independent samples.
 - This is top-of-book replay with displayed-size fills: no full depth,
   cancellations, queue position beyond a displayed-size estimate, or venue rules.
 - Fees, slippage, and latency are configuration assumptions. Latency jitter is

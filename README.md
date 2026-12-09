@@ -37,6 +37,8 @@ and must not be used to route live orders or make real-money decisions.
 - Chronological train/validation/test evaluation with validation-only parameter
   selection, a guarded held-out test replay, multi-seed reproducibility, and
   JSON/Markdown reports that separate validation from test results.
+- Rolling folds repeat that workflow across several windows and aggregate
+  disjoint held-out test results into one out-of-sample summary.
 - Optional Gymnasium execution task and PPO training example.
 
 ## Architecture
@@ -52,7 +54,7 @@ lob_lab/
   replay.py          Latency-aware event replay and top-of-book execution model
   strategies.py      Six configurable non-RL strategy baselines
   analytics.py       TCA, portfolio metrics, plots, CSV/JSON/Markdown reports
-  walkforward.py     Split validation, isolated test replay, multi-seed reports
+  walkforward.py     Split/rolling validation, isolated test replay, reports
   rl_env.py          Optional Gymnasium execution environment and baseline
 tests/
   test_matching_engine.py
@@ -62,6 +64,7 @@ tests/
   test_analytics.py
   test_rl_env.py
   test_walkforward.py
+  test_rolling_walkforward.py
 ```
 
 `MatchingEngine` is the single-threaded coordinator. It stores a deque per
@@ -156,6 +159,17 @@ This writes `walk_forward.json` and `walk_forward_report.md` to
 fixed, and every seed, boundary, fee, and latency assumption is recorded. See
 [docs/walk-forward.md](docs/walk-forward.md).
 
+To repeat the workflow across several rolling folds and aggregate disjoint
+out-of-sample windows, run:
+
+```bash
+python examples/run_rolling_walk_forward.py --seeds 17 23 29 --folds 3
+```
+
+This writes `rolling_walk_forward.json` and `rolling_walk_forward_report.md` to
+`reports/rolling_walk_forward/`, including the parameters selected in each fold
+and the minimum, mean, and maximum fold result.
+
 The committed [sample report](reports/synthetic_comparison/research_report.md)
 and [summary CSV](reports/synthetic_comparison/summary.csv) were generated with
 seed 17. The charts and raw fill output are in the same folder.
@@ -174,8 +188,8 @@ python -m pytest --cov=lob_lab --cov-report=term-missing
 
 Tests cover matching and accounting, data normalization and quality policies,
 no-lookahead replay timing and costs, baseline strategy schedules and limits,
-TCA/report output, walk-forward split validation and test-set isolation, and
-Gymnasium behavior when the `rl` extra is installed.
+TCA/report output, walk-forward split validation, rolling-fold aggregation and
+test-set isolation, and Gymnasium behavior when the `rl` extra is installed.
 
 ## Execution and accounting assumptions
 
@@ -209,7 +223,8 @@ These are simulation assumptions, not claims about any particular venue.
 The original seven milestones are implemented. Next steps include full-depth
 order-event replay, calibrated queue/latency models, exchange-specific
 matching rules, richer risk limits, benchmarked performance optimization,
-rolling multi-window walk-forward refits, and expanded data provenance tools.
+anchored (expanding-window) walk-forward studies, and expanded data provenance
+tools.
 
 ## Research integrity
 

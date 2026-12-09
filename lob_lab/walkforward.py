@@ -17,7 +17,7 @@ from __future__ import annotations
 import hashlib
 import json
 from dataclasses import dataclass, field, replace
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from pathlib import Path
 from typing import Callable, Iterable, Mapping, Sequence
@@ -249,6 +249,37 @@ class StrategyFamily:
         object.__setattr__(self, "parameter_sets", sets)
 
 
+def _normalize_evaluation_inputs(
+    side: Side,
+    target_quantity: Decimal | int | float | str,
+    seeds: tuple[int, ...],
+) -> tuple[Side, Decimal, tuple[int, ...]]:
+    """Validate and normalize the fields shared by split and rolling configs."""
+    side = Side(side)
+    target = as_decimal(target_quantity, name="target_quantity")
+    if target <= 0:
+        raise ValueError("target_quantity must be positive")
+    seeds = tuple(seeds)
+    if not seeds:
+        raise ValueError("at least one seed is required")
+    if any(not isinstance(seed, int) or isinstance(seed, bool) for seed in seeds):
+        raise ValueError("seeds must be integers")
+    if len(set(seeds)) != len(seeds):
+        raise ValueError("seeds must be distinct")
+    return side, target, seeds
+
+
+def _check_reporting_assumptions(
+    impact_horizon_ms: int, selection_metric: str, data_source: str
+) -> None:
+    if impact_horizon_ms < 0:
+        raise ValueError("impact_horizon_ms must be non-negative")
+    if selection_metric not in SELECTION_METRICS:
+        raise ValueError(f"selection_metric must be one of {sorted(SELECTION_METRICS)}")
+    if not data_source or not data_source.strip():
+        raise ValueError("data_source must describe the event source")
+
+
 @dataclass(frozen=True, slots=True)
 class WalkForwardConfig:
     """Evaluation assumptions shared by every strategy and seed."""
@@ -263,27 +294,15 @@ class WalkForwardConfig:
     data_source: str = "unspecified market event source"
 
     def __post_init__(self) -> None:
-        object.__setattr__(self, "side", Side(self.side))
-        target = as_decimal(self.target_quantity, name="target_quantity")
-        if target <= 0:
-            raise ValueError("target_quantity must be positive")
+        side, target, seeds = _normalize_evaluation_inputs(
+            self.side, self.target_quantity, self.seeds
+        )
+        object.__setattr__(self, "side", side)
         object.__setattr__(self, "target_quantity", target)
-        seeds = tuple(self.seeds)
-        if not seeds:
-            raise ValueError("at least one seed is required")
-        if any(not isinstance(seed, int) or isinstance(seed, bool) for seed in seeds):
-            raise ValueError("seeds must be integers")
-        if len(set(seeds)) != len(seeds):
-            raise ValueError("seeds must be distinct")
         object.__setattr__(self, "seeds", seeds)
-        if self.impact_horizon_ms < 0:
-            raise ValueError("impact_horizon_ms must be non-negative")
-        if self.selection_metric not in SELECTION_METRICS:
-            raise ValueError(
-                f"selection_metric must be one of {sorted(SELECTION_METRICS)}"
-            )
-        if not self.data_source or not self.data_source.strip():
-            raise ValueError("data_source must describe the event source")
+        _check_reporting_assumptions(
+            self.impact_horizon_ms, self.selection_metric, self.data_source
+        )
 
 
 @dataclass(frozen=True, slots=True)
@@ -754,13 +773,7 @@ def _markdown_report(result: WalkForwardResult) -> str:
             "",
             "## Cost and latency assumptions",
             "",
-            f"- Maker fee: {config.replay.maker_fee_bps} bps",
-            f"- Taker fee: {config.replay.taker_fee_bps} bps",
-            f"- Slippage: {config.replay.slippage_bps} bps plus "
-            f"{config.replay.slippage_ticks} tick(s) of {config.replay.price_tick}",
-            f"- Latency (ms): market data {config.replay.latency.market_data_ms}, "
-            f"order {config.replay.latency.order_ms}, cancel {config.replay.latency.cancel_ms}, "
-            f"jitter 0..{config.replay.latency.jitter_ms}",
+            *_cost_lines(config.replay),
             "",
             "## Parameter selection (validation segment only)",
             "",
@@ -864,26 +877,45 @@ def _results_separator() -> str:
     return "|---|---:|---:|---:|---:|---:|---:|---:|"
 
 
+def _cost_lines(replay: ReplayConfig) -> list[str]:
+    return [
+        f"- Maker fee: {replay.maker_fee_bps} bps",
+        f"- Taker fee: {replay.taker_fee_bps} bps",
+        f"- Slippage: {replay.slippage_bps} bps plus "
+        f"{replay.slippage_ticks} tick(s) of {replay.price_tick}",
+        f"- Latency (ms): market data {replay.latency.market_data_ms}, "
+        f"order {replay.latency.order_ms}, cancel {replay.latency.cancel_ms}, "
+        f"jitter 0..{replay.latency.jitter_ms}",
+    ]
+
+
+def _summary_label(summary: dict[str, object]) -> str:
+    label = str(summary["strategy"])
+    parameters = summary["parameters"]
+    if isinstance(parameters, dict) and parameters:
+        label = f"{label} ({_parameters_label(tuple(sorted(parameters.items()))) })"
+    return label
+
+
+def _metric_cells(mean: dict[str, object]) -> str:
+    return (
+        f"{_format(_decimal(mean['filled_quantity']), places=2)} / "
+        f"{_format(_decimal(mean['target_quantity']), places=2)} | "
+        f"{_format(_decimal(mean['fill_rate']), percent=True)} | "
+        f"{_format(_decimal(mean['implementation_shortfall_bps']))} | "
+        f"{_format(_decimal(mean['fees']))} | "
+        f"{_format(_decimal(mean['inventory_risk_rms']), places=2)} | "
+        f"{_format(_decimal(mean['total_pnl']))} | "
+        f"{_format(_decimal(mean['max_drawdown']))} |"
+    )
+
+
 def _results_rows(summaries: Sequence[dict[str, object]]) -> list[str]:
     rows = []
     for summary in summaries:
         mean = summary["mean"]
         assert isinstance(mean, dict)
-        label = summary["strategy"]
-        parameters = summary["parameters"]
-        assert isinstance(parameters, dict)
-        if parameters:
-            label = f"{label} ({_parameters_label(tuple(sorted(parameters.items())))})"
-        rows.append(
-            f"| {label} | {_format(_decimal(mean['filled_quantity']), places=2)} / "
-            f"{_format(_decimal(mean['target_quantity']), places=2)} | "
-            f"{_format(_decimal(mean['fill_rate']), percent=True)} | "
-            f"{_format(_decimal(mean['implementation_shortfall_bps']))} | "
-            f"{_format(_decimal(mean['fees']))} | "
-            f"{_format(_decimal(mean['inventory_risk_rms']), places=2)} | "
-            f"{_format(_decimal(mean['total_pnl']))} | "
-            f"{_format(_decimal(mean['max_drawdown']))} |"
-        )
+        rows.append(f"| {_summary_label(summary)} | {_metric_cells(mean)}")
     return rows
 
 
@@ -908,4 +940,423 @@ def write_walk_forward_report(
     )
     report_path = out / "walk_forward_report.md"
     report_path.write_text(_markdown_report(result), encoding="utf-8")
+    return report_path
+
+
+# ---------------------------------------------------------------------------
+# Rolling folds
+# ---------------------------------------------------------------------------
+
+
+def _ts(value: datetime) -> str:
+    """Compact UTC timestamp for report tables."""
+    return value.astimezone(timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
+
+
+@dataclass(frozen=True, slots=True)
+class RollingSpec:
+    """Window recipe for several consecutive walk-forward folds.
+
+    Each fold shifts by ``step`` (default: validation plus test duration), so
+    held-out test windows never overlap. Training windows may overlap between
+    folds, which is normal for a rolling evaluation but means folds are not
+    independent samples of a stationary process.
+    """
+
+    start: datetime
+    train: timedelta
+    validation: timedelta
+    test: timedelta
+    folds: int = 2
+    step: timedelta | None = None
+
+    def __post_init__(self) -> None:
+        _require_aware(self.start, "rolling start")
+        for name in ("train", "validation", "test"):
+            value = getattr(self, name)
+            if not isinstance(value, timedelta):
+                raise ValueError(f"{name} must be a timedelta")
+            if value <= timedelta(0):
+                raise ValueError(f"{name} duration must be positive")
+        if not isinstance(self.folds, int) or isinstance(self.folds, bool) or self.folds < 2:
+            raise ValueError("rolling evaluation requires at least two folds")
+        step = self.validation + self.test if self.step is None else self.step
+        if not isinstance(step, timedelta) or step <= timedelta(0):
+            raise ValueError("step must be a positive timedelta")
+        if step < self.test:
+            raise ValueError(
+                "step must be at least the test duration so held-out test windows "
+                "never overlap"
+            )
+        object.__setattr__(self, "step", step)
+
+    def to_dict(self) -> dict[str, object]:
+        return {
+            "start": self.start.isoformat(),
+            "train_seconds": self.train.total_seconds(),
+            "validation_seconds": self.validation.total_seconds(),
+            "test_seconds": self.test.total_seconds(),
+            "step_seconds": self.step.total_seconds() if self.step is not None else None,
+            "folds": self.folds,
+        }
+
+
+def build_rolling_splits(spec: RollingSpec) -> tuple[WalkForwardSplit, ...]:
+    """Materialize one ordered walk-forward split per fold."""
+    splits: list[WalkForwardSplit] = []
+    for index in range(spec.folds):
+        start = spec.start + spec.step * index  # type: ignore[operator]
+        train_end = start + spec.train
+        validation_end = train_end + spec.validation
+        test_end = validation_end + spec.test
+        splits.append(
+            WalkForwardSplit(
+                train=Segment(start, train_end),
+                validation=Segment(train_end, validation_end),
+                test=Segment(validation_end, test_end),
+            )
+        )
+    return tuple(splits)
+
+
+@dataclass(frozen=True, slots=True)
+class RollingWalkForwardConfig:
+    """Rolling window recipe plus the assumptions shared by every fold."""
+
+    spec: RollingSpec
+    side: Side
+    target_quantity: Decimal | int | float | str
+    seeds: tuple[int, ...] = (7,)
+    replay: ReplayConfig = field(default_factory=ReplayConfig)
+    impact_horizon_ms: int = 1000
+    selection_metric: str = "implementation_shortfall_bps"
+    data_source: str = "unspecified market event source"
+
+    def __post_init__(self) -> None:
+        side, target, seeds = _normalize_evaluation_inputs(
+            self.side, self.target_quantity, self.seeds
+        )
+        object.__setattr__(self, "side", side)
+        object.__setattr__(self, "target_quantity", target)
+        object.__setattr__(self, "seeds", seeds)
+        _check_reporting_assumptions(
+            self.impact_horizon_ms, self.selection_metric, self.data_source
+        )
+
+    def for_split(self, split: WalkForwardSplit) -> WalkForwardConfig:
+        """Build the single-split configuration used for one fold."""
+        return WalkForwardConfig(
+            split=split,
+            side=self.side,
+            target_quantity=self.target_quantity,
+            seeds=self.seeds,
+            replay=self.replay,
+            impact_horizon_ms=self.impact_horizon_ms,
+            selection_metric=self.selection_metric,
+            data_source=self.data_source,
+        )
+
+
+@dataclass(frozen=True, slots=True)
+class FoldRecord:
+    """One fold's split and its complete single-split evaluation."""
+
+    index: int
+    split: WalkForwardSplit
+    result: WalkForwardResult
+
+
+def _aggregate_fold_metrics(
+    fold_means: Sequence[Mapping[str, str | None]], mode: str
+) -> dict[str, str | None]:
+    summary: dict[str, str | None] = {}
+    for name in METRIC_FIELDS:
+        values = [_decimal(item[name]) for item in fold_means]
+        present = [value for value in values if value is not None]
+        if not present:
+            summary[name] = None
+        elif mode == "min":
+            summary[name] = _text(min(present))
+        elif mode == "max":
+            summary[name] = _text(max(present))
+        else:
+            summary[name] = _text(_mean(present))
+    return summary
+
+
+@dataclass(frozen=True, slots=True)
+class RollingWalkForwardResult:
+    """Out-of-sample evidence assembled from several consecutive folds."""
+
+    config: RollingWalkForwardConfig
+    folds: tuple[FoldRecord, ...]
+
+    def test_runs(self) -> tuple[RunRecord, ...]:
+        """Every held-out test run across all folds and seeds."""
+        return tuple(run for fold in self.folds for run in fold.result.test_runs)
+
+    def out_of_sample(self) -> tuple[dict[str, object], ...]:
+        """Per-strategy aggregate of held-out test results across folds.
+
+        Each fold selects its own parameters on its own validation window, so
+        this summary measures the select-then-test workflow rather than a
+        single frozen configuration.
+        """
+        summaries: list[dict[str, object]] = []
+        for selection in self.folds[0].result.selections:
+            name = selection.strategy
+            per_fold: list[dict[str, object]] = []
+            fold_means: list[dict[str, str | None]] = []
+            for fold in self.folds:
+                runs = [run for run in fold.result.test_runs if run.strategy == name]
+                if not runs:
+                    continue
+                mean = _mean_metrics(runs)
+                fold_means.append(mean)
+                chosen = next(
+                    (
+                        item.selected
+                        for item in fold.result.selections
+                        if item.strategy == name
+                    ),
+                    (),
+                )
+                per_fold.append(
+                    {
+                        "fold": fold.index,
+                        "parameters": dict(chosen),
+                        "metrics": mean,
+                    }
+                )
+            summaries.append(
+                {
+                    "strategy": name,
+                    "fold_count": len(fold_means),
+                    "seed_count": len(self.config.seeds),
+                    "per_fold": per_fold,
+                    "mean": _aggregate_fold_metrics(fold_means, "mean"),
+                    "min": _aggregate_fold_metrics(fold_means, "min"),
+                    "max": _aggregate_fold_metrics(fold_means, "max"),
+                }
+            )
+        return tuple(summaries)
+
+    def to_dict(self) -> dict[str, object]:
+        """Return the machine-readable rolling result with all provenance."""
+        config = self.config
+        return {
+            "schema_version": SCHEMA_VERSION,
+            "kind": "rolling_walk_forward_evaluation",
+            "disclaimer": DISCLAIMER,
+            "data_source": config.data_source,
+            "side": config.side.value,
+            "target_quantity": _text(config.target_quantity),
+            "seeds": list(config.seeds),
+            "selection_metric": config.selection_metric,
+            "selection_direction": (
+                "higher_is_better"
+                if config.selection_metric in HIGHER_IS_BETTER
+                else "lower_is_better"
+            ),
+            "spec": config.spec.to_dict(),
+            "assumptions": {
+                "impact_horizon_ms": config.impact_horizon_ms,
+                "replay": _replay_dict(config.replay),
+            },
+            "folds": [_fold_dict(fold) for fold in self.folds],
+            "out_of_sample": [dict(item) for item in self.out_of_sample()],
+            "runs": [
+                {"fold": fold.index, **_run_dict(run)}
+                for fold in self.folds
+                for run in fold.result.test_runs
+            ],
+        }
+
+
+def _fold_dict(fold: FoldRecord) -> dict[str, object]:
+    result = fold.result
+    return {
+        "index": fold.index,
+        "split": fold.split.to_dict(),
+        "partitions": [item.to_dict() for item in result.partitions],
+        "selection": [
+            {
+                "strategy": selection.strategy,
+                "selected": dict(selection.selected),
+                "validation_score": _text(selection.selected_score),
+            }
+            for selection in result.selections
+        ],
+        "train": list(result.mean_metrics("train")),
+        "validation": list(result.mean_metrics("validation")),
+        "test": list(result.mean_metrics("test")),
+    }
+
+
+def run_rolling_walk_forward(
+    config: RollingWalkForwardConfig,
+    families: Sequence[StrategyFamily],
+    event_source: Callable[[int], Iterable[MarketEvent]],
+) -> RollingWalkForwardResult:
+    """Run the select-then-test workflow across several rolling folds.
+
+    Each fold sees only its own history: the event stream is sliced to
+    ``[train.start, test.end)`` before partitioning, so earlier folds' test
+    windows never leak into a later fold's training data.
+    """
+    if not families:
+        raise ValueError("at least one strategy family is required")
+    names = [family.name for family in families]
+    if len(set(names)) != len(names):
+        raise ValueError("strategy family names must be distinct")
+
+    splits = build_rolling_splits(config.spec)
+    streams = {seed: tuple(event_source(seed)) for seed in config.seeds}
+    folds: list[FoldRecord] = []
+    for index, split in enumerate(splits):
+        lower, upper = split.train.start, split.test.end
+        sliced = {
+            seed: tuple(event for event in events if lower <= event.timestamp < upper)
+            for seed, events in streams.items()
+        }
+        try:
+            result = run_walk_forward(
+                config.for_split(split), families, lambda seed: sliced[seed]
+            )
+        except ValueError as exc:
+            raise ValueError(f"fold {index}: {exc}") from exc
+        folds.append(FoldRecord(index=index, split=split, result=result))
+    return RollingWalkForwardResult(config=config, folds=tuple(folds))
+
+
+def _rolling_markdown_report(result: RollingWalkForwardResult) -> str:
+    config = result.config
+    spec = config.spec
+    lines = [
+        "# Rolling walk-forward evaluation report",
+        "",
+        f"> {DISCLAIMER}",
+        "",
+        "## Window recipe",
+        "",
+        f"- Data source: {config.data_source}",
+        f"- Start: {_ts(spec.start)} UTC",
+        f"- Window lengths: train {spec.train}, validation {spec.validation}, "
+        f"test {spec.test}",
+        f"- Fold step: {spec.step} (held-out test windows never overlap)",
+        f"- Folds: {spec.folds}",
+        f"- Seeds: {', '.join(str(seed) for seed in config.seeds)}",
+        f"- Side and target quantity: {config.side.value} {config.target_quantity}",
+        f"- Parameter selection metric: {config.selection_metric} "
+        f"({'higher' if config.selection_metric in HIGHER_IS_BETTER else 'lower'} is better)",
+        "",
+        "## Cost and latency assumptions",
+        "",
+        *_cost_lines(config.replay),
+        "",
+        "## Folds",
+        "",
+        "| Fold | Train start | Validation start | Test window | Events tr / va / te |",
+        "|---|---|---|---|---:|",
+    ]
+    for fold in result.folds:
+        counts = dict(fold.result.partitions[0].counts)
+        lines.append(
+            f"| {fold.index} | {_ts(fold.split.train.start)} | "
+            f"{_ts(fold.split.validation.start)} | "
+            f"{_ts(fold.split.test.start)} - {_ts(fold.split.test.end)} | "
+            f"{counts['train']} / {counts['validation']} / {counts['test']} |"
+        )
+    lines.extend(
+        [
+            "",
+            "## Parameter selection per fold (validation segment only)",
+            "",
+            "| Fold | Strategy | Selected | Validation score |",
+            "|---|---|---|---:|",
+        ]
+    )
+    for fold in result.folds:
+        for selection in fold.result.selections:
+            lines.append(
+                f"| {fold.index} | {selection.strategy} | "
+                f"{_parameters_label(selection.selected)} | "
+                f"{_format(selection.selected_score)} |"
+            )
+    lines.extend(
+        [
+            "",
+            "## Held-out test results by fold",
+            "",
+            "_Each row averages that fold's seeds; test windows are disjoint across folds._",
+            "",
+            "| Fold | Strategy | Filled / target | Fill rate | IS (bps) | Fees | "
+            "Inventory RMS | PnL | Max drawdown |",
+            "|---|---|---:|---:|---:|---:|---:|---:|---:|",
+        ]
+    )
+    for fold in result.folds:
+        for summary in fold.result.mean_metrics("test"):
+            mean = summary["mean"]
+            assert isinstance(mean, dict)
+            lines.append(
+                f"| {fold.index} | {_summary_label(summary)} | {_metric_cells(mean)}"
+            )
+    lines.extend(
+        [
+            "",
+            f"## Out-of-sample aggregate ({spec.folds} folds x "
+            f"{len(config.seeds)} seeds)",
+            "",
+            "| Strategy | Folds | Fill rate | IS (bps) | IS min | IS max | Fees | "
+            "Inventory RMS | PnL | Max drawdown |",
+            "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
+        ]
+    )
+    for item in result.out_of_sample():
+        mean = item["mean"]
+        low = item["min"]
+        high = item["max"]
+        assert isinstance(mean, dict) and isinstance(low, dict) and isinstance(high, dict)
+        lines.append(
+            f"| {item['strategy']} | {item['fold_count']} | "
+            f"{_format(_decimal(mean['fill_rate']), percent=True)} | "
+            f"{_format(_decimal(mean['implementation_shortfall_bps']))} | "
+            f"{_format(_decimal(low['implementation_shortfall_bps']))} | "
+            f"{_format(_decimal(high['implementation_shortfall_bps']))} | "
+            f"{_format(_decimal(mean['fees']))} | "
+            f"{_format(_decimal(mean['inventory_risk_rms']), places=2)} | "
+            f"{_format(_decimal(mean['total_pnl']))} | "
+            f"{_format(_decimal(mean['max_drawdown']))} |"
+        )
+    lines.extend(
+        [
+            "",
+            "## Interpretation limits",
+            "",
+            "- Each fold selects parameters on its own validation window, so the aggregate "
+            "measures the select-then-test workflow rather than one frozen configuration.",
+            "- Test windows are disjoint, but training windows overlap and share market "
+            "regime; folds are not independent samples.",
+            "- Window lengths, fold count, and step are analyst choices that change the result.",
+            "- Fills use displayed top-of-book size only; fees, slippage, and latency are "
+            "configuration assumptions.",
+            f"- {DISCLAIMER}",
+            "",
+        ]
+    )
+    return "\n".join(lines)
+
+
+def write_rolling_walk_forward_report(
+    result: RollingWalkForwardResult, output_dir: str | Path
+) -> Path:
+    """Write ``rolling_walk_forward.json`` and its Markdown report."""
+    out = Path(output_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "rolling_walk_forward.json").write_text(
+        json.dumps(result.to_dict(), indent=2), encoding="utf-8"
+    )
+    report_path = out / "rolling_walk_forward_report.md"
+    report_path.write_text(_rolling_markdown_report(result), encoding="utf-8")
     return report_path

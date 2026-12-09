@@ -6,6 +6,10 @@
   boundaries with overlap rejection, validation-only parameter selection, a
   guarded held-out test replay, fixed multi-seed runs, and JSON/Markdown reports
   that keep validation and test results separate.
+- Added rolling walk-forward folds (`RollingSpec`, `run_rolling_walk_forward`,
+  `write_rolling_walk_forward_report`): several consecutive windows that refit
+  parameters per fold and aggregate disjoint held-out test windows into one
+  out-of-sample summary.
 - Added `estimate_volume_profile` for fitting an ex-ante volume curve on the
   train segment only.
 - Added `examples/run_walk_forward.py`, `docs/walk-forward.md`, and

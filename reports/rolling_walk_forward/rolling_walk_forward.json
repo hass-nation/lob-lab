@@ -1,0 +1,2133 @@
+{
+  "schema_version": 1,
+  "kind": "rolling_walk_forward_evaluation",
+  "disclaimer": "Synthetic results exercise the software and its stated assumptions. They do not establish profitability, a real-market trading edge, or any expectation about live execution.",
+  "data_source": "seeded synthetic LOBX top-of-book/trade stream, 1200 events per seed, identical timestamps across seeds",
+  "side": "buy",
+  "target_quantity": "24",
+  "seeds": [
+    17,
+    23,
+    29
+  ],
+  "selection_metric": "implementation_shortfall_bps",
+  "selection_direction": "lower_is_better",
+  "spec": {
+    "start": "2026-01-02T09:30:00+00:00",
+    "train_seconds": 30.0,
+    "validation_seconds": 15.0,
+    "test_seconds": 15.0,
+    "step_seconds": 30.0,
+    "folds": 3
+  },
+  "assumptions": {
+    "impact_horizon_ms": 1000,
+    "replay": {
+      "maker_fee_bps": "0",
+      "taker_fee_bps": "2",
+      "slippage_bps": "1",
+      "slippage_ticks": "0",
+      "price_tick": "0.01",
+      "latency": {
+        "market_data_ms": 5,
+        "order_ms": 3,
+        "cancel_ms": 2,
+        "jitter_ms": 1
+      }
+    }
+  },
+  "folds": [
+    {
+      "index": 0,
+      "split": {
+        "train": {
+          "start": "2026-01-02T09:30:00+00:00",
+          "end": "2026-01-02T09:30:30+00:00"
+        },
+        "validation": {
+          "start": "2026-01-02T09:30:30+00:00",
+          "end": "2026-01-02T09:30:45+00:00"
+        },
+        "test": {
+          "start": "2026-01-02T09:30:45+00:00",
+          "end": "2026-01-02T09:31:00+00:00"
+        }
+      },
+      "partitions": [
+        {
+          "seed": 17,
+          "events": {
+            "train": 300,
+            "validation": 150,
+            "test": 150
+          },
+          "fingerprints": {
+            "train": "ede81dd05cfd85f3",
+            "validation": "bf8072b821d055fe",
+            "test": "58e8c55c944149ba"
+          }
+        },
+        {
+          "seed": 23,
+          "events": {
+            "train": 300,
+            "validation": 150,
+            "test": 150
+          },
+          "fingerprints": {
+            "train": "44f3b2955497e7c1",
+            "validation": "6a3ec76085e65ff6",
+            "test": "61750b1f3e963556"
+          }
+        },
+        {
+          "seed": 29,
+          "events": {
+            "train": 300,
+            "validation": 150,
+            "test": 150
+          },
+          "fingerprints": {
+            "train": "615418bd9c2fec95",
+            "validation": "f2540f81cfadb5b6",
+            "test": "9913b051212e9797"
+          }
+        }
+      ],
+      "selection": [
+        {
+          "strategy": "TWAP",
+          "selected": {
+            "slices": "5"
+          },
+          "validation_score": "6.859039353128097181852324527"
+        },
+        {
+          "strategy": "VWAP (fixed ex-ante curve)",
+          "selected": {},
+          "validation_score": "7.68351504959682725611063397"
+        },
+        {
+          "strategy": "Participation",
+          "selected": {
+            "rate": "0.25"
+          },
+          "validation_score": "6.54804373151631601672726535"
+        }
+      ],
+      "train": [
+        {
+          "strategy": "TWAP",
+          "parameters": {
+            "slices": "5"
+          },
+          "seeds": [
+            17,
+            23,
+            29
+          ],
+          "mean": {
+            "target_quantity": "24",
+            "filled_quantity": "20.6",
+            "fill_rate": "0.8583333333333333333333333333",
+            "average_fill_price": "100.0354608005478144250221626",
+            "implementation_shortfall": "1.134845275826666666666666667",
+            "implementation_shortfall_bps": "4.72828363338951098669155058",
+            "slippage_bps": "1.0000",
+            "market_impact_proxy_bps": "0.7068230856891210596874990963",
+            "turnover": "2060.6640458",
+            "fees": "0.41213280916",
+            "total_pnl": "-0.09484527582666666666666666667",
+            "max_drawdown": "2.426801874266666666666666667",
+            "inventory_risk_rms": "14.11654656997940705482294855"
+          }
+        },
+        {
+          "strategy": "VWAP (fixed ex-ante curve)",
+          "parameters": {},
+          "seeds": [
+            17,
+            23,
+            29
+          ],
+          "mean": {
+            "target_quantity": "24",
+            "filled_quantity": "23.12",
+            "fill_rate": "0.9633333333333333333333333333",
+            "average_fill_price": "100.0330503780218715513691259",
+            "implementation_shortfall": "0.9848687970586666666666666667",
+            "implementation_shortfall_bps": "4.103479321188737807993956767",
+            "slippage_bps": "1.0000",
+            "market_impact_proxy_bps": "0.5726908752896472253606707753",
+            "turnover": "2312.75085196",
+            "fees": "0.462550170392",
+            "total_pnl": "0.05513120294133333333333333333",
+            "max_drawdown": "2.359082728074666666666666667",
+            "inventory_risk_rms": "14.58820482496303274265571379"
+          }
+        },
+        {
+          "strategy": "Participation",
+          "parameters": {
+            "rate": "0.25"
+          },
+          "seeds": [
+            17,
+            23,
+            29
+          ],
+          "mean": {
+            "target_quantity": "24",
+            "filled_quantity": "22.91666666666666666666666667",
+            "fill_rate": "0.9548611111111111111111111113",
+            "average_fill_price": "100.0513881559217837159883286",
+            "implementation_shortfall": "1.407827102083333333333333333",
+            "implementation_shortfall_bps": "5.865301763958166699993334667",
+            "slippage_bps": "1.0000",
+            "market_impact_proxy_bps": "1.442437342489296953969453710",
+            "turnover": "2292.833427083333333333333333",
+            "fees": "0.4585666854166666666666666667",
+            "total_pnl": "-0.3678271020833333333333333333",
+            "max_drawdown": "4.038423505633333333333333333",
+            "inventory_risk_rms": "21.79710515567733661502620660"
+          }
+        }
+      ],
+      "validation": [
+        {
+          "strategy": "TWAP",
+          "parameters": {
+            "slices": "5"
+          },
+          "seeds": [
+            17,
+            23,
+            29
+          ],
+          "mean": {
+            "target_quantity": "24",
+            "filled_quantity": "20.2",
+            "fill_rate": "0.8416666666666666666666666667",
+            "average_fill_price": "100.0979083583863652988076951",
+            "implementation_shortfall": "1.64728330508",
+            "implementation_shortfall_bps": "6.859039353128097181852324527",
+            "slippage_bps": "1.0000",
+            "market_impact_proxy_bps": "1.617533836830501932764032855",
+            "turnover": "2022.122858733333333333333333",
+            "fees": "0.4044245717466666666666666667",
+            "total_pnl": "0.27271669492",
+            "max_drawdown": "1.58488274652",
+            "inventory_risk_rms": "13.37730262281228301435320838"
+          }
+        },
+        {
+          "strategy": "TWAP",
+          "parameters": {
+            "slices": "10"
+          },
+          "seeds": [
+            17,
+            23,
+            29
+          ],
+          "mean": {
+            "target_quantity": "24",
+            "filled_quantity": "22.86666666666666666666666667",
+            "fill_rate": "0.9527777777777777777777777777",
+            "average_fill_price": "100.1120361807381593537145573",
+            "implementation_shortfall": "1.867434648146666666666666667",
+            "implementation_shortfall_bps": "7.775924302092783633120690307",
+            "slippage_bps": "1.0000",
+            "market_impact_proxy_bps": "0.524199276859488906041948727",
+            "turnover": "2289.3029074",
+            "fees": "0.45786058148",
+            "total_pnl": "0.05256535185333333333333333333",
+            "max_drawdown": "1.606286284613333333333333333",
+            "inventory_risk_rms": "13.99197500508510473630050805"
+          }
+        },
+        {
+          "strategy": "TWAP",
+          "parameters": {
+            "slices": "20"
+          },
+          "seeds": [
+            17,
+            23,
+            29
+          ],
+          "mean": {
+            "target_quantity": "24",
+            "filled_quantity": "23.53333333333333333333333333",
+            "fill_rate": "0.9805555555555555555555555553",
+            "average_fill_price": "100.1138669214592689168960355",
+            "implementation_shortfall": "1.930111448733333333333333333",
+            "implementation_shortfall_bps": "8.03720735164018000782187273",
+            "slippage_bps": "1.0000",
+            "market_impact_proxy_bps": "0.5302662613434760717154686087",
+            "turnover": "2356.0055770",
+            "fees": "0.47120111540",
+            "total_pnl": "-0.01011144873333333333333333333",
+            "max_drawdown": "1.61230641864",
+            "inventory_risk_rms": "13.91995652962775980680478633"
+          }
+        },
+        {
+          "strategy": "VWAP (fixed ex-ante curve)",
+          "parameters": {},
+          "seeds": [
+            17,
+            23,
+            29
+          ],
+          "mean": {
+            "target_quantity": "24",
+            "filled_quantity": "22.73333333333333333333333333",
+            "fill_rate": "0.947222222222222222222222222",
+            "average_fill_price": "100.1112607034813021253699220",
+            "implementation_shortfall": "1.845295607784",
+            "implementation_shortfall_bps": "7.68351504959682725611063397",
+            "slippage_bps": "1.0000",
+            "market_impact_proxy_bps": "0.3689699555009523483372610003",
+            "turnover": "2275.950105586666666666666667",
+            "fees": "0.4551900211173333333333333333",
+            "total_pnl": "0.074704392216",
+            "max_drawdown": "1.611091471197333333333333333",
+            "inventory_risk_rms": "14.16277370733132437650772492"
+          }
+        },
+        {
+          "strategy": "Participation",
+          "parameters": {
+            "rate": "0.1"
+          },
+          "seeds": [
+            17,
+            23,
+            29
+          ],
+          "mean": {
+            "target_quantity": "24",
+            "filled_quantity": "24.0",
+            "fill_rate": "1",
+            "average_fill_price": "100.1012174541666666666666667",
+            "implementation_shortfall": "1.62970474378",
+            "implementation_shortfall_bps": "6.786072184830754053002125467",
+            "slippage_bps": "1.0000",
+            "market_impact_proxy_bps": "0.343780398540344028050318252",
+            "turnover": "2402.4292189",
+            "fees": "0.48048584378",
+            "total_pnl": "0.29029525622",
+            "max_drawdown": "2.349284816946666666666666667",
+            "inventory_risk_rms": "18.27651023685689741753049668"
+          }
+        },
+        {
+          "strategy": "Participation",
+          "parameters": {
+            "rate": "0.25"
+          },
+          "seeds": [
+            17,
+            23,
+            29
+          ],
+          "mean": {
+            "target_quantity": "24",
+            "filled_quantity": "23.08333333333333333333333333",
+            "fill_rate": "0.9618055555555555555555555557",
+            "average_fill_price": "100.0996452770408336733306133",
+            "implementation_shortfall": "1.572310623183333333333333333",
+            "implementation_shortfall_bps": "6.54804373151631601672726535",
+            "slippage_bps": "1.0000",
+            "market_impact_proxy_bps": "0.586634437908738272675177368",
+            "turnover": "2310.556865916666666666666667",
+            "fees": "0.4621113731833333333333333333",
+            "total_pnl": "0.3476893768166666666666666667",
+            "max_drawdown": "2.67772351300",
+            "inventory_risk_rms": "20.83416135086091314134272931"
+          }
+        }
+      ],
+      "test": [
+        {
+          "strategy": "TWAP",
+          "parameters": {
+            "slices": "5"
+          },
+          "seeds": [
+            17,
+            23,
+            29
+          ],
+          "mean": {
+            "target_quantity": "24",
+            "filled_quantity": "19.73333333333333333333333333",
+            "fill_rate": "0.822222222222222222222222222",
+            "average_fill_price": "100.2021928301887451110170900",
+            "implementation_shortfall": "1.70985320980",
+            "implementation_shortfall_bps": "7.119785383084926064236492763",
+            "slippage_bps": "1.0000",
+            "market_impact_proxy_bps": "0.851045393552884687233046369",
+            "turnover": "1977.354382333333333333333333",
+            "fees": "0.3954708764666666666666666667",
+            "total_pnl": "-1.06985320980",
+            "max_drawdown": "2.211239437053333333333333333",
+            "inventory_risk_rms": "13.05946169821619278555480739"
+          }
+        },
+        {
+          "strategy": "VWAP (fixed ex-ante curve)",
+          "parameters": {},
+          "seeds": [
+            17,
+            23,
+            29
+          ],
+          "mean": {
+            "target_quantity": "24",
+            "filled_quantity": "22.81333333333333333333333333",
+            "fill_rate": "0.9505555555555555555555555557",
+            "average_fill_price": "100.2079100076818924597307603",
+            "implementation_shortfall": "2.110737050533333333333333333",
+            "implementation_shortfall_bps": "8.787786266567304600777589937",
+            "slippage_bps": "1.0000",
+            "market_impact_proxy_bps": "0.4784308734926096919349710483",
+            "turnover": "2286.08858600",
+            "fees": "0.457217717200",
+            "total_pnl": "-1.470737050533333333333333333",
+            "max_drawdown": "2.576055601989333333333333333",
+            "inventory_risk_rms": "14.33706145773775683902247594"
+          }
+        },
+        {
+          "strategy": "Participation",
+          "parameters": {
+            "rate": "0.25"
+          },
+          "seeds": [
+            17,
+            23,
+            29
+          ],
+          "mean": {
+            "target_quantity": "24",
+            "filled_quantity": "22.75",
+            "fill_rate": "0.9479166666666666666666666667",
+            "average_fill_price": "100.1931394008700510855683270",
+            "implementation_shortfall": "1.63126808150",
+            "implementation_shortfall_bps": "6.78661771993565259462115585",
+            "slippage_bps": "1.0000",
+            "market_impact_proxy_bps": "1.121626523201743316079947216",
+            "turnover": "2279.30290750",
+            "fees": "0.45586058150",
+            "total_pnl": "-0.99126808150",
+            "max_drawdown": "3.39808353790",
+            "inventory_risk_rms": "20.32363266446219492157834805"
+          }
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "split": {
+        "train": {
+          "start": "2026-01-02T09:30:30+00:00",
+          "end": "2026-01-02T09:31:00+00:00"
+        },
+        "validation": {
+          "start": "2026-01-02T09:31:00+00:00",
+          "end": "2026-01-02T09:31:15+00:00"
+        },
+        "test": {
+          "start": "2026-01-02T09:31:15+00:00",
+          "end": "2026-01-02T09:31:30+00:00"
+        }
+      },
+      "partitions": [
+        {
+          "seed": 17,
+          "events": {
+            "train": 300,
+            "validation": 150,
+            "test": 150
+          },
+          "fingerprints": {
+            "train": "1b7bb98f7dd27468",
+            "validation": "ff3d33e4fc15995b",
+            "test": "26815f5982882ab3"
+          }
+        },
+        {
+          "seed": 23,
+          "events": {
+            "train": 300,
+            "validation": 150,
+            "test": 150
+          },
+          "fingerprints": {
+            "train": "e1232e7ebd1e2b9a",
+            "validation": "ae57ca95d116e172",
+            "test": "a06479125bf91f09"
+          }
+        },
+        {
+          "seed": 29,
+          "events": {
+            "train": 300,
+            "validation": 150,
+            "test": 150
+          },
+          "fingerprints": {
+            "train": "ad7d143e0c975f80",
+            "validation": "40248586078d917e",
+            "test": "5aa0dbb64f8c4f02"
+          }
+        }
+      ],
+      "selection": [
+        {
+          "strategy": "TWAP",
+          "selected": {
+            "slices": "5"
+          },
+          "validation_score": "0.3161891838690824622513521273"
+        },
+        {
+          "strategy": "VWAP (fixed ex-ante curve)",
+          "selected": {},
+          "validation_score": "1.974515815032393398859915197"
+        },
+        {
+          "strategy": "Participation",
+          "selected": {
+            "rate": "0.25"
+          },
+          "validation_score": "4.67845532043094004986158726"
+        }
+      ],
+      "train": [
+        {
+          "strategy": "TWAP",
+          "parameters": {
+            "slices": "5"
+          },
+          "seeds": [
+            17,
+            23,
+            29
+          ],
+          "mean": {
+            "target_quantity": "24",
+            "filled_quantity": "18.86666666666666666666666667",
+            "fill_rate": "0.7861111111111111111111111113",
+            "average_fill_price": "100.1334826721383497084431664",
+            "implementation_shortfall": "2.59812551696",
+            "implementation_shortfall_bps": "10.82097691835157064671592472",
+            "slippage_bps": "1.0000",
+            "market_impact_proxy_bps": "1.118220736537719192570922220",
+            "turnover": "1889.370251466666666666666667",
+            "fees": "0.3778740502933333333333333333",
+            "total_pnl": "0.12187448304",
+            "max_drawdown": "2.574239948893333333333333333",
+            "inventory_risk_rms": "12.75389470943762141243599584"
+          }
+        },
+        {
+          "strategy": "VWAP (fixed ex-ante curve)",
+          "parameters": {},
+          "seeds": [
+            17,
+            23,
+            29
+          ],
+          "mean": {
+            "target_quantity": "24",
+            "filled_quantity": "23.53333333333333333333333333",
+            "fill_rate": "0.9805555555555555555555555557",
+            "average_fill_price": "100.1528631607221553778281077",
+            "implementation_shortfall": "2.897466694637333333333333333",
+            "implementation_shortfall_bps": "12.06750900281913259298692368",
+            "slippage_bps": "1.0000",
+            "market_impact_proxy_bps": "1.020377400851657616238437734",
+            "turnover": "2356.967539853333333333333333",
+            "fees": "0.4713935079706666666666666667",
+            "total_pnl": "-0.1774666946373333333333333333",
+            "max_drawdown": "3.179139942000",
+            "inventory_risk_rms": "14.85956146759036256658580341"
+          }
+        },
+        {
+          "strategy": "Participation",
+          "parameters": {
+            "rate": "0.25"
+          },
+          "seeds": [
+            17,
+            23,
+            29
+          ],
+          "mean": {
+            "target_quantity": "24",
+            "filled_quantity": "23.08333333333333333333333333",
+            "fill_rate": "0.9618055555555555555555555557",
+            "average_fill_price": "100.0996452770408336733306133",
+            "implementation_shortfall": "1.627310623183333333333333333",
+            "implementation_shortfall_bps": "6.776972602670924196050472973",
+            "slippage_bps": "1.0000",
+            "market_impact_proxy_bps": "0.586634437908738272675177368",
+            "turnover": "2310.556865916666666666666667",
+            "fees": "0.4621113731833333333333333333",
+            "total_pnl": "1.092689376816666666666666667",
+            "max_drawdown": "3.520033251383333333333333333",
+            "inventory_risk_rms": "21.95483656968153608585380038"
+          }
+        }
+      ],
+      "validation": [
+        {
+          "strategy": "TWAP",
+          "parameters": {
+            "slices": "5"
+          },
+          "seeds": [
+            17,
+            23,
+            29
+          ],
+          "mean": {
+            "target_quantity": "24",
+            "filled_quantity": "15.93333333333333333333333333",
+            "fill_rate": "0.663888888888888888888888889",
+            "average_fill_price": "100.1900351838487972508591065",
+            "implementation_shortfall": "0.07558759260",
+            "implementation_shortfall_bps": "0.3161891838690824622513521273",
+            "slippage_bps": "1.0000",
+            "market_impact_proxy_bps": "-0.212518053293265459399565601",
+            "turnover": "1596.456296333333333333333333",
+            "fees": "0.3192912592666666666666666667",
+            "total_pnl": "-1.51558759260",
+            "max_drawdown": "2.12128503988",
+            "inventory_risk_rms": "10.76015067744598726253641706"
+          }
+        },
+        {
+          "strategy": "TWAP",
+          "parameters": {
+            "slices": "10"
+          },
+          "seeds": [
+            17,
+            23,
+            29
+          ],
+          "mean": {
+            "target_quantity": "24",
+            "filled_quantity": "19.86666666666666666666666667",
+            "fill_rate": "0.827777777777777777777777778",
+            "average_fill_price": "100.1848980718994942679153206",
+            "implementation_shortfall": "0.5397482694533333333333333333",
+            "implementation_shortfall_bps": "2.247694051782818437457682883",
+            "slippage_bps": "1.0000",
+            "market_impact_proxy_bps": "-0.7633252753881900531408112127",
+            "turnover": "1990.338347266666666666666667",
+            "fees": "0.3980676694533333333333333333",
+            "total_pnl": "-1.979748269453333333333333333",
+            "max_drawdown": "2.476705445346666666666666667",
+            "inventory_risk_rms": "12.01971129822050160620569198"
+          }
+        },
+        {
+          "strategy": "TWAP",
+          "parameters": {
+            "slices": "20"
+          },
+          "seeds": [
+            17,
+            23,
+            29
+          ],
+          "mean": {
+            "target_quantity": "24",
+            "filled_quantity": "23.06666666666666666666666667",
+            "fill_rate": "0.961111111111111111111111111",
+            "average_fill_price": "100.1843390213643178410794603",
+            "implementation_shortfall": "0.89192068052",
+            "implementation_shortfall_bps": "3.71239030194979521184895797",
+            "slippage_bps": "1.0000",
+            "market_impact_proxy_bps": "-0.5542144929078357807531855293",
+            "turnover": "2310.923735933333333333333333",
+            "fees": "0.4621847471866666666666666667",
+            "total_pnl": "-2.33192068052",
+            "max_drawdown": "2.86418825492",
+            "inventory_risk_rms": "13.63624701765543517136668694"
+          }
+        },
+        {
+          "strategy": "VWAP (fixed ex-ante curve)",
+          "parameters": {},
+          "seeds": [
+            17,
+            23,
+            29
+          ],
+          "mean": {
+            "target_quantity": "24",
+            "filled_quantity": "18.54666666666666666666666667",
+            "fill_rate": "0.772777777777777777777777778",
+            "average_fill_price": "100.1876415350816268605354179",
+            "implementation_shortfall": "0.4740981062853333333333333333",
+            "implementation_shortfall_bps": "1.974515815032393398859915197",
+            "slippage_bps": "1.0000",
+            "market_impact_proxy_bps": "-0.7948722765334188743409516207",
+            "turnover": "1858.166731426666666666666667",
+            "fees": "0.3716333462853333333333333333",
+            "total_pnl": "-1.914098106285333333333333333",
+            "max_drawdown": "2.381624377800",
+            "inventory_risk_rms": "11.43851385814632174255481078"
+          }
+        },
+        {
+          "strategy": "Participation",
+          "parameters": {
+            "rate": "0.1"
+          },
+          "seeds": [
+            17,
+            23,
+            29
+          ],
+          "mean": {
+            "target_quantity": "24",
+            "filled_quantity": "24.0",
+            "fill_rate": "1",
+            "average_fill_price": "100.2051861833333333333333333",
+            "implementation_shortfall": "1.48545329368",
+            "implementation_shortfall_bps": "6.180719845193414343995977067",
+            "slippage_bps": "1.0000",
+            "market_impact_proxy_bps": "-0.2233398067036018141241740547",
+            "turnover": "2404.9244684",
+            "fees": "0.48098489368",
+            "total_pnl": "-2.92545329368",
+            "max_drawdown": "3.693128218113333333333333333",
+            "inventory_risk_rms": "18.12598748193594045108242205"
+          }
+        },
+        {
+          "strategy": "Participation",
+          "parameters": {
+            "rate": "0.25"
+          },
+          "seeds": [
+            17,
+            23,
+            29
+          ],
+          "mean": {
+            "target_quantity": "24",
+            "filled_quantity": "22.75",
+            "fill_rate": "0.9479166666666666666666666667",
+            "average_fill_price": "100.1954212583266974571322398",
+            "implementation_shortfall": "1.12464891800",
+            "implementation_shortfall_bps": "4.67845532043094004986158726",
+            "slippage_bps": "1.0000",
+            "market_impact_proxy_bps": "0.7836698054505501502348802737",
+            "turnover": "2279.461256666666666666666667",
+            "fees": "0.4558922513333333333333333333",
+            "total_pnl": "-2.56464891800",
+            "max_drawdown": "3.62777451790",
+            "inventory_risk_rms": "20.44663979431950585486969279"
+          }
+        }
+      ],
+      "test": [
+        {
+          "strategy": "TWAP",
+          "parameters": {
+            "slices": "5"
+          },
+          "seeds": [
+            17,
+            23,
+            29
+          ],
+          "mean": {
+            "target_quantity": "24",
+            "filled_quantity": "18.66666666666666666666666667",
+            "fill_rate": "0.7777777777777777777777777777",
+            "average_fill_price": "100.0684518085679318647165143",
+            "implementation_shortfall": "-0.76224570776",
+            "implementation_shortfall_bps": "-3.178207865648038375458420672",
+            "slippage_bps": "1.0000",
+            "market_impact_proxy_bps": "-0.5303944288537666730540055247",
+            "turnover": "1868.132127866666666666666667",
+            "fees": "0.3736264255733333333333333333",
+            "total_pnl": "-1.71775429224",
+            "max_drawdown": "2.387606350626666666666666667",
+            "inventory_risk_rms": "12.87603047007038043151276694"
+          }
+        },
+        {
+          "strategy": "VWAP (fixed ex-ante curve)",
+          "parameters": {},
+          "seeds": [
+            17,
+            23,
+            29
+          ],
+          "mean": {
+            "target_quantity": "24",
+            "filled_quantity": "21.12",
+            "fill_rate": "0.880",
+            "average_fill_price": "100.0735586152855561100910523",
+            "implementation_shortfall": "-0.436476385688",
+            "implementation_shortfall_bps": "-1.821379722523275585025003577",
+            "slippage_bps": "1.0000",
+            "market_impact_proxy_bps": "-1.053210939832371710595582312",
+            "turnover": "2113.593604893333333333333333",
+            "fees": "0.4227187209786666666666666667",
+            "total_pnl": "-2.043523614312",
+            "max_drawdown": "2.636353225778666666666666667",
+            "inventory_risk_rms": "13.06920852157437809680111217"
+          }
+        },
+        {
+          "strategy": "Participation",
+          "parameters": {
+            "rate": "0.25"
+          },
+          "seeds": [
+            17,
+            23,
+            29
+          ],
+          "mean": {
+            "target_quantity": "24",
+            "filled_quantity": "22.50",
+            "fill_rate": "0.937500000000000000000000000",
+            "average_fill_price": "100.1100615847840103159252095",
+            "implementation_shortfall": "0.5007325458333333333333333333",
+            "implementation_shortfall_bps": "2.081032682111597695498834067",
+            "slippage_bps": "1.0000",
+            "market_impact_proxy_bps": "-0.3221698352599250036843776413",
+            "turnover": "2252.516895833333333333333333",
+            "fees": "0.4505033791666666666666666667",
+            "total_pnl": "-2.980732545833333333333333333",
+            "max_drawdown": "3.999174332566666666666666667",
+            "inventory_risk_rms": "20.02220568247183851650159504"
+          }
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "split": {
+        "train": {
+          "start": "2026-01-02T09:31:00+00:00",
+          "end": "2026-01-02T09:31:30+00:00"
+        },
+        "validation": {
+          "start": "2026-01-02T09:31:30+00:00",
+          "end": "2026-01-02T09:31:45+00:00"
+        },
+        "test": {
+          "start": "2026-01-02T09:31:45+00:00",
+          "end": "2026-01-02T09:32:00+00:00"
+        }
+      },
+      "partitions": [
+        {
+          "seed": 17,
+          "events": {
+            "train": 300,
+            "validation": 150,
+            "test": 150
+          },
+          "fingerprints": {
+            "train": "2137893f373bed51",
+            "validation": "dc2c7d505261bb75",
+            "test": "5bc3fab5ffe040dc"
+          }
+        },
+        {
+          "seed": 23,
+          "events": {
+            "train": 300,
+            "validation": 150,
+            "test": 150
+          },
+          "fingerprints": {
+            "train": "8029cbe28c631c1f",
+            "validation": "8076a09176057150",
+            "test": "f218dfceba7707d4"
+          }
+        },
+        {
+          "seed": 29,
+          "events": {
+            "train": 300,
+            "validation": 150,
+            "test": 150
+          },
+          "fingerprints": {
+            "train": "bac5c7d2bae94fcd",
+            "validation": "8b55d409dd307540",
+            "test": "5f7e26d909beab34"
+          }
+        }
+      ],
+      "selection": [
+        {
+          "strategy": "TWAP",
+          "selected": {
+            "slices": "5"
+          },
+          "validation_score": "3.006566376725520970128256850"
+        },
+        {
+          "strategy": "VWAP (fixed ex-ante curve)",
+          "selected": {},
+          "validation_score": "6.452812683715365914750161683"
+        },
+        {
+          "strategy": "Participation",
+          "selected": {
+            "rate": "0.25"
+          },
+          "validation_score": "5.94845109437419250318188399"
+        }
+      ],
+      "train": [
+        {
+          "strategy": "TWAP",
+          "parameters": {
+            "slices": "5"
+          },
+          "seeds": [
+            17,
+            23,
+            29
+          ],
+          "mean": {
+            "target_quantity": "24",
+            "filled_quantity": "18.46666666666666666666666667",
+            "fill_rate": "0.7694444444444444444444444443",
+            "average_fill_price": "100.1239062944945535714670908",
+            "implementation_shortfall": "-1.313277620973333333333333333",
+            "implementation_shortfall_bps": "-5.462092553301031378540635063",
+            "slippage_bps": "1.0000",
+            "market_impact_proxy_bps": "-0.721623608610860335394408895",
+            "turnover": "1849.136228466666666666666667",
+            "fees": "0.3698272456933333333333333333",
+            "total_pnl": "-2.686722379026666666666666667",
+            "max_drawdown": "3.480955684466666666666666667",
+            "inventory_risk_rms": "11.96213088657187530931465531"
+          }
+        },
+        {
+          "strategy": "VWAP (fixed ex-ante curve)",
+          "parameters": {},
+          "seeds": [
+            17,
+            23,
+            29
+          ],
+          "mean": {
+            "target_quantity": "24",
+            "filled_quantity": "20.12",
+            "fill_rate": "0.8383333333333333333333333333",
+            "average_fill_price": "100.1292562324636400847277595",
+            "implementation_shortfall": "-1.027321761914666666666666667",
+            "implementation_shortfall_bps": "-4.27155362958109125631582738",
+            "slippage_bps": "1.0000",
+            "market_impact_proxy_bps": "-0.4343388444557902999129894193",
+            "turnover": "2014.772390426666666666666667",
+            "fees": "0.4029544780853333333333333333",
+            "total_pnl": "-2.972678238085333333333333333",
+            "max_drawdown": "3.826399407213333333333333333",
+            "inventory_risk_rms": "12.58960444829083569247233498"
+          }
+        },
+        {
+          "strategy": "Participation",
+          "parameters": {
+            "rate": "0.25"
+          },
+          "seeds": [
+            17,
+            23,
+            29
+          ],
+          "mean": {
+            "target_quantity": "24",
+            "filled_quantity": "22.75",
+            "fill_rate": "0.9479166666666666666666666667",
+            "average_fill_price": "100.1954212583266974571322398",
+            "implementation_shortfall": "0.9879822513333333333333333333",
+            "implementation_shortfall_bps": "4.10980822585468170834782280",
+            "slippage_bps": "1.0000",
+            "market_impact_proxy_bps": "0.7836698054505501502348802737",
+            "turnover": "2279.461256666666666666666667",
+            "fees": "0.4558922513333333333333333333",
+            "total_pnl": "-4.987982251333333333333333333",
+            "max_drawdown": "6.576107851233333333333333333",
+            "inventory_risk_rms": "21.59550655504233088022522701"
+          }
+        }
+      ],
+      "validation": [
+        {
+          "strategy": "TWAP",
+          "parameters": {
+            "slices": "5"
+          },
+          "seeds": [
+            17,
+            23,
+            29
+          ],
+          "mean": {
+            "target_quantity": "24",
+            "filled_quantity": "20.0",
+            "fill_rate": "0.8333333333333333333333333333",
+            "average_fill_price": "100.0322059625779625779625780",
+            "implementation_shortfall": "0.71814320688",
+            "implementation_shortfall_bps": "3.006566376725520970128256850",
+            "slippage_bps": "1.0000",
+            "market_impact_proxy_bps": "0.103980730878968806001273693",
+            "turnover": "2000.5440344",
+            "fees": "0.40010880688",
+            "total_pnl": "-2.39814320688",
+            "max_drawdown": "3.15223021388",
+            "inventory_risk_rms": "12.98774464744964073691714232"
+          }
+        },
+        {
+          "strategy": "TWAP",
+          "parameters": {
+            "slices": "10"
+          },
+          "seeds": [
+            17,
+            23,
+            29
+          ],
+          "mean": {
+            "target_quantity": "24",
+            "filled_quantity": "23.0",
+            "fill_rate": "0.9583333333333333333333333333",
+            "average_fill_price": "100.0357486063492063492063492",
+            "implementation_shortfall": "1.37687667760",
+            "implementation_shortfall_bps": "5.750228653074616970031136563",
+            "slippage_bps": "1.0000",
+            "market_impact_proxy_bps": "-0.8119200314510787898858825153",
+            "turnover": "2300.776721333333333333333333",
+            "fees": "0.4601553442666666666666666667",
+            "total_pnl": "-3.05687667760",
+            "max_drawdown": "3.71292468208",
+            "inventory_risk_rms": "13.91879509048769654111220491"
+          }
+        },
+        {
+          "strategy": "TWAP",
+          "parameters": {
+            "slices": "20"
+          },
+          "seeds": [
+            17,
+            23,
+            29
+          ],
+          "mean": {
+            "target_quantity": "24",
+            "filled_quantity": "23.8",
+            "fill_rate": "0.9916666666666666666666666667",
+            "average_fill_price": "100.0340360168067226890756302",
+            "implementation_shortfall": "1.589552544773333333333333333",
+            "implementation_shortfall_bps": "6.635565466308239035013423413",
+            "slippage_bps": "1.0000",
+            "market_impact_proxy_bps": "-0.4741107740441070408055817197",
+            "turnover": "2380.8100572",
+            "fees": "0.47616201144",
+            "total_pnl": "-3.269552544773333333333333333",
+            "max_drawdown": "3.849584014853333333333333333",
+            "inventory_risk_rms": "14.06324397228547945601343929"
+          }
+        },
+        {
+          "strategy": "VWAP (fixed ex-ante curve)",
+          "parameters": {},
+          "seeds": [
+            17,
+            23,
+            29
+          ],
+          "mean": {
+            "target_quantity": "24",
+            "filled_quantity": "22.94666666666666666666666667",
+            "fill_rate": "0.956111111111111111111111111",
+            "average_fill_price": "100.0439445969353806781829814",
+            "implementation_shortfall": "1.545463827861333333333333333",
+            "implementation_shortfall_bps": "6.452812683715365914750161683",
+            "slippage_bps": "1.0000",
+            "market_impact_proxy_bps": "-0.722439704950348680812204367",
+            "turnover": "2295.622605973333333333333333",
+            "fees": "0.4591245211946666666666666667",
+            "total_pnl": "-3.225463827861333333333333333",
+            "max_drawdown": "3.828698311429333333333333333",
+            "inventory_risk_rms": "14.27346393389412267168446858"
+          }
+        },
+        {
+          "strategy": "Participation",
+          "parameters": {
+            "rate": "0.1"
+          },
+          "seeds": [
+            17,
+            23,
+            29
+          ],
+          "mean": {
+            "target_quantity": "24",
+            "filled_quantity": "24.0",
+            "fill_rate": "1",
+            "average_fill_price": "100.0522681152777777777777778",
+            "implementation_shortfall": "2.05468565362",
+            "implementation_shortfall_bps": "8.56921820095308347202414703",
+            "slippage_bps": "1.0000",
+            "market_impact_proxy_bps": "0.7690707381004009755256196883",
+            "turnover": "2401.254434766666666666666667",
+            "fees": "0.4802508869533333333333333333",
+            "total_pnl": "-3.73468565362",
+            "max_drawdown": "4.57051503220",
+            "inventory_risk_rms": "18.28359380347671334734393496"
+          }
+        },
+        {
+          "strategy": "Participation",
+          "parameters": {
+            "rate": "0.25"
+          },
+          "seeds": [
+            17,
+            23,
+            29
+          ],
+          "mean": {
+            "target_quantity": "24",
+            "filled_quantity": "23.50",
+            "fill_rate": "0.9791666666666666666666666667",
+            "average_fill_price": "100.0285288548314850269118231",
+            "implementation_shortfall": "1.426849425716666666666666667",
+            "implementation_shortfall_bps": "5.94845109437419250318188399",
+            "slippage_bps": "1.0000",
+            "market_impact_proxy_bps": "1.457614014519605009106051818",
+            "turnover": "2350.68754525",
+            "fees": "0.47013750905",
+            "total_pnl": "-3.106849425716666666666666667",
+            "max_drawdown": "4.55701560555",
+            "inventory_risk_rms": "21.07820353399401414726691761"
+          }
+        }
+      ],
+      "test": [
+        {
+          "strategy": "TWAP",
+          "parameters": {
+            "slices": "5"
+          },
+          "seeds": [
+            17,
+            23,
+            29
+          ],
+          "mean": {
+            "target_quantity": "24",
+            "filled_quantity": "19.13333333333333333333333333",
+            "fill_rate": "0.7972222222222222222222222223",
+            "average_fill_price": "99.93874567658066827090872353",
+            "implementation_shortfall": "0.9809891745066666666666666667",
+            "implementation_shortfall_bps": "4.086276476142764010120331993",
+            "slippage_bps": "1.0000",
+            "market_impact_proxy_bps": "-0.1163711992530104169583431547",
+            "turnover": "1912.249872533333333333333333",
+            "fees": "0.3824499745066666666666666667",
+            "total_pnl": "-0.4209891745066666666666666667",
+            "max_drawdown": "1.948490587133333333333333333",
+            "inventory_risk_rms": "12.86993257215718607334359895"
+          }
+        },
+        {
+          "strategy": "VWAP (fixed ex-ante curve)",
+          "parameters": {},
+          "seeds": [
+            17,
+            23,
+            29
+          ],
+          "mean": {
+            "target_quantity": "24",
+            "filled_quantity": "21.78666666666666666666666667",
+            "fill_rate": "0.907777777777777777777777778",
+            "average_fill_price": "99.9424321723935432758962171",
+            "implementation_shortfall": "1.184003824018666666666666667",
+            "implementation_shortfall_bps": "4.93329303019264804679998551",
+            "slippage_bps": "1.0000",
+            "market_impact_proxy_bps": "-0.1090031549144028962511861608",
+            "turnover": "2177.418653426666666666666667",
+            "fees": "0.4354837306853333333333333333",
+            "total_pnl": "-0.6240038240186666666666666667",
+            "max_drawdown": "2.119088049021333333333333333",
+            "inventory_risk_rms": "13.80533340007986097497643870"
+          }
+        },
+        {
+          "strategy": "Participation",
+          "parameters": {
+            "rate": "0.25"
+          },
+          "seeds": [
+            17,
+            23,
+            29
+          ],
+          "mean": {
+            "target_quantity": "24",
+            "filled_quantity": "23.16666666666666666666666667",
+            "fill_rate": "0.9652777777777777777777777777",
+            "average_fill_price": "99.9465203671850079744816587",
+            "implementation_shortfall": "1.244617304733333333333333333",
+            "implementation_shortfall_bps": "5.189609490587994462157069273",
+            "slippage_bps": "1.0000",
+            "market_impact_proxy_bps": "-1.736873414953115520260636737",
+            "turnover": "2315.468190333333333333333333",
+            "fees": "0.4630936380666666666666666667",
+            "total_pnl": "-0.6846173047333333333333333333",
+            "max_drawdown": "3.38444471095",
+            "inventory_risk_rms": "21.23197652226179654382625929"
+          }
+        }
+      ]
+    }
+  ],
+  "out_of_sample": [
+    {
+      "strategy": "TWAP",
+      "fold_count": 3,
+      "seed_count": 3,
+      "per_fold": [
+        {
+          "fold": 0,
+          "parameters": {
+            "slices": "5"
+          },
+          "metrics": {
+            "target_quantity": "24",
+            "filled_quantity": "19.73333333333333333333333333",
+            "fill_rate": "0.822222222222222222222222222",
+            "average_fill_price": "100.2021928301887451110170900",
+            "implementation_shortfall": "1.70985320980",
+            "implementation_shortfall_bps": "7.119785383084926064236492763",
+            "slippage_bps": "1.0000",
+            "market_impact_proxy_bps": "0.851045393552884687233046369",
+            "turnover": "1977.354382333333333333333333",
+            "fees": "0.3954708764666666666666666667",
+            "total_pnl": "-1.06985320980",
+            "max_drawdown": "2.211239437053333333333333333",
+            "inventory_risk_rms": "13.05946169821619278555480739"
+          }
+        },
+        {
+          "fold": 1,
+          "parameters": {
+            "slices": "5"
+          },
+          "metrics": {
+            "target_quantity": "24",
+            "filled_quantity": "18.66666666666666666666666667",
+            "fill_rate": "0.7777777777777777777777777777",
+            "average_fill_price": "100.0684518085679318647165143",
+            "implementation_shortfall": "-0.76224570776",
+            "implementation_shortfall_bps": "-3.178207865648038375458420672",
+            "slippage_bps": "1.0000",
+            "market_impact_proxy_bps": "-0.5303944288537666730540055247",
+            "turnover": "1868.132127866666666666666667",
+            "fees": "0.3736264255733333333333333333",
+            "total_pnl": "-1.71775429224",
+            "max_drawdown": "2.387606350626666666666666667",
+            "inventory_risk_rms": "12.87603047007038043151276694"
+          }
+        },
+        {
+          "fold": 2,
+          "parameters": {
+            "slices": "5"
+          },
+          "metrics": {
+            "target_quantity": "24",
+            "filled_quantity": "19.13333333333333333333333333",
+            "fill_rate": "0.7972222222222222222222222223",
+            "average_fill_price": "99.93874567658066827090872353",
+            "implementation_shortfall": "0.9809891745066666666666666667",
+            "implementation_shortfall_bps": "4.086276476142764010120331993",
+            "slippage_bps": "1.0000",
+            "market_impact_proxy_bps": "-0.1163711992530104169583431547",
+            "turnover": "1912.249872533333333333333333",
+            "fees": "0.3824499745066666666666666667",
+            "total_pnl": "-0.4209891745066666666666666667",
+            "max_drawdown": "1.948490587133333333333333333",
+            "inventory_risk_rms": "12.86993257215718607334359895"
+          }
+        }
+      ],
+      "mean": {
+        "target_quantity": "24",
+        "filled_quantity": "19.17777777777777777777777778",
+        "fill_rate": "0.799074074074074074074074074",
+        "average_fill_price": "100.0697967717791150822141093",
+        "implementation_shortfall": "0.642865558848888888888888889",
+        "implementation_shortfall_bps": "2.675951331193217232966134695",
+        "slippage_bps": "1.0000",
+        "market_impact_proxy_bps": "0.06809325514870253240689922987",
+        "turnover": "1919.245460911111111111111111",
+        "fees": "0.3838490921822222222222222223",
+        "total_pnl": "-1.069532225515555555555555556",
+        "max_drawdown": "2.182445458271111111111111111",
+        "inventory_risk_rms": "12.93514158014791976347039109"
+      },
+      "min": {
+        "target_quantity": "24",
+        "filled_quantity": "18.66666666666666666666666667",
+        "fill_rate": "0.7777777777777777777777777777",
+        "average_fill_price": "99.93874567658066827090872353",
+        "implementation_shortfall": "-0.76224570776",
+        "implementation_shortfall_bps": "-3.178207865648038375458420672",
+        "slippage_bps": "1.0000",
+        "market_impact_proxy_bps": "-0.5303944288537666730540055247",
+        "turnover": "1868.132127866666666666666667",
+        "fees": "0.3736264255733333333333333333",
+        "total_pnl": "-1.71775429224",
+        "max_drawdown": "1.948490587133333333333333333",
+        "inventory_risk_rms": "12.86993257215718607334359895"
+      },
+      "max": {
+        "target_quantity": "24",
+        "filled_quantity": "19.73333333333333333333333333",
+        "fill_rate": "0.822222222222222222222222222",
+        "average_fill_price": "100.2021928301887451110170900",
+        "implementation_shortfall": "1.70985320980",
+        "implementation_shortfall_bps": "7.119785383084926064236492763",
+        "slippage_bps": "1.0000",
+        "market_impact_proxy_bps": "0.851045393552884687233046369",
+        "turnover": "1977.354382333333333333333333",
+        "fees": "0.3954708764666666666666666667",
+        "total_pnl": "-0.4209891745066666666666666667",
+        "max_drawdown": "2.387606350626666666666666667",
+        "inventory_risk_rms": "13.05946169821619278555480739"
+      }
+    },
+    {
+      "strategy": "VWAP (fixed ex-ante curve)",
+      "fold_count": 3,
+      "seed_count": 3,
+      "per_fold": [
+        {
+          "fold": 0,
+          "parameters": {},
+          "metrics": {
+            "target_quantity": "24",
+            "filled_quantity": "22.81333333333333333333333333",
+            "fill_rate": "0.9505555555555555555555555557",
+            "average_fill_price": "100.2079100076818924597307603",
+            "implementation_shortfall": "2.110737050533333333333333333",
+            "implementation_shortfall_bps": "8.787786266567304600777589937",
+            "slippage_bps": "1.0000",
+            "market_impact_proxy_bps": "0.4784308734926096919349710483",
+            "turnover": "2286.08858600",
+            "fees": "0.457217717200",
+            "total_pnl": "-1.470737050533333333333333333",
+            "max_drawdown": "2.576055601989333333333333333",
+            "inventory_risk_rms": "14.33706145773775683902247594"
+          }
+        },
+        {
+          "fold": 1,
+          "parameters": {},
+          "metrics": {
+            "target_quantity": "24",
+            "filled_quantity": "21.12",
+            "fill_rate": "0.880",
+            "average_fill_price": "100.0735586152855561100910523",
+            "implementation_shortfall": "-0.436476385688",
+            "implementation_shortfall_bps": "-1.821379722523275585025003577",
+            "slippage_bps": "1.0000",
+            "market_impact_proxy_bps": "-1.053210939832371710595582312",
+            "turnover": "2113.593604893333333333333333",
+            "fees": "0.4227187209786666666666666667",
+            "total_pnl": "-2.043523614312",
+            "max_drawdown": "2.636353225778666666666666667",
+            "inventory_risk_rms": "13.06920852157437809680111217"
+          }
+        },
+        {
+          "fold": 2,
+          "parameters": {},
+          "metrics": {
+            "target_quantity": "24",
+            "filled_quantity": "21.78666666666666666666666667",
+            "fill_rate": "0.907777777777777777777777778",
+            "average_fill_price": "99.9424321723935432758962171",
+            "implementation_shortfall": "1.184003824018666666666666667",
+            "implementation_shortfall_bps": "4.93329303019264804679998551",
+            "slippage_bps": "1.0000",
+            "market_impact_proxy_bps": "-0.1090031549144028962511861608",
+            "turnover": "2177.418653426666666666666667",
+            "fees": "0.4354837306853333333333333333",
+            "total_pnl": "-0.6240038240186666666666666667",
+            "max_drawdown": "2.119088049021333333333333333",
+            "inventory_risk_rms": "13.80533340007986097497643870"
+          }
+        }
+      ],
+      "mean": {
+        "target_quantity": "24",
+        "filled_quantity": "21.90666666666666666666666667",
+        "fill_rate": "0.912777777777777777777777778",
+        "average_fill_price": "100.0746335984536639485726766",
+        "implementation_shortfall": "0.9527548296213333333333333333",
+        "implementation_shortfall_bps": "3.96656652474555902085085729",
+        "slippage_bps": "1.0000",
+        "market_impact_proxy_bps": "-0.2279277404180549716372658082",
+        "turnover": "2192.366948106666666666666667",
+        "fees": "0.4384733896213333333333333333",
+        "total_pnl": "-1.379421496288000000000000000",
+        "max_drawdown": "2.443832292263111111111111111",
+        "inventory_risk_rms": "13.73720112646399863693334227"
+      },
+      "min": {
+        "target_quantity": "24",
+        "filled_quantity": "21.12",
+        "fill_rate": "0.880",
+        "average_fill_price": "99.9424321723935432758962171",
+        "implementation_shortfall": "-0.436476385688",
+        "implementation_shortfall_bps": "-1.821379722523275585025003577",
+        "slippage_bps": "1.0000",
+        "market_impact_proxy_bps": "-1.053210939832371710595582312",
+        "turnover": "2113.593604893333333333333333",
+        "fees": "0.4227187209786666666666666667",
+        "total_pnl": "-2.043523614312",
+        "max_drawdown": "2.119088049021333333333333333",
+        "inventory_risk_rms": "13.06920852157437809680111217"
+      },
+      "max": {
+        "target_quantity": "24",
+        "filled_quantity": "22.81333333333333333333333333",
+        "fill_rate": "0.9505555555555555555555555557",
+        "average_fill_price": "100.2079100076818924597307603",
+        "implementation_shortfall": "2.110737050533333333333333333",
+        "implementation_shortfall_bps": "8.787786266567304600777589937",
+        "slippage_bps": "1.0000",
+        "market_impact_proxy_bps": "0.4784308734926096919349710483",
+        "turnover": "2286.08858600",
+        "fees": "0.457217717200",
+        "total_pnl": "-0.6240038240186666666666666667",
+        "max_drawdown": "2.636353225778666666666666667",
+        "inventory_risk_rms": "14.33706145773775683902247594"
+      }
+    },
+    {
+      "strategy": "Participation",
+      "fold_count": 3,
+      "seed_count": 3,
+      "per_fold": [
+        {
+          "fold": 0,
+          "parameters": {
+            "rate": "0.25"
+          },
+          "metrics": {
+            "target_quantity": "24",
+            "filled_quantity": "22.75",
+            "fill_rate": "0.9479166666666666666666666667",
+            "average_fill_price": "100.1931394008700510855683270",
+            "implementation_shortfall": "1.63126808150",
+            "implementation_shortfall_bps": "6.78661771993565259462115585",
+            "slippage_bps": "1.0000",
+            "market_impact_proxy_bps": "1.121626523201743316079947216",
+            "turnover": "2279.30290750",
+            "fees": "0.45586058150",
+            "total_pnl": "-0.99126808150",
+            "max_drawdown": "3.39808353790",
+            "inventory_risk_rms": "20.32363266446219492157834805"
+          }
+        },
+        {
+          "fold": 1,
+          "parameters": {
+            "rate": "0.25"
+          },
+          "metrics": {
+            "target_quantity": "24",
+            "filled_quantity": "22.50",
+            "fill_rate": "0.937500000000000000000000000",
+            "average_fill_price": "100.1100615847840103159252095",
+            "implementation_shortfall": "0.5007325458333333333333333333",
+            "implementation_shortfall_bps": "2.081032682111597695498834067",
+            "slippage_bps": "1.0000",
+            "market_impact_proxy_bps": "-0.3221698352599250036843776413",
+            "turnover": "2252.516895833333333333333333",
+            "fees": "0.4505033791666666666666666667",
+            "total_pnl": "-2.980732545833333333333333333",
+            "max_drawdown": "3.999174332566666666666666667",
+            "inventory_risk_rms": "20.02220568247183851650159504"
+          }
+        },
+        {
+          "fold": 2,
+          "parameters": {
+            "rate": "0.25"
+          },
+          "metrics": {
+            "target_quantity": "24",
+            "filled_quantity": "23.16666666666666666666666667",
+            "fill_rate": "0.9652777777777777777777777777",
+            "average_fill_price": "99.9465203671850079744816587",
+            "implementation_shortfall": "1.244617304733333333333333333",
+            "implementation_shortfall_bps": "5.189609490587994462157069273",
+            "slippage_bps": "1.0000",
+            "market_impact_proxy_bps": "-1.736873414953115520260636737",
+            "turnover": "2315.468190333333333333333333",
+            "fees": "0.4630936380666666666666666667",
+            "total_pnl": "-0.6846173047333333333333333333",
+            "max_drawdown": "3.38444471095",
+            "inventory_risk_rms": "21.23197652226179654382625929"
+          }
+        }
+      ],
+      "mean": {
+        "target_quantity": "24",
+        "filled_quantity": "22.80555555555555555555555556",
+        "fill_rate": "0.9502314814814814814814814817",
+        "average_fill_price": "100.0832404509463564586583984",
+        "implementation_shortfall": "1.125539310688888888888888889",
+        "implementation_shortfall_bps": "4.685753297545081584092353063",
+        "slippage_bps": "1.0000",
+        "market_impact_proxy_bps": "-0.3124722423370990692883557208",
+        "turnover": "2282.429331222222222222222222",
+        "fees": "0.4564858662444444444444444443",
+        "total_pnl": "-1.552205977355555555555555555",
+        "max_drawdown": "3.593900860472222222222222223",
+        "inventory_risk_rms": "20.52593828973194332730206746"
+      },
+      "min": {
+        "target_quantity": "24",
+        "filled_quantity": "22.50",
+        "fill_rate": "0.937500000000000000000000000",
+        "average_fill_price": "99.9465203671850079744816587",
+        "implementation_shortfall": "0.5007325458333333333333333333",
+        "implementation_shortfall_bps": "2.081032682111597695498834067",
+        "slippage_bps": "1.0000",
+        "market_impact_proxy_bps": "-1.736873414953115520260636737",
+        "turnover": "2252.516895833333333333333333",
+        "fees": "0.4505033791666666666666666667",
+        "total_pnl": "-2.980732545833333333333333333",
+        "max_drawdown": "3.38444471095",
+        "inventory_risk_rms": "20.02220568247183851650159504"
+      },
+      "max": {
+        "target_quantity": "24",
+        "filled_quantity": "23.16666666666666666666666667",
+        "fill_rate": "0.9652777777777777777777777777",
+        "average_fill_price": "100.1931394008700510855683270",
+        "implementation_shortfall": "1.63126808150",
+        "implementation_shortfall_bps": "6.78661771993565259462115585",
+        "slippage_bps": "1.0000",
+        "market_impact_proxy_bps": "1.121626523201743316079947216",
+        "turnover": "2315.468190333333333333333333",
+        "fees": "0.4630936380666666666666666667",
+        "total_pnl": "-0.6846173047333333333333333333",
+        "max_drawdown": "3.999174332566666666666666667",
+        "inventory_risk_rms": "21.23197652226179654382625929"
+      }
+    }
+  ],
+  "runs": [
+    {
+      "fold": 0,
+      "segment": "test",
+      "strategy": "TWAP",
+      "parameters": {
+        "slices": "5"
+      },
+      "seed": 17,
+      "target_quantity": "24",
+      "filled_quantity": "18.4",
+      "fill_rate": "0.7666666666666666666666666667",
+      "average_fill_price": "100.1441438478260869565217391",
+      "implementation_shortfall": "3.67677724936",
+      "implementation_shortfall_bps": "15.31837336832983368329833683",
+      "slippage_bps": "1.0000",
+      "market_impact_proxy_bps": "1.215882024704117280506154317",
+      "turnover": "1842.6522468",
+      "fees": "0.36853044936",
+      "total_pnl": "-0.07677724936",
+      "max_drawdown": "1.49241322664",
+      "inventory_risk_rms": "11.96879001512807510065188942"
+    },
+    {
+      "fold": 0,
+      "segment": "test",
+      "strategy": "TWAP",
+      "parameters": {
+        "slices": "5"
+      },
+      "seed": 23,
+      "target_quantity": "24",
+      "filled_quantity": "21.4",
+      "fill_rate": "0.8916666666666666666666666667",
+      "average_fill_price": "100.2198340654205607476635514",
+      "implementation_shortfall": "0.98338988980",
+      "implementation_shortfall_bps": "4.089279315535595475715236194",
+      "slippage_bps": "1.0000",
+      "market_impact_proxy_bps": "1.800141399707873426741706758",
+      "turnover": "2144.7044490",
+      "fees": "0.42894088980",
+      "total_pnl": "0.21661011020",
+      "max_drawdown": "1.58249703220",
+      "inventory_risk_rms": "13.72315501648791319406248222"
+    },
+    {
+      "fold": 0,
+      "segment": "test",
+      "strategy": "TWAP",
+      "parameters": {
+        "slices": "5"
+      },
+      "seed": 29,
+      "target_quantity": "24",
+      "filled_quantity": "19.4",
+      "fill_rate": "0.8083333333333333333333333333",
+      "average_fill_price": "100.2426005773195876288659794",
+      "implementation_shortfall": "0.46939249024",
+      "implementation_shortfall_bps": "1.951703465389349033695905266",
+      "slippage_bps": "1.0000",
+      "market_impact_proxy_bps": "-0.4628872437533366455487219683",
+      "turnover": "1944.7064512",
+      "fees": "0.38894129024",
+      "total_pnl": "-3.34939249024",
+      "max_drawdown": "3.55880805232",
+      "inventory_risk_rms": "13.48644006303259006195005052"
+    },
+    {
+      "fold": 0,
+      "segment": "test",
+      "strategy": "VWAP (fixed ex-ante curve)",
+      "parameters": {},
+      "seed": 17,
+      "target_quantity": "24",
+      "filled_quantity": "22.72",
+      "fill_rate": "0.9466666666666666666666666667",
+      "average_fill_price": "100.1617405246478873239436620",
+      "implementation_shortfall": "4.094679668944",
+      "implementation_shortfall_bps": "17.05945934133253341332533413",
+      "slippage_bps": "1.0000",
+      "market_impact_proxy_bps": "1.395908967044945104209702798",
+      "turnover": "2275.67474472",
+      "fees": "0.455134948944",
+      "total_pnl": "-0.494679668944",
+      "max_drawdown": "1.845284031200",
+      "inventory_risk_rms": "14.22019790252923217711166213"
+    },
+    {
+      "fold": 0,
+      "segment": "test",
+      "strategy": "VWAP (fixed ex-ante curve)",
+      "parameters": {},
+      "seed": 23,
+      "target_quantity": "24",
+      "filled_quantity": "21.72",
+      "fill_rate": "0.905",
+      "average_fill_price": "100.2178660883977900552486188",
+      "implementation_shortfall": "0.937397850288",
+      "implementation_shortfall_bps": "3.898028319560878243512974052",
+      "slippage_bps": "1.0000",
+      "market_impact_proxy_bps": "1.565962590035956486090227015",
+      "turnover": "2176.73205144",
+      "fees": "0.435346410288",
+      "total_pnl": "0.262602149712",
+      "max_drawdown": "1.643229173600",
+      "inventory_risk_rms": "13.75573395985083554156911465"
+    },
+    {
+      "fold": 0,
+      "segment": "test",
+      "strategy": "VWAP (fixed ex-ante curve)",
+      "parameters": {},
+      "seed": 29,
+      "target_quantity": "24",
+      "filled_quantity": "24.00",
+      "fill_rate": "1",
+      "average_fill_price": "100.24412341",
+      "implementation_shortfall": "1.300133632368",
+      "implementation_shortfall_bps": "5.405871138808502145494461631",
+      "slippage_bps": "1.0000",
+      "market_impact_proxy_bps": "-1.526578936603072514495016668",
+      "turnover": "2405.85896184",
+      "fees": "0.481171792368",
+      "total_pnl": "-4.180133632368",
+      "max_drawdown": "4.239653601168",
+      "inventory_risk_rms": "15.03525251083320279838665103"
+    },
+    {
+      "fold": 0,
+      "segment": "test",
+      "strategy": "Participation",
+      "parameters": {
+        "rate": "0.25"
+      },
+      "seed": 17,
+      "target_quantity": "24",
+      "filled_quantity": "24.00",
+      "fill_rate": "1",
+      "average_fill_price": "100.0448993229166666666666667",
+      "implementation_shortfall": "1.31779926675",
+      "implementation_shortfall_bps": "5.490281250000",
+      "slippage_bps": "1.0000",
+      "market_impact_proxy_bps": "2.030744429251467603377909041",
+      "turnover": "2401.07758375",
+      "fees": "0.48021551675",
+      "total_pnl": "2.28220073325",
+      "max_drawdown": "2.16000000000",
+      "inventory_risk_rms": "21.53040120621603583445929845"
+    },
+    {
+      "fold": 0,
+      "segment": "test",
+      "strategy": "Participation",
+      "parameters": {
+        "rate": "0.25"
+      },
+      "seed": 23,
+      "target_quantity": "24",
+      "filled_quantity": "21.75",
+      "fill_rate": "0.90625",
+      "average_fill_price": "100.2607147241379310344827586",
+      "implementation_shortfall": "1.86917935905",
+      "implementation_shortfall_bps": "7.772701925523952095808383234",
+      "slippage_bps": "1.0000",
+      "market_impact_proxy_bps": "-0.2063997688322589078700231856",
+      "turnover": "2180.67054525",
+      "fees": "0.43613410905",
+      "total_pnl": "-0.66917935905",
+      "max_drawdown": "3.27917935905",
+      "inventory_risk_rms": "19.46323698781595649241111027"
+    },
+    {
+      "fold": 0,
+      "segment": "test",
+      "strategy": "Participation",
+      "parameters": {
+        "rate": "0.25"
+      },
+      "seed": 29,
+      "target_quantity": "24",
+      "filled_quantity": "22.50",
+      "fill_rate": "0.9375",
+      "average_fill_price": "100.2738041555555555555555556",
+      "implementation_shortfall": "1.70682561870",
+      "implementation_shortfall_bps": "7.096869984283005688055084323",
+      "slippage_bps": "1.0000",
+      "market_impact_proxy_bps": "1.540534909186021252731955792",
+      "turnover": "2256.16059350",
+      "fees": "0.45123211870",
+      "total_pnl": "-4.58682561870",
+      "max_drawdown": "4.75507125465",
+      "inventory_risk_rms": "19.97725979935459243786463542"
+    },
+    {
+      "fold": 1,
+      "segment": "test",
+      "strategy": "TWAP",
+      "parameters": {
+        "slices": "5"
+      },
+      "seed": 17,
+      "target_quantity": "24",
+      "filled_quantity": "16.4",
+      "fill_rate": "0.6833333333333333333333333333",
+      "average_fill_price": "99.86913225609756097560975610",
+      "implementation_shortfall": "-3.02266024620",
+      "implementation_shortfall_bps": "-12.59567726022602260226022602",
+      "slippage_bps": "1.0000",
+      "market_impact_proxy_bps": "0.5862502335840774436558564566",
+      "turnover": "1637.8537690",
+      "fees": "0.32757075380",
+      "total_pnl": "-1.29733975380",
+      "max_drawdown": "1.64000000000",
+      "inventory_risk_rms": "11.35166630362487615599014373"
+    },
+    {
+      "fold": 1,
+      "segment": "test",
+      "strategy": "TWAP",
+      "parameters": {
+        "slices": "5"
+      },
+      "seed": 23,
+      "target_quantity": "24",
+      "filled_quantity": "18.4",
+      "fill_rate": "0.7666666666666666666666666667",
+      "average_fill_price": "100.2090416413043478260869565",
+      "implementation_shortfall": "0.80713547324",
+      "implementation_shortfall_bps": "3.357356964992845495990150078",
+      "slippage_bps": "1.0000",
+      "market_impact_proxy_bps": "-1.366981325516225308899807863",
+      "turnover": "1843.8463662",
+      "fees": "0.36876927324",
+      "total_pnl": "-2.00713547324",
+      "max_drawdown": "2.42225701660",
+      "inventory_risk_rms": "13.80419988359446743188570504"
+    },
+    {
+      "fold": 1,
+      "segment": "test",
+      "strategy": "TWAP",
+      "parameters": {
+        "slices": "5"
+      },
+      "seed": 29,
+      "target_quantity": "24",
+      "filled_quantity": "21.2",
+      "fill_rate": "0.8833333333333333333333333333",
+      "average_fill_price": "100.1271815283018867924528302",
+      "implementation_shortfall": "-0.07121235032",
+      "implementation_shortfall_bps": "-0.2963033017109380201051860728",
+      "slippage_bps": "1.0000",
+      "market_impact_proxy_bps": "-0.8104521946291521539180651679",
+      "turnover": "2122.6962484",
+      "fees": "0.42453924968",
+      "total_pnl": "-1.84878764968",
+      "max_drawdown": "3.10056203528",
+      "inventory_risk_rms": "13.47222522299179770666245206"
+    },
+    {
+      "fold": 1,
+      "segment": "test",
+      "strategy": "VWAP (fixed ex-ante curve)",
+      "parameters": {},
+      "seed": 17,
+      "target_quantity": "24",
+      "filled_quantity": "20.40",
+      "fill_rate": "0.85",
+      "average_fill_price": "99.88604642941176470588235294",
+      "implementation_shortfall": "-2.361117770568",
+      "implementation_shortfall_bps": "-9.838974608160816081608160816",
+      "slippage_bps": "1.0000",
+      "market_impact_proxy_bps": "-1.425438661077219310806297612",
+      "turnover": "2037.67534716",
+      "fees": "0.407535069432",
+      "total_pnl": "-1.958882229432",
+      "max_drawdown": "2.162882229432",
+      "inventory_risk_rms": "12.76394842338524610184688695"
+    },
+    {
+      "fold": 1,
+      "segment": "test",
+      "strategy": "VWAP (fixed ex-ante curve)",
+      "parameters": {},
+      "seed": 23,
+      "target_quantity": "24",
+      "filled_quantity": "20.28",
+      "fill_rate": "0.845",
+      "average_fill_price": "100.2016365187376725838264300",
+      "implementation_shortfall": "0.862006437720",
+      "implementation_shortfall_bps": "3.585597973944294699011680144",
+      "slippage_bps": "1.0000",
+      "market_impact_proxy_bps": "-0.3583235811567472724093992607",
+      "turnover": "2032.08918860",
+      "fees": "0.406417837720",
+      "total_pnl": "-2.062006437720",
+      "max_drawdown": "2.519451721968",
+      "inventory_risk_rms": "12.51430562042058818523836990"
+    },
+    {
+      "fold": 1,
+      "segment": "test",
+      "strategy": "VWAP (fixed ex-ante curve)",
+      "parameters": {},
+      "seed": 29,
+      "target_quantity": "24",
+      "filled_quantity": "22.68",
+      "fill_rate": "0.945",
+      "average_fill_price": "100.1329928977072310405643739",
+      "implementation_shortfall": "0.189682175784",
+      "implementation_shortfall_bps": "0.7892374666466946275214699421",
+      "slippage_bps": "1.0000",
+      "market_impact_proxy_bps": "-1.375870577263148548571050062",
+      "turnover": "2271.01627892",
+      "fees": "0.454203255784",
+      "total_pnl": "-2.109682175784",
+      "max_drawdown": "3.226725725936",
+      "inventory_risk_rms": "13.92937152091730000331807965"
+    },
+    {
+      "fold": 1,
+      "segment": "test",
+      "strategy": "Participation",
+      "parameters": {
+        "rate": "0.25"
+      },
+      "seed": 17,
+      "target_quantity": "24",
+      "filled_quantity": "22.00",
+      "fill_rate": "0.9166666666666666666666666667",
+      "average_fill_price": "99.94169771590909090909090909",
+      "implementation_shortfall": "-0.98290678005",
+      "implementation_shortfall_bps": "-4.095854502325232523252325233",
+      "slippage_bps": "1.0000",
+      "market_impact_proxy_bps": "-3.764310920709510059580739920",
+      "turnover": "2198.71734975",
+      "fees": "0.43974346995",
+      "total_pnl": "-3.33709321995",
+      "max_drawdown": "3.99709321995",
+      "inventory_risk_rms": "19.53164617978248749963233304"
+    },
+    {
+      "fold": 1,
+      "segment": "test",
+      "strategy": "Participation",
+      "parameters": {
+        "rate": "0.25"
+      },
+      "seed": 23,
+      "target_quantity": "24",
+      "filled_quantity": "23.50",
+      "fill_rate": "0.9791666666666666666666666667",
+      "average_fill_price": "100.1910819361702127659574468",
+      "implementation_shortfall": "0.94132358510",
+      "implementation_shortfall_bps": "3.915525211723403547302918372",
+      "slippage_bps": "1.0000",
+      "market_impact_proxy_bps": "0.8920909762873722398280388442",
+      "turnover": "2354.49042550",
+      "fees": "0.47089808510",
+      "total_pnl": "-2.14132358510",
+      "max_drawdown": "3.05500000000",
+      "inventory_risk_rms": "20.96234869226072111925095717"
+    },
+    {
+      "fold": 1,
+      "segment": "test",
+      "strategy": "Participation",
+      "parameters": {
+        "rate": "0.25"
+      },
+      "seed": 29,
+      "target_quantity": "24",
+      "filled_quantity": "22.00",
+      "fill_rate": "0.9166666666666666666666666667",
+      "average_fill_price": "100.1974051022727272727272727",
+      "implementation_shortfall": "1.54378083245",
+      "implementation_shortfall_bps": "6.423427336936622062445909061",
+      "slippage_bps": "1.0000",
+      "market_impact_proxy_bps": "1.905710438642362808699568152",
+      "turnover": "2204.34291225",
+      "fees": "0.44086858245",
+      "total_pnl": "-3.46378083245",
+      "max_drawdown": "4.94542977775",
+      "inventory_risk_rms": "19.57262217537230693062149491"
+    },
+    {
+      "fold": 2,
+      "segment": "test",
+      "strategy": "TWAP",
+      "parameters": {
+        "slices": "5"
+      },
+      "seed": 17,
+      "target_quantity": "24",
+      "filled_quantity": "20.2",
+      "fill_rate": "0.8416666666666666666666666667",
+      "average_fill_price": "99.90107821782178217821782178",
+      "implementation_shortfall": "0.76738035600",
+      "implementation_shortfall_bps": "3.200618768768768768768768769",
+      "slippage_bps": "1.0000",
+      "market_impact_proxy_bps": "1.576131617894149379608821975",
+      "turnover": "2018.0017800",
+      "fees": "0.40360035600",
+      "total_pnl": "1.39261964400",
+      "max_drawdown": "1.01998999920",
+      "inventory_risk_rms": "14.73676789085220202635854891"
+    },
+    {
+      "fold": 2,
+      "segment": "test",
+      "strategy": "TWAP",
+      "parameters": {
+        "slices": "5"
+      },
+      "seed": 23,
+      "target_quantity": "24",
+      "filled_quantity": "17.6",
+      "fill_rate": "0.7333333333333333333333333333",
+      "average_fill_price": "99.79463755681818181818181818",
+      "implementation_shortfall": "-0.73510187580",
+      "implementation_shortfall_bps": "-3.068447688339010218393107594",
+      "slippage_bps": "1.0000",
+      "market_impact_proxy_bps": "-0.5694650559157738403698333859",
+      "turnover": "1756.3856210",
+      "fees": "0.35127712420",
+      "total_pnl": "-1.66489812420",
+      "max_drawdown": "2.40899613100",
+      "inventory_risk_rms": "11.29428115841136219938146521"
+    },
+    {
+      "fold": 2,
+      "segment": "test",
+      "strategy": "TWAP",
+      "parameters": {
+        "slices": "5"
+      },
+      "seed": 29,
+      "target_quantity": "24",
+      "filled_quantity": "19.6",
+      "fill_rate": "0.8166666666666666666666666667",
+      "average_fill_price": "100.1205212551020408163265306",
+      "implementation_shortfall": "2.91068904332",
+      "implementation_shortfall_bps": "12.12665834799853347998533480",
+      "slippage_bps": "1.0000",
+      "market_impact_proxy_bps": "-1.355780159737406790114018053",
+      "turnover": "1962.3622166",
+      "fees": "0.39247244332",
+      "total_pnl": "-0.99068904332",
+      "max_drawdown": "2.41648563120",
+      "inventory_risk_rms": "12.57874866720799399429078273"
+    },
+    {
+      "fold": 2,
+      "segment": "test",
+      "strategy": "VWAP (fixed ex-ante curve)",
+      "parameters": {},
+      "seed": 17,
+      "target_quantity": "24",
+      "filled_quantity": "22.00",
+      "fill_rate": "0.9166666666666666666666666667",
+      "average_fill_price": "99.91897271636363636363636364",
+      "implementation_shortfall": "1.037043239952",
+      "implementation_shortfall_bps": "4.325338838638638638638638639",
+      "slippage_bps": "1.0000",
+      "market_impact_proxy_bps": "0.2493427906445128933883028019",
+      "turnover": "2198.21739976",
+      "fees": "0.439643479952",
+      "total_pnl": "1.122956760048",
+      "max_drawdown": "1.119979998400",
+      "inventory_risk_rms": "14.50679200214673192709200406"
+    },
+    {
+      "fold": 2,
+      "segment": "test",
+      "strategy": "VWAP (fixed ex-ante curve)",
+      "parameters": {},
+      "seed": 23,
+      "target_quantity": "24",
+      "filled_quantity": "21.60",
+      "fill_rate": "0.90",
+      "average_fill_price": "99.79103366111111111111111111",
+      "implementation_shortfall": "-0.434575654584",
+      "implementation_shortfall_bps": "-1.813997088859947906231216189",
+      "slippage_bps": "1.0000",
+      "market_impact_proxy_bps": "-0.3192494223348751966771332219",
+      "turnover": "2155.48632708",
+      "fees": "0.431097265416",
+      "total_pnl": "-1.965424345416",
+      "max_drawdown": "2.745649480872",
+      "inventory_risk_rms": "13.31810351702983950962484473"
+    },
+    {
+      "fold": 2,
+      "segment": "test",
+      "strategy": "VWAP (fixed ex-ante curve)",
+      "parameters": {},
+      "seed": 29,
+      "target_quantity": "24",
+      "filled_quantity": "21.76",
+      "fill_rate": "0.9066666666666666666666666667",
+      "average_fill_price": "100.1172901397058823529411765",
+      "implementation_shortfall": "2.949543886688",
+      "implementation_shortfall_bps": "12.28853734079925340799253408",
+      "slippage_bps": "1.0000",
+      "market_impact_proxy_bps": "-0.2571028330528463854647280623",
+      "turnover": "2178.55223344",
+      "fees": "0.435710446688",
+      "total_pnl": "-1.029543886688",
+      "max_drawdown": "2.491634667792",
+      "inventory_risk_rms": "13.59110468106301148821246730"
+    },
+    {
+      "fold": 2,
+      "segment": "test",
+      "strategy": "Participation",
+      "parameters": {
+        "rate": "0.25"
+      },
+      "seed": 17,
+      "target_quantity": "24",
+      "filled_quantity": "23.75",
+      "fill_rate": "0.9895833333333333333333333333",
+      "average_fill_price": "99.88640869473684210526315789",
+      "implementation_shortfall": "0.17416694130",
+      "implementation_shortfall_bps": "0.7264220107607607607607607608",
+      "slippage_bps": "1.0000",
+      "market_impact_proxy_bps": "-3.478330527831387400643596552",
+      "turnover": "2372.30220650",
+      "fees": "0.47446044130",
+      "total_pnl": "1.98583305870",
+      "max_drawdown": "2.52666694130",
+      "inventory_risk_rms": "21.82425953878856769423049627"
+    },
+    {
+      "fold": 2,
+      "segment": "test",
+      "strategy": "Participation",
+      "parameters": {
+        "rate": "0.25"
+      },
+      "seed": 23,
+      "target_quantity": "24",
+      "filled_quantity": "22.00",
+      "fill_rate": "0.9166666666666666666666666667",
+      "average_fill_price": "99.87714580681818181818181818",
+      "implementation_shortfall": "1.49666719155",
+      "implementation_shortfall_bps": "6.247358543503305950711280305",
+      "slippage_bps": "1.0000",
+      "market_impact_proxy_bps": "-1.206268499436126375971131491",
+      "turnover": "2197.29720775",
+      "fees": "0.43945944155",
+      "total_pnl": "-3.89666719155",
+      "max_drawdown": "4.77666719155",
+      "inventory_risk_rms": "20.15010142162037112924556150"
+    },
+    {
+      "fold": 2,
+      "segment": "test",
+      "strategy": "Participation",
+      "parameters": {
+        "rate": "0.25"
+      },
+      "seed": 29,
+      "target_quantity": "24",
+      "filled_quantity": "23.75",
+      "fill_rate": "0.9895833333333333333333333333",
+      "average_fill_price": "100.0760066",
+      "implementation_shortfall": "2.06301778135",
+      "implementation_shortfall_bps": "8.595047917499916674999166750",
+      "slippage_bps": "1.0000",
+      "market_impact_proxy_bps": "-0.5260212175918327841671821675",
+      "turnover": "2376.80515675",
+      "fees": "0.47536103135",
+      "total_pnl": "-0.14301778135",
+      "max_drawdown": "2.85000000000",
+      "inventory_risk_rms": "21.72156860637645080800272009"
+    }
+  ]
+}

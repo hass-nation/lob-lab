@@ -14,7 +14,10 @@ analysis so assumptions can be reviewed independently.
    rolling state and configuration.
 5. `analytics.py` calculates post-run metrics and writes human/machine-readable
    research outputs. Ex-post impact calculations do not flow back into agents.
-6. `rl_env.py` is isolated behind optional Gymnasium dependencies.
+6. `walkforward.py` fixes chronological evaluation windows, selects parameters
+   on validation only, and reports held-out test results for a single split or
+   several rolling folds.
+7. `rl_env.py` is isolated behind optional Gymnasium dependencies.
 
 The simulator is single-process and single-symbol per run. It aims for
 readability and deterministic experiments rather than exchange throughput.
