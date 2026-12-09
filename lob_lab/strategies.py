@@ -3,10 +3,10 @@
 from __future__ import annotations
 
 from collections import deque
+from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import datetime, timedelta
-from decimal import Decimal, ROUND_CEILING, ROUND_FLOOR
-from typing import Sequence
+from decimal import ROUND_CEILING, ROUND_FLOOR, Decimal
 
 from .market_data import EventType, MarketEvent
 from .models import Order, OrderType, Side, TimeInForce, as_decimal
@@ -59,7 +59,8 @@ class TWAPStrategy:
             due = self.config.slices
         else:
             interval = duration / self.config.slices
-            due = min(self.config.slices, int((context.timestamp - self.config.start) / interval) + 1)
+            elapsed = (context.timestamp - self.config.start) / interval
+            due = min(self.config.slices, int(elapsed) + 1)
         intents: list[Intent] = []
         while self._sent < due:
             self._sent += 1
@@ -189,7 +190,10 @@ class ParticipationStrategy:
             return ()
         self._sent += clip
         self._counter += 1
-        return (_market_order(f"pov-{self._counter}", self.config.owner_id, self.config.side, clip, context),)
+        order = _market_order(
+            f"pov-{self._counter}", self.config.owner_id, self.config.side, clip, context
+        )
+        return (order,)
 
 
 @dataclass(frozen=True, slots=True)
@@ -221,7 +225,9 @@ class _RollingSignal:
         self._counter = 0
         self._last_action: datetime | None = None
 
-    def on_event(self, event: MarketEvent, context: ReplayContext, *, reverse: bool) -> Sequence[Intent]:
+    def on_event(
+        self, event: MarketEvent, context: ReplayContext, *, reverse: bool
+    ) -> Sequence[Intent]:
         if event.event_type is not EventType.QUOTE or context.midprice is None:
             return ()
         self._mids.append(context.midprice)
@@ -234,17 +240,23 @@ class _RollingSignal:
         start, end = self._mids[0], self._mids[-1]
         change_bps = (end - start) / start * Decimal("10000")
         threshold = self.config.threshold_bps
-        if not reverse:
-            side = Side.BUY if change_bps > threshold else Side.SELL if change_bps < -threshold else None
+        if abs(change_bps) <= threshold:
+            side = None
+        elif (change_bps > 0) != reverse:
+            side = Side.BUY
         else:
-            side = Side.SELL if change_bps > threshold else Side.BUY if change_bps < -threshold else None
+            side = Side.SELL
         if side is None:
             return ()
         self._counter += 1
         self._last_action = context.timestamp
         return (
             _market_order(
-                f"signal-{self._counter}", self.config.owner_id, side, self.config.order_quantity, context
+                f"signal-{self._counter}",
+                self.config.owner_id,
+                side,
+                self.config.order_quantity,
+                context,
             ),
         )
 
@@ -269,6 +281,18 @@ class MeanReversionStrategy:
         return self._signal.on_event(event, context, reverse=True)
 
 
+_MM_FIELDS = (
+    "order_quantity",
+    "inventory_limit",
+    "half_spread_ticks",
+    "inventory_skew_ticks",
+    "tick_size",
+)
+_POSITIVE_ONLY = frozenset(
+    {"order_quantity", "inventory_limit", "half_spread_ticks", "tick_size"}
+)
+
+
 @dataclass(frozen=True, slots=True)
 class MarketMakingConfig:
     """Inventory-bounded two-sided quoting parameters."""
@@ -282,9 +306,9 @@ class MarketMakingConfig:
     owner_id: str = "market-maker"
 
     def __post_init__(self) -> None:
-        for name in ("order_quantity", "inventory_limit", "half_spread_ticks", "inventory_skew_ticks", "tick_size"):
+        for name in _MM_FIELDS:
             value = as_decimal(getattr(self, name), name=name)
-            if value < 0 or (name in {"order_quantity", "inventory_limit", "half_spread_ticks", "tick_size"} and value == 0):
+            if value < 0 or (name in _POSITIVE_ONLY and value == 0):
                 raise ValueError(f"{name} must be positive")
             object.__setattr__(self, name, value)
         if self.quote_ttl_ms <= 0 or not self.owner_id:
@@ -307,8 +331,9 @@ class MarketMakingStrategy:
         self._counter += 1
         mid = context.midprice
         fair = mid - context.inventory * cfg.inventory_skew_ticks * cfg.tick_size
-        bid = _round_to_tick(fair - cfg.half_spread_ticks * cfg.tick_size, cfg.tick_size, ROUND_FLOOR)
-        ask = _round_to_tick(fair + cfg.half_spread_ticks * cfg.tick_size, cfg.tick_size, ROUND_CEILING)
+        offset = cfg.half_spread_ticks * cfg.tick_size
+        bid = _round_to_tick(fair - offset, cfg.tick_size, ROUND_FLOOR)
+        ask = _round_to_tick(fair + offset, cfg.tick_size, ROUND_CEILING)
         if context.best_ask is not None and bid >= context.best_ask:
             bid = context.best_ask - cfg.tick_size
         if context.best_bid is not None and ask <= context.best_bid:
@@ -332,20 +357,42 @@ class MarketMakingStrategy:
         if buy_quantity > 0:
             order_id = f"mm-bid-{self._counter}"
             intents.append(
-                Order(order_id, cfg.owner_id, Side.BUY, buy_quantity, price=bid, submitted_at=context.timestamp, expires_at=expires)
+                Order(
+                    order_id,
+                    cfg.owner_id,
+                    Side.BUY,
+                    buy_quantity,
+                    price=bid,
+                    submitted_at=context.timestamp,
+                    expires_at=expires,
+                )
             )
             active.append(order_id)
         if sell_quantity > 0:
             order_id = f"mm-ask-{self._counter}"
             intents.append(
-                Order(order_id, cfg.owner_id, Side.SELL, sell_quantity, price=ask, submitted_at=context.timestamp, expires_at=expires)
+                Order(
+                    order_id,
+                    cfg.owner_id,
+                    Side.SELL,
+                    sell_quantity,
+                    price=ask,
+                    submitted_at=context.timestamp,
+                    expires_at=expires,
+                )
             )
             active.append(order_id)
         self._active_ids = tuple(active)
         return tuple(intents)
 
 
-def _market_order(order_id: str, owner_id: str, side: Side, quantity: Decimal, context: ReplayContext) -> Order:
+def _market_order(
+    order_id: str,
+    owner_id: str,
+    side: Side,
+    quantity: Decimal,
+    context: ReplayContext,
+) -> Order:
     return Order(
         order_id,
         owner_id,

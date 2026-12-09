@@ -207,9 +207,8 @@ To include a coverage summary:
 python -m pytest --cov=lob_lab --cov-report=term-missing
 ```
 
-Linting uses `ruff` (installed with `.[dev]`). CI lints the whole repository
-except the files that still carry pre-existing findings, which are listed in
-`.github/workflows/tests.yml`; new files are linted automatically. Formatting is
+Linting uses `ruff` (installed with `.[dev]`). `ruff check .` covers the whole
+repository and is what CI runs, so new files need no extra setup. Formatting is
 not enforced.
 
 Tests cover matching and accounting, data normalization and quality policies,

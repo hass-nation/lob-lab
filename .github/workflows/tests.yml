@@ -37,10 +37,6 @@ jobs:
 
   lint:
     runs-on: ubuntu-latest
-    env:
-      # Files that predate the linter and still carry findings; remove a path as
-      # its file is cleaned up. Everything else, including new files, is linted.
-      LEGACY_FILES: "lob_lab/analytics.py,lob_lab/replay.py,lob_lab/strategies.py"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -48,4 +44,4 @@ jobs:
           python-version: "3.12"
       - run: python -m pip install --upgrade pip
       - run: python -m pip install -e ".[dev]"
-      - run: python -m ruff check . --extend-exclude "$LEGACY_FILES"
+      - run: python -m ruff check .

@@ -5,11 +5,11 @@ from __future__ import annotations
 import csv
 import json
 import math
+from collections.abc import Iterable, Sequence
 from dataclasses import asdict, dataclass
 from datetime import timedelta
 from decimal import Decimal
 from pathlib import Path
-from typing import Iterable, Sequence
 
 from .market_data import EventType, MarketEvent
 from .models import Side, as_decimal
@@ -83,7 +83,11 @@ def compute_tca(
     turnover = sum((fill.price * fill.quantity for fill in fills), Decimal("0"))
     fees = sum((fill.fee for fill in fills), Decimal("0"))
     average = turnover / filled if filled else None
-    benchmark = as_decimal(benchmark_price, name="benchmark_price") if benchmark_price is not None else _initial_mid(result)
+    benchmark = (
+        as_decimal(benchmark_price, name="benchmark_price")
+        if benchmark_price is not None
+        else _initial_mid(result)
+    )
     if benchmark is not None and benchmark <= 0:
         raise ValueError("benchmark_price must be positive")
     sign = Decimal("1") if side is Side.BUY else Decimal("-1")
@@ -140,7 +144,8 @@ def compute_performance(result: ReplayResult) -> PerformanceMetrics:
             result.final_midprice,
             final_equity,
         )
-        if not marks or marks[-1].equity != terminal.equity or marks[-1].timestamp != terminal.timestamp:
+        last = marks[-1] if marks else None
+        if last is None or last.equity != terminal.equity or last.timestamp != terminal.timestamp:
             marks.append(terminal)
     if marks:
         initial = marks[0].equity
@@ -215,7 +220,9 @@ def plot_experiments(experiments: Sequence[ExperimentAnalysis], output_dir: str 
     try:
         import matplotlib.pyplot as plt
     except ImportError as exc:
-        raise RuntimeError("plot generation requires Matplotlib; install `lob-lab[research]`") from exc
+        raise RuntimeError(
+            "plot generation requires Matplotlib; install `lob-lab[research]`"
+        ) from exc
     out = Path(output_dir)
     out.mkdir(parents=True, exist_ok=True)
 
@@ -224,7 +231,11 @@ def plot_experiments(experiments: Sequence[ExperimentAnalysis], output_dir: str 
         marks = item.result.equity_curve
         if marks:
             base = marks[0].equity
-            ax.plot([m.timestamp for m in marks], [float(m.equity - base) for m in marks], label=item.name)
+            ax.plot(
+                [m.timestamp for m in marks],
+                [float(m.equity - base) for m in marks],
+                label=item.name,
+            )
     ax.set_title("Cumulative mark-to-market PnL")
     ax.set_ylabel("PnL (price × quantity)")
     ax.legend()
@@ -269,7 +280,12 @@ def plot_experiments(experiments: Sequence[ExperimentAnalysis], output_dir: str 
     for item in experiments:
         marks = item.result.equity_curve
         if marks:
-            ax.step([m.timestamp for m in marks], [float(m.inventory) for m in marks], where="post", label=item.name)
+            ax.step(
+                [m.timestamp for m in marks],
+                [float(m.inventory) for m in marks],
+                where="post",
+                label=item.name,
+            )
     ax.set_title("Inventory over replay time")
     ax.set_ylabel("Inventory")
     ax.legend()
@@ -280,8 +296,14 @@ def plot_experiments(experiments: Sequence[ExperimentAnalysis], output_dir: str 
 
     fig, ax = plt.subplots(figsize=(9, 4.8))
     names = [item.name for item in experiments]
-    avgs = [float(item.tca.average_fill_price) if item.tca.average_fill_price is not None else math.nan for item in experiments]
-    benches = [float(item.tca.benchmark_price) if item.tca.benchmark_price is not None else math.nan for item in experiments]
+    avgs = [
+        math.nan if item.tca.average_fill_price is None else float(item.tca.average_fill_price)
+        for item in experiments
+    ]
+    benches = [
+        math.nan if item.tca.benchmark_price is None else float(item.tca.benchmark_price)
+        for item in experiments
+    ]
     x = list(range(len(names)))
     width = 0.38
     ax.bar([i - width / 2 for i in x], avgs, width=width, label="Average fill")
@@ -332,10 +354,19 @@ def _market_impact_proxy(
 def _with_terminal_mark(result: ReplayResult) -> list[EquityMark]:
     marks = list(result.equity_curve)
     if result.final_midprice is not None:
-        timestamp = marks[-1].timestamp if marks else (result.orders[-1].final_time if result.orders else None)
+        if marks:
+            timestamp = marks[-1].timestamp
+        else:
+            timestamp = result.orders[-1].final_time if result.orders else None
         if timestamp is not None:
             equity = result.final_cash + result.final_inventory * result.final_midprice
-            terminal = EquityMark(timestamp, result.final_cash, result.final_inventory, result.final_midprice, equity)
+            terminal = EquityMark(
+                timestamp,
+                result.final_cash,
+                result.final_inventory,
+                result.final_midprice,
+                equity,
+            )
             if not marks or marks[-1] != terminal:
                 marks.append(terminal)
     return marks
@@ -401,17 +432,22 @@ def _markdown_report(experiments: Sequence[ExperimentAnalysis], assumptions: Seq
     lines = [
         "# Execution research report",
         "",
-        "This report describes simulator output; it is not evidence of a tradable edge or future profitability.",
+        "This report describes simulator output; it is not evidence of a tradable edge "
+        "or future profitability.",
         "",
-        "| Strategy | Filled / target | Fill rate | Avg fill | IS (bps) | Slippage (bps) | Impact proxy (bps) | Turnover | Fees | PnL | Max drawdown |",
+        "| Strategy | Filled / target | Fill rate | Avg fill | IS (bps) | Slippage (bps) "
+        "| Impact proxy (bps) | Turnover | Fees | PnL | Max drawdown |",
         "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
     ]
     for item in experiments:
         tca, perf = item.tca, item.performance
         lines.append(
-            f"| {item.name} | {tca.filled_quantity} / {tca.target_quantity} | {tca.fill_rate:.2%} | "
-            f"{_string(tca.average_fill_price) or 'n/a'} | {_string(tca.implementation_shortfall_bps) or 'n/a'} | "
-            f"{_string(tca.slippage_bps) or 'n/a'} | {_string(tca.market_impact_proxy_bps) or 'n/a'} | "
+            f"| {item.name} | {tca.filled_quantity} / {tca.target_quantity} | "
+            f"{tca.fill_rate:.2%} | "
+            f"{_string(tca.average_fill_price) or 'n/a'} | "
+            f"{_string(tca.implementation_shortfall_bps) or 'n/a'} | "
+            f"{_string(tca.slippage_bps) or 'n/a'} | "
+            f"{_string(tca.market_impact_proxy_bps) or 'n/a'} | "
             f"{tca.turnover} | {tca.fees} | {perf.total_pnl} | {perf.max_drawdown} |"
         )
     lines.extend(["", "## Assumptions", ""])
@@ -422,9 +458,11 @@ def _markdown_report(experiments: Sequence[ExperimentAnalysis], assumptions: Seq
             "## Interpretation limits",
             "",
             "- Synthetic prices, spreads, sizes, and trades are not calibrated to a venue.",
-            "- Touch-only aggressive fills and displayed-size queue estimates simplify real execution.",
+            "- Touch-only aggressive fills and displayed-size queue estimates simplify "
+            "real execution.",
             "- Fees, latency, and slippage are configuration assumptions, not broker quotes.",
-            "- The impact proxy uses future quotes only for ex-post analysis and is not an agent input.",
+            "- The impact proxy uses future quotes only for ex-post analysis and is not an "
+            "agent input.",
             "- Parameters were not tuned on an independent out-of-sample dataset.",
             "",
             "Charts and machine-readable outputs are saved alongside this report.",

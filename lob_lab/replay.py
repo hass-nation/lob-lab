@@ -4,10 +4,11 @@ from __future__ import annotations
 
 import heapq
 import random
+from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from decimal import Decimal
-from typing import Iterable, Protocol, TypeAlias
+from typing import Protocol, TypeAlias
 
 from .market_data import EventType, MarketEvent
 from .models import Account, Order, OrderType, Side, TimeInForce, as_decimal
@@ -204,7 +205,7 @@ class ReplaySimulator:
         event_list = tuple(events)
         if not event_list:
             raise ValueError("replay requires at least one market event")
-        for previous, current in zip(event_list, event_list[1:]):
+        for previous, current in zip(event_list, event_list[1:], strict=False):
             if current.timestamp < previous.timestamp:
                 raise ValueError("replay events must be sorted by timestamp")
         symbols = {event.symbol for event in event_list}
@@ -320,11 +321,12 @@ class ReplaySimulator:
             crossing = False
             reference = contra_price
             if contra_price is not None:
-                crossing = (
-                    order.order_type is OrderType.MARKET
-                    or (order.side is Side.BUY and order.price is not None and order.price >= contra_price)
-                    or (order.side is Side.SELL and order.price is not None and order.price <= contra_price)
-                )
+                market = order.order_type is OrderType.MARKET
+                price = order.price
+                if order.side is Side.BUY:
+                    crossing = market or (price is not None and price >= contra_price)
+                else:
+                    crossing = market or (price is not None and price <= contra_price)
             if crossing and reference is not None and contra_size > 0:
                 executed_price = effective_price(reference, order.side)
                 within_limit = (
@@ -366,10 +368,10 @@ class ReplaySimulator:
                         order = record.order
                         if traded <= 0 or order.price is None:
                             break
-                        can_fill = (
-                            (order.side is Side.BUY and event.side is Side.SELL and event.price <= order.price)
-                            or (order.side is Side.SELL and event.side is Side.BUY and event.price >= order.price)
-                        )
+                        if order.side is Side.BUY:
+                            can_fill = event.side is Side.SELL and event.price <= order.price
+                        else:
+                            can_fill = event.side is Side.BUY and event.price >= order.price
                         if not can_fill:
                             continue
                         if record.queue_ahead > 0:
@@ -378,7 +380,10 @@ class ReplaySimulator:
                             traded -= consumed
                         if traded > 0:
                             quantity = min(order.remaining_quantity, traded)
-                            emit_fill(record, now, order.price, quantity, event.price or order.price, maker=True)
+                            reference_price = event.price or order.price
+                            emit_fill(
+                                record, now, order.price, quantity, reference_price, maker=True
+                            )
                             traded -= quantity
                     for key in [key for key, value in live.items() if value.status == "filled"]:
                         del live[key]
@@ -419,19 +424,35 @@ class ReplaySimulator:
                     inventory=account.inventory,
                     observations_seen=observations_seen,
                     working_buy_quantity=sum(
-                        (record.order.remaining_quantity for record in live.values() if record.order.side is Side.BUY),
+                        (
+                            record.order.remaining_quantity
+                            for record in live.values()
+                            if record.order.side is Side.BUY
+                        ),
                         Decimal("0"),
                     )
                     + sum(
-                        (order.remaining_quantity for order in pending_orders.values() if order.side is Side.BUY),
+                        (
+                            order.remaining_quantity
+                            for order in pending_orders.values()
+                            if order.side is Side.BUY
+                        ),
                         Decimal("0"),
                     ),
                     working_sell_quantity=sum(
-                        (record.order.remaining_quantity for record in live.values() if record.order.side is Side.SELL),
+                        (
+                            record.order.remaining_quantity
+                            for record in live.values()
+                            if record.order.side is Side.SELL
+                        ),
                         Decimal("0"),
                     )
                     + sum(
-                        (order.remaining_quantity for order in pending_orders.values() if order.side is Side.SELL),
+                        (
+                            order.remaining_quantity
+                            for order in pending_orders.values()
+                            if order.side is Side.SELL
+                        ),
                         Decimal("0"),
                     ),
                 )
@@ -452,9 +473,15 @@ class ReplaySimulator:
                         delay = self.config.latency.sample_ms("cancel", rng)
                         schedule(now + timedelta(milliseconds=delay), 1, "cancel", (intent,))
                     else:
-                        raise TypeError(f"agent returned unsupported intent {type(intent).__name__}")
+                        raise TypeError(
+                            f"agent returned unsupported intent {type(intent).__name__}"
+                        )
 
-            if exchange_quote is not None and exchange_quote.bid_price is not None and exchange_quote.ask_price is not None:
+            if (
+                exchange_quote is not None
+                and exchange_quote.bid_price is not None
+                and exchange_quote.ask_price is not None
+            ):
                 mid = (exchange_quote.bid_price + exchange_quote.ask_price) / Decimal("2")
                 equity_curve.append(
                     EquityMark(
@@ -486,7 +513,11 @@ class ReplaySimulator:
             for record in records.values()
         )
         final_mid = None
-        if exchange_quote is not None and exchange_quote.bid_price is not None and exchange_quote.ask_price is not None:
+        if (
+            exchange_quote is not None
+            and exchange_quote.bid_price is not None
+            and exchange_quote.ask_price is not None
+        ):
             final_mid = (exchange_quote.bid_price + exchange_quote.ask_price) / Decimal("2")
         return ReplayResult(
             tuple(fills),

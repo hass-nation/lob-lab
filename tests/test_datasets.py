@@ -190,6 +190,15 @@ def test_provenance_is_stable_and_content_sensitive(tmp_path):
     assert mutated.provenance.files[1].sha256 != first.provenance.files[1].sha256
 
 
+def test_provenance_hash_is_stable_for_a_fixed_stream(tmp_path):
+    # Pins the field serialization behind published provenance hashes: changing
+    # it silently invalidates hashes recorded outside this repository.
+    dataset = make_dataset(tmp_path)
+    assert dataset.provenance.events_sha256 == (
+        "6448d66a2f4a27af6361d0c2908c5757146ff8b7d918cfc9ce7ae7c9c8f4bc0b"
+    )
+
+
 def test_provenance_records_load_options_and_column_mapping(tmp_path):
     quotes = write_csv(tmp_path / "quotes.csv", QUOTE_HEADER, quote_rows())
     trades = write_csv(tmp_path / "trades.csv", TRADE_HEADER, trade_rows())
