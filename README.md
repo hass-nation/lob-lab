@@ -6,7 +6,8 @@ assumptions and deterministic components before any strategy evaluation.
 
 > **Current release: Milestone 7.** The repository includes a matching engine,
 > market-data ingestion, replay simulator, baseline strategies, execution
-> analytics, an optional Gymnasium task, examples, and CI. The models remain
+> analytics, a chronological walk-forward evaluation workflow, an optional
+> Gymnasium task, examples, and CI. The models remain
 > simplified research tools; they do not model a specific venue faithfully.
 
 LOB Lab is for education and research. It is not connected to a broker or venue
@@ -33,6 +34,9 @@ and must not be used to route live orders or make real-money decisions.
   inventory-limited market-making baselines.
 - Implementation shortfall, fill/slippage/impact proxy, turnover, fees,
   inventory risk, PnL/drawdown analytics, plots, and report outputs.
+- Chronological train/validation/test evaluation with validation-only parameter
+  selection, a guarded held-out test replay, multi-seed reproducibility, and
+  JSON/Markdown reports that separate validation from test results.
 - Optional Gymnasium execution task and PPO training example.
 
 ## Architecture
@@ -48,6 +52,7 @@ lob_lab/
   replay.py          Latency-aware event replay and top-of-book execution model
   strategies.py      Six configurable non-RL strategy baselines
   analytics.py       TCA, portfolio metrics, plots, CSV/JSON/Markdown reports
+  walkforward.py     Split validation, isolated test replay, multi-seed reports
   rl_env.py          Optional Gymnasium execution environment and baseline
 tests/
   test_matching_engine.py
@@ -56,6 +61,7 @@ tests/
   test_strategies.py
   test_analytics.py
   test_rl_env.py
+  test_walkforward.py
 ```
 
 `MatchingEngine` is the single-threaded coordinator. It stores a deque per
@@ -138,6 +144,18 @@ the `rl-train` extra:
 python scripts/train_ppo.py --timesteps 20000 --seed 17
 ```
 
+For a chronological train/validation/test evaluation with validation-only
+parameter selection, run:
+
+```bash
+python examples/run_walk_forward.py --seeds 17 23 29
+```
+
+This writes `walk_forward.json` and `walk_forward_report.md` to
+`reports/walk_forward/`. The test segment is replayed only after parameters are
+fixed, and every seed, boundary, fee, and latency assumption is recorded. See
+[docs/walk-forward.md](docs/walk-forward.md).
+
 The committed [sample report](reports/synthetic_comparison/research_report.md)
 and [summary CSV](reports/synthetic_comparison/summary.csv) were generated with
 seed 17. The charts and raw fill output are in the same folder.
@@ -156,7 +174,8 @@ python -m pytest --cov=lob_lab --cov-report=term-missing
 
 Tests cover matching and accounting, data normalization and quality policies,
 no-lookahead replay timing and costs, baseline strategy schedules and limits,
-TCA/report output, and Gymnasium behavior when the `rl` extra is installed.
+TCA/report output, walk-forward split validation and test-set isolation, and
+Gymnasium behavior when the `rl` extra is installed.
 
 ## Execution and accounting assumptions
 
@@ -190,7 +209,7 @@ These are simulation assumptions, not claims about any particular venue.
 The original seven milestones are implemented. Next steps include full-depth
 order-event replay, calibrated queue/latency models, exchange-specific
 matching rules, richer risk limits, benchmarked performance optimization,
-more rigorous walk-forward experiments, and expanded data provenance tools.
+rolling multi-window walk-forward refits, and expanded data provenance tools.
 
 ## Research integrity
 
@@ -198,7 +217,9 @@ Later backtests must enforce event-time availability, account for fees and
 execution assumptions, and report train/validation/test boundaries. A backtest
 is not proof of future profitability; synthetic results cannot establish a
 tradable edge. Any real-data study should document data provenance, venue rules,
-survivorship/selection effects, and limitations.
+survivorship/selection effects, and limitations. `lob_lab.walkforward` enforces
+the split mechanically: parameter selection sees the validation segment only,
+and the test segment is replayed once with the selected configuration.
 
 The example report is a software demonstration on seeded synthetic events.
 Its strategy metrics are not market evidence. Strategy parameters are not

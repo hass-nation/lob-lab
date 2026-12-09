@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+- Added `lob_lab.walkforward`: explicit chronological train/validation/test
+  boundaries with overlap rejection, validation-only parameter selection, a
+  guarded held-out test replay, fixed multi-seed runs, and JSON/Markdown reports
+  that keep validation and test results separate.
+- Added `estimate_volume_profile` for fitting an ex-ante volume curve on the
+  train segment only.
+- Added `examples/run_walk_forward.py`, `docs/walk-forward.md`, and
+  `tests/test_walkforward.py`.
+
 ## 0.7.0 - 2026-12-01
 
 - Completed the seven planned implementation milestones.

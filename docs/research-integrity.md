@@ -13,6 +13,14 @@ Parameter selection on the reported test segment invalidates that segment as
 an out-of-sample estimate. Synthetic data is useful for exercising software
 and controlled experiments; it cannot demonstrate profitability.
 
+`lob_lab.walkforward` makes part of that discipline executable. It requires
+three ordered, non-overlapping windows, rejects events that fall outside them
+rather than dropping rows, selects parameters on the validation window only,
+and replays the test window once per seed after the choice is fixed. A test
+asserts that changing the test segment leaves selection and validation results
+unchanged. Reporting the train, validation, and test tables separately keeps
+in-sample numbers from being read as out-of-sample evidence.
+
 This project does not connect to a broker, create credentials, route orders,
 or provide financial advice. Replay fills against aggressive orders are
 limited to displayed size at the current best quote; passive fills use a
