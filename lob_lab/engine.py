@@ -4,9 +4,8 @@ from __future__ import annotations
 
 import logging
 from collections import defaultdict, deque
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from decimal import Decimal
-from typing import Deque
 
 from .config import EngineConfig
 from .models import (
@@ -38,8 +37,8 @@ class MatchingEngine:
 
     def __init__(self, config: EngineConfig | None = None) -> None:
         self.config = config or EngineConfig()
-        self._bids: dict[Decimal, Deque[Order]] = defaultdict(deque)
-        self._asks: dict[Decimal, Deque[Order]] = defaultdict(deque)
+        self._bids: dict[Decimal, deque[Order]] = defaultdict(deque)
+        self._asks: dict[Decimal, deque[Order]] = defaultdict(deque)
         self._orders: dict[str, Order] = {}
         self._seen_order_ids: set[str] = set()
         self._accounts: dict[str, Account] = {}
@@ -329,7 +328,7 @@ class MatchingEngine:
         self._orders[order.order_id] = order
 
     @staticmethod
-    def _best_price(book: dict[Decimal, Deque[Order]], side: Side) -> Decimal | None:
+    def _best_price(book: dict[Decimal, deque[Order]], side: Side) -> Decimal | None:
         if not book:
             return None
         return max(book) if side is Side.BUY else min(book)
@@ -339,7 +338,9 @@ class MatchingEngine:
         if order.order_type is OrderType.MARKET:
             return True
         assert order.price is not None
-        return contra_price <= order.price if order.side is Side.BUY else contra_price >= order.price
+        if order.side is Side.BUY:
+            return contra_price <= order.price
+        return contra_price >= order.price
 
     def _quantity_at_best(self, side: Side) -> Decimal:
         book = self._bids if side is Side.BUY else self._asks
@@ -351,7 +352,7 @@ class MatchingEngine:
     def _resolve_time(
         self, now: datetime | None = None, fallback: datetime | None = None
     ) -> datetime:
-        timestamp = now or fallback or self._now or datetime.now(timezone.utc)
+        timestamp = now or fallback or self._now or datetime.now(UTC)
         if timestamp.tzinfo is None or timestamp.utcoffset() is None:
             raise ValueError("engine timestamps must be timezone-aware")
         return timestamp

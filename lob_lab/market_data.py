@@ -8,12 +8,13 @@ from __future__ import annotations
 
 import csv
 import math
+from collections.abc import Iterator
 from dataclasses import dataclass, field
-from datetime import datetime, timedelta, timezone, tzinfo
+from datetime import UTC, datetime, timedelta, tzinfo
 from decimal import Decimal, InvalidOperation
-from enum import Enum
+from enum import StrEnum
 from pathlib import Path
-from typing import Any, Iterator, Literal
+from typing import Any, Literal
 
 from .models import Side, as_decimal
 
@@ -22,7 +23,7 @@ class MarketDataError(ValueError):
     """Raised when a market-data file cannot be normalized safely."""
 
 
-class EventType(str, Enum):
+class EventType(StrEnum):
     """Normalized record type."""
 
     TRADE = "trade"
@@ -53,7 +54,7 @@ class MarketEvent:
     def __post_init__(self) -> None:
         if self.timestamp.tzinfo is None or self.timestamp.utcoffset() is None:
             raise ValueError("MarketEvent timestamp must be timezone-aware")
-        object.__setattr__(self, "timestamp", self.timestamp.astimezone(timezone.utc))
+        object.__setattr__(self, "timestamp", self.timestamp.astimezone(UTC))
         normalized_symbol = self.symbol.strip().upper()
         if not normalized_symbol:
             raise ValueError("MarketEvent symbol must be non-empty")
@@ -121,7 +122,7 @@ class LoadOptions:
     invalid: Literal["drop", "raise"] = "raise"
     duplicates: Literal["drop", "keep", "raise"] = "drop"
     out_of_order: Literal["sort", "raise"] = "sort"
-    naive_timezone: tzinfo = timezone.utc
+    naive_timezone: tzinfo = UTC
     epoch_unit: Literal["auto", "s", "ms", "us", "ns"] = "auto"
     symbol_filter: str | None = None
     allow_crossed_quotes: bool = False
@@ -180,7 +181,7 @@ _ALIASES: dict[str, tuple[str, ...]] = {
 def normalize_timestamp(
     value: Any,
     *,
-    naive_timezone: tzinfo = timezone.utc,
+    naive_timezone: tzinfo = UTC,
     epoch_unit: Literal["auto", "s", "ms", "us", "ns"] = "auto",
 ) -> datetime:
     """Parse ISO timestamps or numeric Unix epochs and return UTC datetime.
@@ -214,7 +215,7 @@ def normalize_timestamp(
         if naive_timezone is None or naive_timezone.utcoffset(parsed) is None:
             raise MarketDataError("naive_timezone must be a timezone-aware zone")
         parsed = parsed.replace(tzinfo=naive_timezone)
-    return parsed.astimezone(timezone.utc)
+    return parsed.astimezone(UTC)
 
 
 def load_trades(
@@ -256,9 +257,10 @@ def _load(
 
     for row_number, row in enumerate(rows, start=2):
         try:
-            event = _parse_trade(row, row_number, columns, options) if event_type is EventType.TRADE else (
-                _parse_quote(row, row_number, columns, options)
-            )
+            if event_type is EventType.TRADE:
+                event = _parse_trade(row, row_number, columns, options)
+            else:
+                event = _parse_quote(row, row_number, columns, options)
         except _MissingRow as exc:
             if options.missing == "raise":
                 raise MarketDataError(f"{file_path}, row {row_number}: {exc}") from exc
@@ -412,7 +414,7 @@ def _epoch_datetime(value: Decimal, unit: str = "auto") -> datetime:
         divisor = divisors["s"]
     microseconds = int(value * Decimal("1000000") / divisor)
     try:
-        return datetime(1970, 1, 1, tzinfo=timezone.utc) + timedelta(microseconds=microseconds)
+        return datetime(1970, 1, 1, tzinfo=UTC) + timedelta(microseconds=microseconds)
     except OverflowError as exc:
         raise MarketDataError("epoch timestamp is outside datetime range") from exc
 
@@ -442,7 +444,8 @@ def _read_rows(path: Path) -> list[dict[str, Any]]:
             import pandas as pd
         except ImportError as exc:
             raise MarketDataError(
-                "Parquet input requires optional dependencies; install with `pip install -e '.[data]'`"
+                "Parquet input requires optional dependencies; install with "
+                "`pip install -e '.[data]'`"
             ) from exc
         frame = pd.read_parquet(path)
         return frame.to_dict(orient="records")

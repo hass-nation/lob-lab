@@ -1,13 +1,13 @@
 """Small deterministic demonstration of one passive ask and an incoming buy."""
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from decimal import Decimal
 
 from lob_lab import EngineConfig, MatchingEngine, Order, Side
 
 
 def main() -> None:
-    timestamp = datetime(2026, 1, 2, 9, 30, tzinfo=timezone.utc)
+    timestamp = datetime(2026, 1, 2, 9, 30, tzinfo=UTC)
     engine = MatchingEngine(
         EngineConfig(maker_fee_bps=Decimal("1"), taker_fee_bps=Decimal("2"))
     )

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import random
 from dataclasses import dataclass
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 
 from .market_data import EventType, MarketEvent
@@ -16,7 +16,7 @@ class SyntheticConfig:
     """Controls the reproducible synthetic event stream."""
 
     symbol: str = "LOBX"
-    start: datetime = datetime(2026, 1, 2, 9, 30, tzinfo=timezone.utc)
+    start: datetime = datetime(2026, 1, 2, 9, 30, tzinfo=UTC)
     n_events: int = 200
     seed: int = 7
     start_price: Decimal | int | float | str = Decimal("100")
@@ -47,7 +47,7 @@ class SyntheticConfig:
         if price % tick != 0:
             raise ValueError("start_price must align to tick_size")
         object.__setattr__(self, "symbol", self.symbol.strip().upper())
-        object.__setattr__(self, "start", self.start.astimezone(timezone.utc))
+        object.__setattr__(self, "start", self.start.astimezone(UTC))
         object.__setattr__(self, "start_price", price)
         object.__setattr__(self, "tick_size", tick)
 

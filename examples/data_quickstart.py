@@ -16,7 +16,10 @@ def main() -> None:
     with tempfile.TemporaryDirectory() as temp_dir:
         path = Path(temp_dir) / "synthetic_trades.csv"
         with path.open("w", newline="", encoding="utf-8") as handle:
-            writer = csv.DictWriter(handle, fieldnames=("timestamp", "symbol", "price", "quantity", "side"))
+            writer = csv.DictWriter(
+                handle,
+                fieldnames=("timestamp", "symbol", "price", "quantity", "side"),
+            )
             writer.writeheader()
             for event in trade_rows:
                 writer.writerow(

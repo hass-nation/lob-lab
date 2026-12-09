@@ -1,7 +1,6 @@
 """Compare TWAP, ex-ante VWAP, and participation execution on seeded data."""
 
 import argparse
-from datetime import timedelta
 from decimal import Decimal
 from pathlib import Path
 
@@ -65,7 +64,8 @@ def main() -> None:
         Path(args.output),
         assumptions=(
             f"Synthetic event seed: {args.seed}; {len(events)} generated events.",
-            "All three strategies use the same event stream, latency, taker fee, and slippage settings.",
+            "All three strategies use the same event stream, latency, taker fee, "
+            "and slippage settings.",
             "VWAP weights are specified before the replay and do not use realized future volume.",
             "Aggressive orders can fill only displayed quantity at the current best ask.",
         ),
