@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Added a published-number drift gate: `baseline/published_metrics.json` stores
+  the headline numbers from all six report sets with a stated tolerance for
+  each, and `scripts/check_metric_drift.py` fails when a number moves past its
+  tolerance, a key disappears, or a new key appears. `--accept "<reason>"`
+  updates the baseline and records the reason plus the before/after values, so
+  a regenerated report cannot hide a regression inside a green build.
 - Added shortfall uncertainty to walk-forward reports: a 95%
   moving-block bootstrap interval per candidate and for the selected held-out
   runs, the winner's margin over the runner-up, and an overlap flag when the

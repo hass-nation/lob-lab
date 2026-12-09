@@ -5,6 +5,8 @@
   install; install optional extras only for the features being exercised.
 - [ ] Run `python scripts/regen_reports.py` and `python scripts/check_reports.py`;
   the committed reports must match the regenerated artifacts.
+- [ ] Run `python scripts/check_metric_drift.py`; accept an intended number
+  change with `--accept "<reason>"` and commit the baseline update.
 - [ ] Review synthetic report assumptions and confirm no profitability claim
   is made.
 - [ ] Confirm generated results use fixed seeds and include fee/latency

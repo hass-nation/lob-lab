@@ -237,6 +237,16 @@ revision, and validates
 against [`schemas/report.schema.json`](schemas/report.schema.json); the check
 excludes those environment fields, which cannot match across machines.
 
+A second gate covers the case the reproducibility check cannot see: a report
+and its commit changing together. `baseline/published_metrics.json` keeps the
+headline numbers from every report set, each with a stated tolerance, and
+`python scripts/check_metric_drift.py` (also part of the `reports` CI job) fails
+when a number moves past its tolerance, when a key disappears, or when a new key
+appears. If the movement is intended, run
+`python scripts/check_metric_drift.py --accept "reason"` and commit the updated
+baseline. The reason and the before/after values are recorded in the baseline
+history, so the acceptance is visible in review.
+
 Reviewing what a change did to a published report is a separate operation:
 
 ```bash

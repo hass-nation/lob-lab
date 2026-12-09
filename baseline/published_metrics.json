@@ -1,0 +1,2145 @@
+{
+  "schema_version": 1,
+  "note": "Key published numbers from every committed report set, with the tolerance that CI applies. An intended change is recorded under 'history' by `python scripts/check_metric_drift.py --accept \"reason\"`.",
+  "tolerances": {
+    "block_size": {
+      "kind": "absolute",
+      "description": "Half a fill per block, on average.",
+      "value": "0.5"
+    },
+    "cost": {
+      "kind": "absolute",
+      "description": "Five hundredths of a currency unit of fees.",
+      "value": "0.05"
+    },
+    "coverage": {
+      "kind": "absolute",
+      "description": "Two percentage points of measured interval coverage.",
+      "value": "0.02"
+    },
+    "exact": {
+      "kind": "exact",
+      "description": "No movement allowed: a count, size, verdict, or bracket."
+    },
+    "fill_rate": {
+      "kind": "absolute",
+      "description": "One percentage point of fill rate.",
+      "value": "0.01"
+    },
+    "pnl": {
+      "kind": "absolute",
+      "description": "A quarter currency unit of PnL or drawdown.",
+      "value": "0.25"
+    },
+    "risk": {
+      "kind": "relative",
+      "description": "Five percent of an inventory-risk measure.",
+      "value": "0.05"
+    },
+    "shortfall_bps": {
+      "kind": "absolute",
+      "description": "One basis point on a shortfall, interval bound, or score.",
+      "value": "1"
+    },
+    "width": {
+      "kind": "relative",
+      "description": "Five percent of a measured interval width.",
+      "value": "0.05"
+    }
+  },
+  "reports": {
+    "reports/capacity/capacity.json": {
+      "break_even[Participation].above_size": {
+        "value": "80",
+        "tolerance": "exact"
+      },
+      "break_even[Participation].below_size": {
+        "value": "60",
+        "tolerance": "exact"
+      },
+      "break_even[TWAP].above_size": {
+        "value": "none",
+        "tolerance": "exact"
+      },
+      "break_even[TWAP].below_size": {
+        "value": "200",
+        "tolerance": "exact"
+      },
+      "points[size=120,strategy=Participation].fees": {
+        "value": "3.52025033976",
+        "tolerance": "cost"
+      },
+      "points[size=120,strategy=Participation].fill_rate": {
+        "value": "0.488611111111111111111111111",
+        "tolerance": "fill_rate"
+      },
+      "points[size=120,strategy=Participation].market_impact_proxy_bps": {
+        "value": "0.7550453424107266754844678797",
+        "tolerance": "shortfall_bps"
+      },
+      "points[size=120,strategy=Participation].selected_parameters": {
+        "value": "{\"rate\":\"0.1\"}",
+        "tolerance": "exact"
+      },
+      "points[size=120,strategy=Participation].test_interval.effective_runs": {
+        "value": "3",
+        "tolerance": "exact"
+      },
+      "points[size=120,strategy=Participation].test_interval.high": {
+        "value": "18.2157",
+        "tolerance": "shortfall_bps"
+      },
+      "points[size=120,strategy=Participation].test_interval.low": {
+        "value": "16.9303",
+        "tolerance": "shortfall_bps"
+      },
+      "points[size=120,strategy=Participation].test_interval.point": {
+        "value": "17.57301805477439988702236365",
+        "tolerance": "shortfall_bps"
+      },
+      "points[size=120,strategy=Participation].total_pnl": {
+        "value": "7.42344846024",
+        "tolerance": "pnl"
+      },
+      "points[size=120,strategy=Participation].validation_score": {
+        "value": "-2.165543948894729340863658262",
+        "tolerance": "shortfall_bps"
+      },
+      "points[size=120,strategy=TWAP].fees": {
+        "value": "5.5030696380",
+        "tolerance": "cost"
+      },
+      "points[size=120,strategy=TWAP].fill_rate": {
+        "value": "0.763888888888888888888888889",
+        "tolerance": "fill_rate"
+      },
+      "points[size=120,strategy=TWAP].market_impact_proxy_bps": {
+        "value": "0.5895285575509704670724398377",
+        "tolerance": "shortfall_bps"
+      },
+      "points[size=120,strategy=TWAP].selected_parameters": {
+        "value": "{\"slices\":\"20\"}",
+        "tolerance": "exact"
+      },
+      "points[size=120,strategy=TWAP].test_interval.effective_runs": {
+        "value": "3",
+        "tolerance": "exact"
+      },
+      "points[size=120,strategy=TWAP].test_interval.high": {
+        "value": "19.9324",
+        "tolerance": "shortfall_bps"
+      },
+      "points[size=120,strategy=TWAP].test_interval.low": {
+        "value": "12.4343",
+        "tolerance": "shortfall_bps"
+      },
+      "points[size=120,strategy=TWAP].test_interval.point": {
+        "value": "16.18336097791109401037510225",
+        "tolerance": "shortfall_bps"
+      },
+      "points[size=120,strategy=TWAP].total_pnl": {
+        "value": "12.4351203620",
+        "tolerance": "pnl"
+      },
+      "points[size=120,strategy=TWAP].validation_score": {
+        "value": "-1.303221657040408007464098350",
+        "tolerance": "shortfall_bps"
+      },
+      "points[size=160,strategy=Participation].fees": {
+        "value": "3.52025033976",
+        "tolerance": "cost"
+      },
+      "points[size=160,strategy=Participation].fill_rate": {
+        "value": "0.3664583333333333333333333333",
+        "tolerance": "fill_rate"
+      },
+      "points[size=160,strategy=Participation].market_impact_proxy_bps": {
+        "value": "0.7550453424107266754844678797",
+        "tolerance": "shortfall_bps"
+      },
+      "points[size=160,strategy=Participation].selected_parameters": {
+        "value": "{\"rate\":\"0.1\"}",
+        "tolerance": "exact"
+      },
+      "points[size=160,strategy=Participation].test_interval.effective_runs": {
+        "value": "3",
+        "tolerance": "exact"
+      },
+      "points[size=160,strategy=Participation].test_interval.high": {
+        "value": "18.5696",
+        "tolerance": "shortfall_bps"
+      },
+      "points[size=160,strategy=Participation].test_interval.low": {
+        "value": "17.6056",
+        "tolerance": "shortfall_bps"
+      },
+      "points[size=160,strategy=Participation].test_interval.point": {
+        "value": "18.08761307060923527603004154",
+        "tolerance": "shortfall_bps"
+      },
+      "points[size=160,strategy=Participation].total_pnl": {
+        "value": "7.42344846024",
+        "tolerance": "pnl"
+      },
+      "points[size=160,strategy=Participation].validation_score": {
+        "value": "-2.541082170919822676423490835",
+        "tolerance": "shortfall_bps"
+      },
+      "points[size=160,strategy=TWAP].fees": {
+        "value": "6.4034035956",
+        "tolerance": "cost"
+      },
+      "points[size=160,strategy=TWAP].fill_rate": {
+        "value": "0.6666666666666666666666666667",
+        "tolerance": "fill_rate"
+      },
+      "points[size=160,strategy=TWAP].market_impact_proxy_bps": {
+        "value": "0.4791933203668695709440602593",
+        "tolerance": "shortfall_bps"
+      },
+      "points[size=160,strategy=TWAP].selected_parameters": {
+        "value": "{\"slices\":\"20\"}",
+        "tolerance": "exact"
+      },
+      "points[size=160,strategy=TWAP].test_interval.effective_runs": {
+        "value": "3",
+        "tolerance": "exact"
+      },
+      "points[size=160,strategy=TWAP].test_interval.high": {
+        "value": "20.5618",
+        "tolerance": "shortfall_bps"
+      },
+      "points[size=160,strategy=TWAP].test_interval.low": {
+        "value": "12.9136",
+        "tolerance": "shortfall_bps"
+      },
+      "points[size=160,strategy=TWAP].test_interval.point": {
+        "value": "16.73771533819409970449506066",
+        "tolerance": "shortfall_bps"
+      },
+      "points[size=160,strategy=TWAP].total_pnl": {
+        "value": "13.9145744044",
+        "tolerance": "pnl"
+      },
+      "points[size=160,strategy=TWAP].validation_score": {
+        "value": "-1.733688917434073109042677364",
+        "tolerance": "shortfall_bps"
+      },
+      "points[size=20,strategy=Participation].fees": {
+        "value": "1.16738005032",
+        "tolerance": "cost"
+      },
+      "points[size=20,strategy=Participation].fill_rate": {
+        "value": "0.9716666666666666666666666667",
+        "tolerance": "fill_rate"
+      },
+      "points[size=20,strategy=Participation].market_impact_proxy_bps": {
+        "value": "1.179035353293858268794533111",
+        "tolerance": "shortfall_bps"
+      },
+      "points[size=20,strategy=Participation].selected_parameters": {
+        "value": "{\"rate\":\"0.1\"}",
+        "tolerance": "exact"
+      },
+      "points[size=20,strategy=Participation].test_interval.effective_runs": {
+        "value": "3",
+        "tolerance": "exact"
+      },
+      "points[size=20,strategy=Participation].test_interval.high": {
+        "value": "11.1032",
+        "tolerance": "shortfall_bps"
+      },
+      "points[size=20,strategy=Participation].test_interval.low": {
+        "value": "8.6211",
+        "tolerance": "shortfall_bps"
+      },
+      "points[size=20,strategy=Participation].test_interval.point": {
+        "value": "9.862162275049381128340306747",
+        "tolerance": "shortfall_bps"
+      },
+      "points[size=20,strategy=Participation].total_pnl": {
+        "value": "5.87187154968",
+        "tolerance": "pnl"
+      },
+      "points[size=20,strategy=Participation].validation_score": {
+        "value": "-1.047100688097668473160045781",
+        "tolerance": "shortfall_bps"
+      },
+      "points[size=20,strategy=TWAP].fees": {
+        "value": "1.2007579122",
+        "tolerance": "cost"
+      },
+      "points[size=20,strategy=TWAP].fill_rate": {
+        "value": "1",
+        "tolerance": "fill_rate"
+      },
+      "points[size=20,strategy=TWAP].market_impact_proxy_bps": {
+        "value": "0.9646425147408647276805597063",
+        "tolerance": "shortfall_bps"
+      },
+      "points[size=20,strategy=TWAP].selected_parameters": {
+        "value": "{\"slices\":\"20\"}",
+        "tolerance": "exact"
+      },
+      "points[size=20,strategy=TWAP].test_interval.effective_runs": {
+        "value": "3",
+        "tolerance": "exact"
+      },
+      "points[size=20,strategy=TWAP].test_interval.high": {
+        "value": "18.7906",
+        "tolerance": "shortfall_bps"
+      },
+      "points[size=20,strategy=TWAP].test_interval.low": {
+        "value": "11.1928",
+        "tolerance": "shortfall_bps"
+      },
+      "points[size=20,strategy=TWAP].test_interval.point": {
+        "value": "14.99170633974050739740240116",
+        "tolerance": "shortfall_bps"
+      },
+      "points[size=20,strategy=TWAP].total_pnl": {
+        "value": "2.7888030878",
+        "tolerance": "pnl"
+      },
+      "points[size=20,strategy=TWAP].validation_score": {
+        "value": "-0.6833735083808872640806014117",
+        "tolerance": "shortfall_bps"
+      },
+      "points[size=200,strategy=Participation].fees": {
+        "value": "3.52025033976",
+        "tolerance": "cost"
+      },
+      "points[size=200,strategy=Participation].fill_rate": {
+        "value": "0.2931666666666666666666666667",
+        "tolerance": "fill_rate"
+      },
+      "points[size=200,strategy=Participation].market_impact_proxy_bps": {
+        "value": "0.7550453424107266754844678797",
+        "tolerance": "shortfall_bps"
+      },
+      "points[size=200,strategy=Participation].selected_parameters": {
+        "value": "{\"rate\":\"0.1\"}",
+        "tolerance": "exact"
+      },
+      "points[size=200,strategy=Participation].test_interval.effective_runs": {
+        "value": "3",
+        "tolerance": "exact"
+      },
+      "points[size=200,strategy=Participation].test_interval.high": {
+        "value": "18.7820",
+        "tolerance": "shortfall_bps"
+      },
+      "points[size=200,strategy=Participation].test_interval.low": {
+        "value": "18.0108",
+        "tolerance": "shortfall_bps"
+      },
+      "points[size=200,strategy=Participation].test_interval.point": {
+        "value": "18.39637008011013650943464827",
+        "tolerance": "shortfall_bps"
+      },
+      "points[size=200,strategy=Participation].total_pnl": {
+        "value": "7.42344846024",
+        "tolerance": "pnl"
+      },
+      "points[size=200,strategy=Participation].validation_score": {
+        "value": "-2.766405104134878677759390378",
+        "tolerance": "shortfall_bps"
+      },
+      "points[size=200,strategy=TWAP].fees": {
+        "value": "6.8636495664",
+        "tolerance": "cost"
+      },
+      "points[size=200,strategy=TWAP].fill_rate": {
+        "value": "0.5716666666666666666666666667",
+        "tolerance": "fill_rate"
+      },
+      "points[size=200,strategy=TWAP].market_impact_proxy_bps": {
+        "value": "0.4934643696092254511252326733",
+        "tolerance": "shortfall_bps"
+      },
+      "points[size=200,strategy=TWAP].selected_parameters": {
+        "value": "{\"slices\":\"20\"}",
+        "tolerance": "exact"
+      },
+      "points[size=200,strategy=TWAP].test_interval.effective_runs": {
+        "value": "3",
+        "tolerance": "exact"
+      },
+      "points[size=200,strategy=TWAP].test_interval.high": {
+        "value": "20.7208",
+        "tolerance": "shortfall_bps"
+      },
+      "points[size=200,strategy=TWAP].test_interval.low": {
+        "value": "13.7758",
+        "tolerance": "shortfall_bps"
+      },
+      "points[size=200,strategy=TWAP].test_interval.point": {
+        "value": "17.24832426472191641646248610",
+        "tolerance": "shortfall_bps"
+      },
+      "points[size=200,strategy=TWAP].total_pnl": {
+        "value": "14.3241824336",
+        "tolerance": "pnl"
+      },
+      "points[size=200,strategy=TWAP].validation_score": {
+        "value": "-2.106929891495054529679375233",
+        "tolerance": "shortfall_bps"
+      },
+      "points[size=40,strategy=Participation].fees": {
+        "value": "2.36797037928",
+        "tolerance": "cost"
+      },
+      "points[size=40,strategy=Participation].fill_rate": {
+        "value": "0.9858333333333333333333333333",
+        "tolerance": "fill_rate"
+      },
+      "points[size=40,strategy=Participation].market_impact_proxy_bps": {
+        "value": "0.9253930056872149641057554483",
+        "tolerance": "shortfall_bps"
+      },
+      "points[size=40,strategy=Participation].selected_parameters": {
+        "value": "{\"rate\":\"0.1\"}",
+        "tolerance": "exact"
+      },
+      "points[size=40,strategy=Participation].test_interval.effective_runs": {
+        "value": "3",
+        "tolerance": "exact"
+      },
+      "points[size=40,strategy=Participation].test_interval.high": {
+        "value": "14.5978",
+        "tolerance": "shortfall_bps"
+      },
+      "points[size=40,strategy=Participation].test_interval.low": {
+        "value": "11.6500",
+        "tolerance": "shortfall_bps"
+      },
+      "points[size=40,strategy=Participation].test_interval.point": {
+        "value": "13.12390782447813786889364419",
+        "tolerance": "shortfall_bps"
+      },
+      "points[size=40,strategy=Participation].total_pnl": {
+        "value": "7.82292602072",
+        "tolerance": "pnl"
+      },
+      "points[size=40,strategy=Participation].validation_score": {
+        "value": "-0.8083112294918915464980842403",
+        "tolerance": "shortfall_bps"
+      },
+      "points[size=40,strategy=TWAP].fees": {
+        "value": "2.2813038468",
+        "tolerance": "cost"
+      },
+      "points[size=40,strategy=TWAP].fill_rate": {
+        "value": "0.950",
+        "tolerance": "fill_rate"
+      },
+      "points[size=40,strategy=TWAP].market_impact_proxy_bps": {
+        "value": "0.8893440283094004891782879823",
+        "tolerance": "shortfall_bps"
+      },
+      "points[size=40,strategy=TWAP].selected_parameters": {
+        "value": "{\"slices\":\"20\"}",
+        "tolerance": "exact"
+      },
+      "points[size=40,strategy=TWAP].test_interval.effective_runs": {
+        "value": "3",
+        "tolerance": "exact"
+      },
+      "points[size=40,strategy=TWAP].test_interval.high": {
+        "value": "19.0291",
+        "tolerance": "shortfall_bps"
+      },
+      "points[size=40,strategy=TWAP].test_interval.low": {
+        "value": "11.4194",
+        "tolerance": "shortfall_bps"
+      },
+      "points[size=40,strategy=TWAP].test_interval.point": {
+        "value": "15.22425809648088751212612683",
+        "tolerance": "shortfall_bps"
+      },
+      "points[size=40,strategy=TWAP].total_pnl": {
+        "value": "5.2979301532",
+        "tolerance": "pnl"
+      },
+      "points[size=40,strategy=TWAP].validation_score": {
+        "value": "-0.7750344552173083121065641287",
+        "tolerance": "shortfall_bps"
+      },
+      "points[size=60,strategy=Participation].fees": {
+        "value": "3.44817494802",
+        "tolerance": "cost"
+      },
+      "points[size=60,strategy=Participation].fill_rate": {
+        "value": "0.957222222222222222222222222",
+        "tolerance": "fill_rate"
+      },
+      "points[size=60,strategy=Participation].market_impact_proxy_bps": {
+        "value": "0.7550453424107266754844678797",
+        "tolerance": "shortfall_bps"
+      },
+      "points[size=60,strategy=Participation].selected_parameters": {
+        "value": "{\"rate\":\"0.1\"}",
+        "tolerance": "exact"
+      },
+      "points[size=60,strategy=Participation].test_interval.effective_runs": {
+        "value": "3",
+        "tolerance": "exact"
+      },
+      "points[size=60,strategy=Participation].test_interval.high": {
+        "value": "16.7326",
+        "tolerance": "shortfall_bps"
+      },
+      "points[size=60,strategy=Participation].test_interval.low": {
+        "value": "14.1558",
+        "tolerance": "shortfall_bps"
+      },
+      "points[size=60,strategy=Participation].test_interval.point": {
+        "value": "15.44417966129438188681326239",
+        "tolerance": "shortfall_bps"
+      },
+      "points[size=60,strategy=Participation].total_pnl": {
+        "value": "7.55056515198",
+        "tolerance": "pnl"
+      },
+      "points[size=60,strategy=Participation].validation_score": {
+        "value": "-0.7566769960587652955061803343",
+        "tolerance": "shortfall_bps"
+      },
+      "points[size=60,strategy=TWAP].fees": {
+        "value": "3.2817697902",
+        "tolerance": "cost"
+      },
+      "points[size=60,strategy=TWAP].fill_rate": {
+        "value": "0.9111111111111111111111111113",
+        "tolerance": "fill_rate"
+      },
+      "points[size=60,strategy=TWAP].market_impact_proxy_bps": {
+        "value": "0.8055259382978134802523365863",
+        "tolerance": "shortfall_bps"
+      },
+      "points[size=60,strategy=TWAP].selected_parameters": {
+        "value": "{\"slices\":\"20\"}",
+        "tolerance": "exact"
+      },
+      "points[size=60,strategy=TWAP].test_interval.effective_runs": {
+        "value": "3",
+        "tolerance": "exact"
+      },
+      "points[size=60,strategy=TWAP].test_interval.high": {
+        "value": "19.0517",
+        "tolerance": "shortfall_bps"
+      },
+      "points[size=60,strategy=TWAP].test_interval.low": {
+        "value": "11.5739",
+        "tolerance": "shortfall_bps"
+      },
+      "points[size=60,strategy=TWAP].test_interval.point": {
+        "value": "15.31280106941793794318308168",
+        "tolerance": "shortfall_bps"
+      },
+      "points[size=60,strategy=TWAP].total_pnl": {
+        "value": "7.7871812098",
+        "tolerance": "pnl"
+      },
+      "points[size=60,strategy=TWAP].validation_score": {
+        "value": "-0.833459675345375863324029069",
+        "tolerance": "shortfall_bps"
+      },
+      "points[size=80,strategy=Participation].fees": {
+        "value": "3.52025033976",
+        "tolerance": "cost"
+      },
+      "points[size=80,strategy=Participation].fill_rate": {
+        "value": "0.7329166666666666666666666667",
+        "tolerance": "fill_rate"
+      },
+      "points[size=80,strategy=Participation].market_impact_proxy_bps": {
+        "value": "0.7550453424107266754844678797",
+        "tolerance": "shortfall_bps"
+      },
+      "points[size=80,strategy=Participation].selected_parameters": {
+        "value": "{\"rate\":\"0.1\"}",
+        "tolerance": "exact"
+      },
+      "points[size=80,strategy=Participation].test_interval.effective_runs": {
+        "value": "3",
+        "tolerance": "exact"
+      },
+      "points[size=80,strategy=Participation].test_interval.high": {
+        "value": "17.5078",
+        "tolerance": "shortfall_bps"
+      },
+      "points[size=80,strategy=Participation].test_interval.low": {
+        "value": "15.5798",
+        "tolerance": "shortfall_bps"
+      },
+      "points[size=80,strategy=Participation].test_interval.point": {
+        "value": "16.54382802310472910900700787",
+        "tolerance": "shortfall_bps"
+      },
+      "points[size=80,strategy=Participation].total_pnl": {
+        "value": "7.42344846024",
+        "tolerance": "pnl"
+      },
+      "points[size=80,strategy=Participation].validation_score": {
+        "value": "-1.414467504844542669743993120",
+        "tolerance": "shortfall_bps"
+      },
+      "points[size=80,strategy=TWAP].fees": {
+        "value": "4.1422617324",
+        "tolerance": "cost"
+      },
+      "points[size=80,strategy=TWAP].fill_rate": {
+        "value": "0.8625",
+        "tolerance": "fill_rate"
+      },
+      "points[size=80,strategy=TWAP].market_impact_proxy_bps": {
+        "value": "0.738733379807413021633343283",
+        "tolerance": "shortfall_bps"
+      },
+      "points[size=80,strategy=TWAP].selected_parameters": {
+        "value": "{\"slices\":\"20\"}",
+        "tolerance": "exact"
+      },
+      "points[size=80,strategy=TWAP].test_interval.effective_runs": {
+        "value": "3",
+        "tolerance": "exact"
+      },
+      "points[size=80,strategy=TWAP].test_interval.high": {
+        "value": "19.2520",
+        "tolerance": "shortfall_bps"
+      },
+      "points[size=80,strategy=TWAP].test_interval.low": {
+        "value": "11.9281",
+        "tolerance": "shortfall_bps"
+      },
+      "points[size=80,strategy=TWAP].test_interval.point": {
+        "value": "15.59006141318203580922723002",
+        "tolerance": "shortfall_bps"
+      },
+      "points[size=80,strategy=TWAP].total_pnl": {
+        "value": "9.7164002676",
+        "tolerance": "pnl"
+      },
+      "points[size=80,strategy=TWAP].validation_score": {
+        "value": "-0.9460714151165317310028979113",
+        "tolerance": "shortfall_bps"
+      },
+      "reference_size": {
+        "value": "20",
+        "tolerance": "exact"
+      },
+      "threshold_bps": {
+        "value": "15",
+        "tolerance": "exact"
+      }
+    },
+    "reports/dataset_walk_forward/rolling_walk_forward.json": {
+      "folds[0].selection[Participation].intervals_overlap": {
+        "value": "true",
+        "tolerance": "exact"
+      },
+      "folds[0].selection[Participation].selected": {
+        "value": "{\"rate\":\"0.1\"}",
+        "tolerance": "exact"
+      },
+      "folds[0].selection[Participation].test_shortfall_interval.effective_runs": {
+        "value": "1",
+        "tolerance": "exact"
+      },
+      "folds[0].selection[Participation].test_shortfall_interval.high": {
+        "value": "8.6843",
+        "tolerance": "shortfall_bps"
+      },
+      "folds[0].selection[Participation].test_shortfall_interval.low": {
+        "value": "6.4809",
+        "tolerance": "shortfall_bps"
+      },
+      "folds[0].selection[Participation].test_shortfall_interval.point": {
+        "value": "7.582573457633053221288515406",
+        "tolerance": "shortfall_bps"
+      },
+      "folds[0].selection[Participation].validation_score": {
+        "value": "4.65903086650000",
+        "tolerance": "shortfall_bps"
+      },
+      "folds[0].selection[Participation].winner_margin": {
+        "value": "0.289805641208333333333333333",
+        "tolerance": "shortfall_bps"
+      },
+      "folds[0].selection[Participation].winner_margin_lower_bound": {
+        "value": "-1.9754",
+        "tolerance": "shortfall_bps"
+      },
+      "folds[0].selection[Participation].winner_margin_verdict": {
+        "value": "not resolved",
+        "tolerance": "exact"
+      },
+      "folds[0].selection[TWAP].intervals_overlap": {
+        "value": "true",
+        "tolerance": "exact"
+      },
+      "folds[0].selection[TWAP].selected": {
+        "value": "{\"slices\":\"5\"}",
+        "tolerance": "exact"
+      },
+      "folds[0].selection[TWAP].test_shortfall_interval.effective_runs": {
+        "value": "1",
+        "tolerance": "exact"
+      },
+      "folds[0].selection[TWAP].test_shortfall_interval.high": {
+        "value": "8.7597",
+        "tolerance": "shortfall_bps"
+      },
+      "folds[0].selection[TWAP].test_shortfall_interval.low": {
+        "value": "1.7112",
+        "tolerance": "shortfall_bps"
+      },
+      "folds[0].selection[TWAP].test_shortfall_interval.point": {
+        "value": "5.235404149326397225556889422",
+        "tolerance": "shortfall_bps"
+      },
+      "folds[0].selection[TWAP].validation_score": {
+        "value": "2.033590007333333333333333333",
+        "tolerance": "shortfall_bps"
+      },
+      "folds[0].selection[TWAP].winner_margin": {
+        "value": "0.774983329666666666666666667",
+        "tolerance": "shortfall_bps"
+      },
+      "folds[0].selection[TWAP].winner_margin_lower_bound": {
+        "value": "-0.7365",
+        "tolerance": "shortfall_bps"
+      },
+      "folds[0].selection[TWAP].winner_margin_verdict": {
+        "value": "not resolved",
+        "tolerance": "exact"
+      },
+      "folds[0].selection[VWAP (fixed ex-ante curve)].selected": {
+        "value": "{}",
+        "tolerance": "exact"
+      },
+      "folds[0].selection[VWAP (fixed ex-ante curve)].test_shortfall_interval.effective_runs": {
+        "value": "1",
+        "tolerance": "exact"
+      },
+      "folds[0].selection[VWAP (fixed ex-ante curve)].test_shortfall_interval.high": {
+        "value": "10.8662",
+        "tolerance": "shortfall_bps"
+      },
+      "folds[0].selection[VWAP (fixed ex-ante curve)].test_shortfall_interval.low": {
+        "value": "0.6987",
+        "tolerance": "shortfall_bps"
+      },
+      "folds[0].selection[VWAP (fixed ex-ante curve)].test_shortfall_interval.point": {
+        "value": "5.782440307056155795651593971",
+        "tolerance": "shortfall_bps"
+      },
+      "folds[0].selection[VWAP (fixed ex-ante curve)].validation_score": {
+        "value": "2.72358033780000",
+        "tolerance": "shortfall_bps"
+      },
+      "folds[0].selection[VWAP (fixed ex-ante curve)].winner_margin_verdict": {
+        "value": "not applicable",
+        "tolerance": "exact"
+      },
+      "folds[1].selection[Participation].intervals_overlap": {
+        "value": "true",
+        "tolerance": "exact"
+      },
+      "folds[1].selection[Participation].selected": {
+        "value": "{\"rate\":\"0.25\"}",
+        "tolerance": "exact"
+      },
+      "folds[1].selection[Participation].test_shortfall_interval.effective_runs": {
+        "value": "1",
+        "tolerance": "exact"
+      },
+      "folds[1].selection[Participation].test_shortfall_interval.high": {
+        "value": "11.3599",
+        "tolerance": "shortfall_bps"
+      },
+      "folds[1].selection[Participation].test_shortfall_interval.low": {
+        "value": "5.1896",
+        "tolerance": "shortfall_bps"
+      },
+      "folds[1].selection[Participation].test_shortfall_interval.point": {
+        "value": "8.274738273839241138292561158",
+        "tolerance": "shortfall_bps"
+      },
+      "folds[1].selection[Participation].validation_score": {
+        "value": "6.011711621162116211621162117",
+        "tolerance": "shortfall_bps"
+      },
+      "folds[1].selection[Participation].winner_margin": {
+        "value": "0.677463600110011001100110010",
+        "tolerance": "shortfall_bps"
+      },
+      "folds[1].selection[Participation].winner_margin_lower_bound": {
+        "value": "-0.9554",
+        "tolerance": "shortfall_bps"
+      },
+      "folds[1].selection[Participation].winner_margin_verdict": {
+        "value": "not resolved",
+        "tolerance": "exact"
+      },
+      "folds[1].selection[TWAP].intervals_overlap": {
+        "value": "true",
+        "tolerance": "exact"
+      },
+      "folds[1].selection[TWAP].selected": {
+        "value": "{\"slices\":\"5\"}",
+        "tolerance": "exact"
+      },
+      "folds[1].selection[TWAP].test_shortfall_interval.effective_runs": {
+        "value": "1",
+        "tolerance": "exact"
+      },
+      "folds[1].selection[TWAP].test_shortfall_interval.high": {
+        "value": "12.3625",
+        "tolerance": "shortfall_bps"
+      },
+      "folds[1].selection[TWAP].test_shortfall_interval.low": {
+        "value": "0.5619",
+        "tolerance": "shortfall_bps"
+      },
+      "folds[1].selection[TWAP].test_shortfall_interval.point": {
+        "value": "6.462235319354301880512564487",
+        "tolerance": "shortfall_bps"
+      },
+      "folds[1].selection[TWAP].validation_score": {
+        "value": "7.01806517451745174517451745",
+        "tolerance": "shortfall_bps"
+      },
+      "folds[1].selection[TWAP].winner_margin": {
+        "value": "0.083454185918591859185918593",
+        "tolerance": "shortfall_bps"
+      },
+      "folds[1].selection[TWAP].winner_margin_lower_bound": {
+        "value": "-2.2090",
+        "tolerance": "shortfall_bps"
+      },
+      "folds[1].selection[TWAP].winner_margin_verdict": {
+        "value": "not resolved",
+        "tolerance": "exact"
+      },
+      "folds[1].selection[VWAP (fixed ex-ante curve)].selected": {
+        "value": "{}",
+        "tolerance": "exact"
+      },
+      "folds[1].selection[VWAP (fixed ex-ante curve)].test_shortfall_interval.effective_runs": {
+        "value": "1",
+        "tolerance": "exact"
+      },
+      "folds[1].selection[VWAP (fixed ex-ante curve)].test_shortfall_interval.high": {
+        "value": "10.7993",
+        "tolerance": "shortfall_bps"
+      },
+      "folds[1].selection[VWAP (fixed ex-ante curve)].test_shortfall_interval.low": {
+        "value": "5.5017",
+        "tolerance": "shortfall_bps"
+      },
+      "folds[1].selection[VWAP (fixed ex-ante curve)].test_shortfall_interval.point": {
+        "value": "8.150496978865035779663837577",
+        "tolerance": "shortfall_bps"
+      },
+      "folds[1].selection[VWAP (fixed ex-ante curve)].validation_score": {
+        "value": "6.974895368036803680368036803",
+        "tolerance": "shortfall_bps"
+      },
+      "folds[1].selection[VWAP (fixed ex-ante curve)].winner_margin_verdict": {
+        "value": "not applicable",
+        "tolerance": "exact"
+      },
+      "folds[2].selection[Participation].intervals_overlap": {
+        "value": "true",
+        "tolerance": "exact"
+      },
+      "folds[2].selection[Participation].selected": {
+        "value": "{\"rate\":\"0.25\"}",
+        "tolerance": "exact"
+      },
+      "folds[2].selection[Participation].test_shortfall_interval.effective_runs": {
+        "value": "1",
+        "tolerance": "exact"
+      },
+      "folds[2].selection[Participation].test_shortfall_interval.high": {
+        "value": "4.0655",
+        "tolerance": "shortfall_bps"
+      },
+      "folds[2].selection[Participation].test_shortfall_interval.low": {
+        "value": "1.6449",
+        "tolerance": "shortfall_bps"
+      },
+      "folds[2].selection[Participation].test_shortfall_interval.point": {
+        "value": "2.855168643354662400853162701",
+        "tolerance": "shortfall_bps"
+      },
+      "folds[2].selection[Participation].validation_score": {
+        "value": "4.675279082626060908637044433",
+        "tolerance": "shortfall_bps"
+      },
+      "folds[2].selection[Participation].winner_margin": {
+        "value": "0.513961566899650524213679480",
+        "tolerance": "shortfall_bps"
+      },
+      "folds[2].selection[Participation].winner_margin_lower_bound": {
+        "value": "-1.2905",
+        "tolerance": "shortfall_bps"
+      },
+      "folds[2].selection[Participation].winner_margin_verdict": {
+        "value": "not resolved",
+        "tolerance": "exact"
+      },
+      "folds[2].selection[TWAP].intervals_overlap": {
+        "value": "true",
+        "tolerance": "exact"
+      },
+      "folds[2].selection[TWAP].selected": {
+        "value": "{\"slices\":\"5\"}",
+        "tolerance": "exact"
+      },
+      "folds[2].selection[TWAP].test_shortfall_interval.effective_runs": {
+        "value": "1",
+        "tolerance": "exact"
+      },
+      "folds[2].selection[TWAP].test_shortfall_interval.high": {
+        "value": "2.8158",
+        "tolerance": "shortfall_bps"
+      },
+      "folds[2].selection[TWAP].test_shortfall_interval.low": {
+        "value": "-11.2980",
+        "tolerance": "shortfall_bps"
+      },
+      "folds[2].selection[TWAP].test_shortfall_interval.point": {
+        "value": "-4.241088477304539092181563687",
+        "tolerance": "shortfall_bps"
+      },
+      "folds[2].selection[TWAP].validation_score": {
+        "value": "1.352195311033449825262106840",
+        "tolerance": "shortfall_bps"
+      },
+      "folds[2].selection[TWAP].winner_margin": {
+        "value": "2.380466845232151772341487767",
+        "tolerance": "shortfall_bps"
+      },
+      "folds[2].selection[TWAP].winner_margin_lower_bound": {
+        "value": "-0.5265",
+        "tolerance": "shortfall_bps"
+      },
+      "folds[2].selection[TWAP].winner_margin_verdict": {
+        "value": "not resolved",
+        "tolerance": "exact"
+      },
+      "folds[2].selection[VWAP (fixed ex-ante curve)].selected": {
+        "value": "{}",
+        "tolerance": "exact"
+      },
+      "folds[2].selection[VWAP (fixed ex-ante curve)].test_shortfall_interval.effective_runs": {
+        "value": "1",
+        "tolerance": "exact"
+      },
+      "folds[2].selection[VWAP (fixed ex-ante curve)].test_shortfall_interval.high": {
+        "value": "6.3481",
+        "tolerance": "shortfall_bps"
+      },
+      "folds[2].selection[VWAP (fixed ex-ante curve)].test_shortfall_interval.low": {
+        "value": "-14.5101",
+        "tolerance": "shortfall_bps"
+      },
+      "folds[2].selection[VWAP (fixed ex-ante curve)].test_shortfall_interval.point": {
+        "value": "-4.080990821302406185429580751",
+        "tolerance": "shortfall_bps"
+      },
+      "folds[2].selection[VWAP (fixed ex-ante curve)].validation_score": {
+        "value": "4.012325666400399400898652023",
+        "tolerance": "shortfall_bps"
+      },
+      "folds[2].selection[VWAP (fixed ex-ante curve)].winner_margin_verdict": {
+        "value": "not applicable",
+        "tolerance": "exact"
+      },
+      "out_of_sample[Participation].max.fees": {
+        "value": "0.48007580278",
+        "tolerance": "cost"
+      },
+      "out_of_sample[Participation].max.fill_rate": {
+        "value": "1",
+        "tolerance": "fill_rate"
+      },
+      "out_of_sample[Participation].max.implementation_shortfall_bps": {
+        "value": "8.27473827383924113829256116",
+        "tolerance": "shortfall_bps"
+      },
+      "out_of_sample[Participation].max.inventory_risk_rms": {
+        "value": "17.92753449899538425813402560",
+        "tolerance": "risk"
+      },
+      "out_of_sample[Participation].max.max_drawdown": {
+        "value": "4.92537752250",
+        "tolerance": "pnl"
+      },
+      "out_of_sample[Participation].max.total_pnl": {
+        "value": "-1.57908970278",
+        "tolerance": "pnl"
+      },
+      "out_of_sample[Participation].mean.fees": {
+        "value": "0.43876647226",
+        "tolerance": "cost"
+      },
+      "out_of_sample[Participation].mean.fill_rate": {
+        "value": "0.9131944444444444444444444443",
+        "tolerance": "fill_rate"
+      },
+      "out_of_sample[Participation].mean.implementation_shortfall_bps": {
+        "value": "6.237493458275652253478079757",
+        "tolerance": "shortfall_bps"
+      },
+      "out_of_sample[Participation].mean.inventory_risk_rms": {
+        "value": "16.95817494324339683141250188",
+        "tolerance": "risk"
+      },
+      "out_of_sample[Participation].mean.max_drawdown": {
+        "value": "3.083937699323333333333333333",
+        "tolerance": "pnl"
+      },
+      "out_of_sample[Participation].mean.total_pnl": {
+        "value": "-2.617794438926666666666666667",
+        "tolerance": "pnl"
+      },
+      "out_of_sample[Participation].min.fees": {
+        "value": "0.40026502250",
+        "tolerance": "cost"
+      },
+      "out_of_sample[Participation].min.fill_rate": {
+        "value": "0.8333333333333333333333333333",
+        "tolerance": "fill_rate"
+      },
+      "out_of_sample[Participation].min.implementation_shortfall_bps": {
+        "value": "2.855168643354662400853162701",
+        "tolerance": "shortfall_bps"
+      },
+      "out_of_sample[Participation].min.inventory_risk_rms": {
+        "value": "15.60736473671632579368371508",
+        "tolerance": "risk"
+      },
+      "out_of_sample[Participation].min.max_drawdown": {
+        "value": "2.02534327225",
+        "tolerance": "pnl"
+      },
+      "out_of_sample[Participation].min.total_pnl": {
+        "value": "-4.52537752250",
+        "tolerance": "pnl"
+      },
+      "out_of_sample[TWAP].max.fees": {
+        "value": "0.42485608136",
+        "tolerance": "cost"
+      },
+      "out_of_sample[TWAP].max.fill_rate": {
+        "value": "0.8833333333333333333333333333",
+        "tolerance": "fill_rate"
+      },
+      "out_of_sample[TWAP].max.implementation_shortfall_bps": {
+        "value": "6.462235319354301880512564487",
+        "tolerance": "shortfall_bps"
+      },
+      "out_of_sample[TWAP].max.inventory_risk_rms": {
+        "value": "13.78057310571484249372530440",
+        "tolerance": "risk"
+      },
+      "out_of_sample[TWAP].max.max_drawdown": {
+        "value": "3.23389119080",
+        "tolerance": "pnl"
+      },
+      "out_of_sample[TWAP].max.total_pnl": {
+        "value": "-1.01599439704",
+        "tolerance": "pnl"
+      },
+      "out_of_sample[TWAP].mean.fees": {
+        "value": "0.3949448238666666666666666667",
+        "tolerance": "cost"
+      },
+      "out_of_sample[TWAP].mean.fill_rate": {
+        "value": "0.8222222222222222222222222223",
+        "tolerance": "fill_rate"
+      },
+      "out_of_sample[TWAP].mean.implementation_shortfall_bps": {
+        "value": "2.485516997125386671295963408",
+        "tolerance": "shortfall_bps"
+      },
+      "out_of_sample[TWAP].mean.inventory_risk_rms": {
+        "value": "12.95481951710146103665985690",
+        "tolerance": "risk"
+      },
+      "out_of_sample[TWAP].mean.max_drawdown": {
+        "value": "2.208214812506666666666666667",
+        "tolerance": "pnl"
+      },
+      "out_of_sample[TWAP].mean.total_pnl": {
+        "value": "-1.71706415720",
+        "tolerance": "pnl"
+      },
+      "out_of_sample[TWAP].min.fees": {
+        "value": "0.37196919320",
+        "tolerance": "cost"
+      },
+      "out_of_sample[TWAP].min.fill_rate": {
+        "value": "0.775",
+        "tolerance": "fill_rate"
+      },
+      "out_of_sample[TWAP].min.implementation_shortfall_bps": {
+        "value": "-4.241088477304539092181563687",
+        "tolerance": "shortfall_bps"
+      },
+      "out_of_sample[TWAP].min.inventory_risk_rms": {
+        "value": "11.32717001231132215271827979",
+        "tolerance": "risk"
+      },
+      "out_of_sample[TWAP].min.max_drawdown": {
+        "value": "1.69402799992",
+        "tolerance": "pnl"
+      },
+      "out_of_sample[TWAP].min.total_pnl": {
+        "value": "-2.82193519320",
+        "tolerance": "pnl"
+      },
+      "out_of_sample[VWAP (fixed ex-ante curve)].max.fees": {
+        "value": "0.458584253840",
+        "tolerance": "cost"
+      },
+      "out_of_sample[VWAP (fixed ex-ante curve)].max.fill_rate": {
+        "value": "0.9533333333333333333333333333",
+        "tolerance": "fill_rate"
+      },
+      "out_of_sample[VWAP (fixed ex-ante curve)].max.implementation_shortfall_bps": {
+        "value": "8.150496978865035779663837577",
+        "tolerance": "shortfall_bps"
+      },
+      "out_of_sample[VWAP (fixed ex-ante curve)].max.inventory_risk_rms": {
+        "value": "14.22934218604707838934267803",
+        "tolerance": "risk"
+      },
+      "out_of_sample[VWAP (fixed ex-ante curve)].max.max_drawdown": {
+        "value": "3.241147834320",
+        "tolerance": "pnl"
+      },
+      "out_of_sample[VWAP (fixed ex-ante curve)].max.total_pnl": {
+        "value": "-1.147230559424",
+        "tolerance": "pnl"
+      },
+      "out_of_sample[VWAP (fixed ex-ante curve)].mean.fees": {
+        "value": "0.404869122864",
+        "tolerance": "cost"
+      },
+      "out_of_sample[VWAP (fixed ex-ante curve)].mean.fill_rate": {
+        "value": "0.8427777777777777777777777777",
+        "tolerance": "fill_rate"
+      },
+      "out_of_sample[VWAP (fixed ex-ante curve)].mean.implementation_shortfall_bps": {
+        "value": "3.28398215487292846329528360",
+        "tolerance": "shortfall_bps"
+      },
+      "out_of_sample[VWAP (fixed ex-ante curve)].mean.inventory_risk_rms": {
+        "value": "12.57674746245334133363971391",
+        "tolerance": "risk"
+      },
+      "out_of_sample[VWAP (fixed ex-ante curve)].mean.max_drawdown": {
+        "value": "2.271701168981333333333333333",
+        "tolerance": "pnl"
+      },
+      "out_of_sample[VWAP (fixed ex-ante curve)].mean.total_pnl": {
+        "value": "-1.908883442864",
+        "tolerance": "pnl"
+      },
+      "out_of_sample[VWAP (fixed ex-ante curve)].min.fees": {
+        "value": "0.363989675328",
+        "tolerance": "cost"
+      },
+      "out_of_sample[VWAP (fixed ex-ante curve)].min.fill_rate": {
+        "value": "0.7583333333333333333333333333",
+        "tolerance": "fill_rate"
+      },
+      "out_of_sample[VWAP (fixed ex-ante curve)].min.implementation_shortfall_bps": {
+        "value": "-4.08099082130240618542958075",
+        "tolerance": "shortfall_bps"
+      },
+      "out_of_sample[VWAP (fixed ex-ante curve)].min.inventory_risk_rms": {
+        "value": "10.87815670659939212356544546",
+        "tolerance": "risk"
+      },
+      "out_of_sample[VWAP (fixed ex-ante curve)].min.max_drawdown": {
+        "value": "1.668054081440",
+        "tolerance": "pnl"
+      },
+      "out_of_sample[VWAP (fixed ex-ante curve)].min.total_pnl": {
+        "value": "-2.860366315328",
+        "tolerance": "pnl"
+      }
+    },
+    "reports/rolling_walk_forward/rolling_walk_forward.json": {
+      "folds[0].selection[Participation].intervals_overlap": {
+        "value": "true",
+        "tolerance": "exact"
+      },
+      "folds[0].selection[Participation].selected": {
+        "value": "{\"rate\":\"0.25\"}",
+        "tolerance": "exact"
+      },
+      "folds[0].selection[Participation].test_shortfall_interval.effective_runs": {
+        "value": "3",
+        "tolerance": "exact"
+      },
+      "folds[0].selection[Participation].test_shortfall_interval.high": {
+        "value": "8.0312",
+        "tolerance": "shortfall_bps"
+      },
+      "folds[0].selection[Participation].test_shortfall_interval.low": {
+        "value": "5.5421",
+        "tolerance": "shortfall_bps"
+      },
+      "folds[0].selection[Participation].test_shortfall_interval.point": {
+        "value": "6.78661771993565259462115585",
+        "tolerance": "shortfall_bps"
+      },
+      "folds[0].selection[Participation].validation_score": {
+        "value": "6.54804373151631601672726535",
+        "tolerance": "shortfall_bps"
+      },
+      "folds[0].selection[Participation].winner_margin": {
+        "value": "0.238028453314438036274860117",
+        "tolerance": "shortfall_bps"
+      },
+      "folds[0].selection[Participation].winner_margin_lower_bound": {
+        "value": "-1.0072",
+        "tolerance": "shortfall_bps"
+      },
+      "folds[0].selection[Participation].winner_margin_verdict": {
+        "value": "not resolved",
+        "tolerance": "exact"
+      },
+      "folds[0].selection[TWAP].intervals_overlap": {
+        "value": "true",
+        "tolerance": "exact"
+      },
+      "folds[0].selection[TWAP].selected": {
+        "value": "{\"slices\":\"5\"}",
+        "tolerance": "exact"
+      },
+      "folds[0].selection[TWAP].test_shortfall_interval.effective_runs": {
+        "value": "3",
+        "tolerance": "exact"
+      },
+      "folds[0].selection[TWAP].test_shortfall_interval.high": {
+        "value": "9.9854",
+        "tolerance": "shortfall_bps"
+      },
+      "folds[0].selection[TWAP].test_shortfall_interval.low": {
+        "value": "4.2542",
+        "tolerance": "shortfall_bps"
+      },
+      "folds[0].selection[TWAP].test_shortfall_interval.point": {
+        "value": "7.119785383084926064236492763",
+        "tolerance": "shortfall_bps"
+      },
+      "folds[0].selection[TWAP].validation_score": {
+        "value": "6.859039353128097181852324527",
+        "tolerance": "shortfall_bps"
+      },
+      "folds[0].selection[TWAP].winner_margin": {
+        "value": "0.916884948964686451268365780",
+        "tolerance": "shortfall_bps"
+      },
+      "folds[0].selection[TWAP].winner_margin_lower_bound": {
+        "value": "-1.8833",
+        "tolerance": "shortfall_bps"
+      },
+      "folds[0].selection[TWAP].winner_margin_verdict": {
+        "value": "not resolved",
+        "tolerance": "exact"
+      },
+      "folds[0].selection[VWAP (fixed ex-ante curve)].selected": {
+        "value": "{}",
+        "tolerance": "exact"
+      },
+      "folds[0].selection[VWAP (fixed ex-ante curve)].test_shortfall_interval.effective_runs": {
+        "value": "3",
+        "tolerance": "exact"
+      },
+      "folds[0].selection[VWAP (fixed ex-ante curve)].test_shortfall_interval.high": {
+        "value": "12.6707",
+        "tolerance": "shortfall_bps"
+      },
+      "folds[0].selection[VWAP (fixed ex-ante curve)].test_shortfall_interval.low": {
+        "value": "4.9049",
+        "tolerance": "shortfall_bps"
+      },
+      "folds[0].selection[VWAP (fixed ex-ante curve)].test_shortfall_interval.point": {
+        "value": "8.787786266567304600777589937",
+        "tolerance": "shortfall_bps"
+      },
+      "folds[0].selection[VWAP (fixed ex-ante curve)].validation_score": {
+        "value": "7.68351504959682725611063397",
+        "tolerance": "shortfall_bps"
+      },
+      "folds[0].selection[VWAP (fixed ex-ante curve)].winner_margin_verdict": {
+        "value": "not applicable",
+        "tolerance": "exact"
+      },
+      "folds[1].selection[Participation].intervals_overlap": {
+        "value": "true",
+        "tolerance": "exact"
+      },
+      "folds[1].selection[Participation].selected": {
+        "value": "{\"rate\":\"0.25\"}",
+        "tolerance": "exact"
+      },
+      "folds[1].selection[Participation].test_shortfall_interval.effective_runs": {
+        "value": "3",
+        "tolerance": "exact"
+      },
+      "folds[1].selection[Participation].test_shortfall_interval.high": {
+        "value": "3.1579",
+        "tolerance": "shortfall_bps"
+      },
+      "folds[1].selection[Participation].test_shortfall_interval.low": {
+        "value": "1.0041",
+        "tolerance": "shortfall_bps"
+      },
+      "folds[1].selection[Participation].test_shortfall_interval.point": {
+        "value": "2.081032682111597695498834067",
+        "tolerance": "shortfall_bps"
+      },
+      "folds[1].selection[Participation].validation_score": {
+        "value": "4.67845532043094004986158726",
+        "tolerance": "shortfall_bps"
+      },
+      "folds[1].selection[Participation].winner_margin": {
+        "value": "1.502264524762474294134389807",
+        "tolerance": "shortfall_bps"
+      },
+      "folds[1].selection[Participation].winner_margin_lower_bound": {
+        "value": "0.4471",
+        "tolerance": "shortfall_bps"
+      },
+      "folds[1].selection[Participation].winner_margin_verdict": {
+        "value": "resolved",
+        "tolerance": "exact"
+      },
+      "folds[1].selection[TWAP].intervals_overlap": {
+        "value": "true",
+        "tolerance": "exact"
+      },
+      "folds[1].selection[TWAP].selected": {
+        "value": "{\"slices\":\"5\"}",
+        "tolerance": "exact"
+      },
+      "folds[1].selection[TWAP].test_shortfall_interval.effective_runs": {
+        "value": "3",
+        "tolerance": "exact"
+      },
+      "folds[1].selection[TWAP].test_shortfall_interval.high": {
+        "value": "-0.3557",
+        "tolerance": "shortfall_bps"
+      },
+      "folds[1].selection[TWAP].test_shortfall_interval.low": {
+        "value": "-6.0008",
+        "tolerance": "shortfall_bps"
+      },
+      "folds[1].selection[TWAP].test_shortfall_interval.point": {
+        "value": "-3.178207865648038375458420672",
+        "tolerance": "shortfall_bps"
+      },
+      "folds[1].selection[TWAP].validation_score": {
+        "value": "0.3161891838690824622513521273",
+        "tolerance": "shortfall_bps"
+      },
+      "folds[1].selection[TWAP].winner_margin": {
+        "value": "1.931504867913735975206330756",
+        "tolerance": "shortfall_bps"
+      },
+      "folds[1].selection[TWAP].winner_margin_lower_bound": {
+        "value": "-0.6102",
+        "tolerance": "shortfall_bps"
+      },
+      "folds[1].selection[TWAP].winner_margin_verdict": {
+        "value": "not resolved",
+        "tolerance": "exact"
+      },
+      "folds[1].selection[VWAP (fixed ex-ante curve)].selected": {
+        "value": "{}",
+        "tolerance": "exact"
+      },
+      "folds[1].selection[VWAP (fixed ex-ante curve)].test_shortfall_interval.effective_runs": {
+        "value": "3",
+        "tolerance": "exact"
+      },
+      "folds[1].selection[VWAP (fixed ex-ante curve)].test_shortfall_interval.high": {
+        "value": "1.6574",
+        "tolerance": "shortfall_bps"
+      },
+      "folds[1].selection[VWAP (fixed ex-ante curve)].test_shortfall_interval.low": {
+        "value": "-5.3001",
+        "tolerance": "shortfall_bps"
+      },
+      "folds[1].selection[VWAP (fixed ex-ante curve)].test_shortfall_interval.point": {
+        "value": "-1.821379722523275585025003577",
+        "tolerance": "shortfall_bps"
+      },
+      "folds[1].selection[VWAP (fixed ex-ante curve)].validation_score": {
+        "value": "1.974515815032393398859915197",
+        "tolerance": "shortfall_bps"
+      },
+      "folds[1].selection[VWAP (fixed ex-ante curve)].winner_margin_verdict": {
+        "value": "not applicable",
+        "tolerance": "exact"
+      },
+      "folds[2].selection[Participation].intervals_overlap": {
+        "value": "false",
+        "tolerance": "exact"
+      },
+      "folds[2].selection[Participation].selected": {
+        "value": "{\"rate\":\"0.25\"}",
+        "tolerance": "exact"
+      },
+      "folds[2].selection[Participation].test_shortfall_interval.effective_runs": {
+        "value": "3",
+        "tolerance": "exact"
+      },
+      "folds[2].selection[Participation].test_shortfall_interval.high": {
+        "value": "7.1582",
+        "tolerance": "shortfall_bps"
+      },
+      "folds[2].selection[Participation].test_shortfall_interval.low": {
+        "value": "3.2210",
+        "tolerance": "shortfall_bps"
+      },
+      "folds[2].selection[Participation].test_shortfall_interval.point": {
+        "value": "5.189609490587994462157069273",
+        "tolerance": "shortfall_bps"
+      },
+      "folds[2].selection[Participation].validation_score": {
+        "value": "5.94845109437419250318188399",
+        "tolerance": "shortfall_bps"
+      },
+      "folds[2].selection[Participation].winner_margin": {
+        "value": "2.62076710657889096884226304",
+        "tolerance": "shortfall_bps"
+      },
+      "folds[2].selection[Participation].winner_margin_lower_bound": {
+        "value": "0.8019",
+        "tolerance": "shortfall_bps"
+      },
+      "folds[2].selection[Participation].winner_margin_verdict": {
+        "value": "resolved",
+        "tolerance": "exact"
+      },
+      "folds[2].selection[TWAP].intervals_overlap": {
+        "value": "true",
+        "tolerance": "exact"
+      },
+      "folds[2].selection[TWAP].selected": {
+        "value": "{\"slices\":\"5\"}",
+        "tolerance": "exact"
+      },
+      "folds[2].selection[TWAP].test_shortfall_interval.effective_runs": {
+        "value": "3",
+        "tolerance": "exact"
+      },
+      "folds[2].selection[TWAP].test_shortfall_interval.high": {
+        "value": "6.8006",
+        "tolerance": "shortfall_bps"
+      },
+      "folds[2].selection[TWAP].test_shortfall_interval.low": {
+        "value": "1.3720",
+        "tolerance": "shortfall_bps"
+      },
+      "folds[2].selection[TWAP].test_shortfall_interval.point": {
+        "value": "4.086276476142764010120331993",
+        "tolerance": "shortfall_bps"
+      },
+      "folds[2].selection[TWAP].validation_score": {
+        "value": "3.006566376725520970128256850",
+        "tolerance": "shortfall_bps"
+      },
+      "folds[2].selection[TWAP].winner_margin": {
+        "value": "2.743662276349095999902879713",
+        "tolerance": "shortfall_bps"
+      },
+      "folds[2].selection[TWAP].winner_margin_lower_bound": {
+        "value": "-2.2043",
+        "tolerance": "shortfall_bps"
+      },
+      "folds[2].selection[TWAP].winner_margin_verdict": {
+        "value": "not resolved",
+        "tolerance": "exact"
+      },
+      "folds[2].selection[VWAP (fixed ex-ante curve)].selected": {
+        "value": "{}",
+        "tolerance": "exact"
+      },
+      "folds[2].selection[VWAP (fixed ex-ante curve)].test_shortfall_interval.effective_runs": {
+        "value": "3",
+        "tolerance": "exact"
+      },
+      "folds[2].selection[VWAP (fixed ex-ante curve)].test_shortfall_interval.high": {
+        "value": "6.9778",
+        "tolerance": "shortfall_bps"
+      },
+      "folds[2].selection[VWAP (fixed ex-ante curve)].test_shortfall_interval.low": {
+        "value": "2.8888",
+        "tolerance": "shortfall_bps"
+      },
+      "folds[2].selection[VWAP (fixed ex-ante curve)].test_shortfall_interval.point": {
+        "value": "4.93329303019264804679998551",
+        "tolerance": "shortfall_bps"
+      },
+      "folds[2].selection[VWAP (fixed ex-ante curve)].validation_score": {
+        "value": "6.452812683715365914750161683",
+        "tolerance": "shortfall_bps"
+      },
+      "folds[2].selection[VWAP (fixed ex-ante curve)].winner_margin_verdict": {
+        "value": "not applicable",
+        "tolerance": "exact"
+      },
+      "out_of_sample[Participation].max.fees": {
+        "value": "0.4630936380666666666666666667",
+        "tolerance": "cost"
+      },
+      "out_of_sample[Participation].max.fill_rate": {
+        "value": "0.9652777777777777777777777777",
+        "tolerance": "fill_rate"
+      },
+      "out_of_sample[Participation].max.implementation_shortfall_bps": {
+        "value": "6.78661771993565259462115585",
+        "tolerance": "shortfall_bps"
+      },
+      "out_of_sample[Participation].max.inventory_risk_rms": {
+        "value": "21.23197652226179654382625929",
+        "tolerance": "risk"
+      },
+      "out_of_sample[Participation].max.max_drawdown": {
+        "value": "3.999174332566666666666666667",
+        "tolerance": "pnl"
+      },
+      "out_of_sample[Participation].max.total_pnl": {
+        "value": "-0.6846173047333333333333333333",
+        "tolerance": "pnl"
+      },
+      "out_of_sample[Participation].mean.fees": {
+        "value": "0.4564858662444444444444444443",
+        "tolerance": "cost"
+      },
+      "out_of_sample[Participation].mean.fill_rate": {
+        "value": "0.9502314814814814814814814817",
+        "tolerance": "fill_rate"
+      },
+      "out_of_sample[Participation].mean.implementation_shortfall_bps": {
+        "value": "4.685753297545081584092353063",
+        "tolerance": "shortfall_bps"
+      },
+      "out_of_sample[Participation].mean.inventory_risk_rms": {
+        "value": "20.52593828973194332730206746",
+        "tolerance": "risk"
+      },
+      "out_of_sample[Participation].mean.max_drawdown": {
+        "value": "3.593900860472222222222222223",
+        "tolerance": "pnl"
+      },
+      "out_of_sample[Participation].mean.total_pnl": {
+        "value": "-1.552205977355555555555555555",
+        "tolerance": "pnl"
+      },
+      "out_of_sample[Participation].min.fees": {
+        "value": "0.4505033791666666666666666667",
+        "tolerance": "cost"
+      },
+      "out_of_sample[Participation].min.fill_rate": {
+        "value": "0.937500000000000000000000000",
+        "tolerance": "fill_rate"
+      },
+      "out_of_sample[Participation].min.implementation_shortfall_bps": {
+        "value": "2.081032682111597695498834067",
+        "tolerance": "shortfall_bps"
+      },
+      "out_of_sample[Participation].min.inventory_risk_rms": {
+        "value": "20.02220568247183851650159504",
+        "tolerance": "risk"
+      },
+      "out_of_sample[Participation].min.max_drawdown": {
+        "value": "3.38444471095",
+        "tolerance": "pnl"
+      },
+      "out_of_sample[Participation].min.total_pnl": {
+        "value": "-2.980732545833333333333333333",
+        "tolerance": "pnl"
+      },
+      "out_of_sample[TWAP].max.fees": {
+        "value": "0.3954708764666666666666666667",
+        "tolerance": "cost"
+      },
+      "out_of_sample[TWAP].max.fill_rate": {
+        "value": "0.822222222222222222222222222",
+        "tolerance": "fill_rate"
+      },
+      "out_of_sample[TWAP].max.implementation_shortfall_bps": {
+        "value": "7.119785383084926064236492763",
+        "tolerance": "shortfall_bps"
+      },
+      "out_of_sample[TWAP].max.inventory_risk_rms": {
+        "value": "13.05946169821619278555480739",
+        "tolerance": "risk"
+      },
+      "out_of_sample[TWAP].max.max_drawdown": {
+        "value": "2.387606350626666666666666667",
+        "tolerance": "pnl"
+      },
+      "out_of_sample[TWAP].max.total_pnl": {
+        "value": "-0.4209891745066666666666666667",
+        "tolerance": "pnl"
+      },
+      "out_of_sample[TWAP].mean.fees": {
+        "value": "0.3838490921822222222222222223",
+        "tolerance": "cost"
+      },
+      "out_of_sample[TWAP].mean.fill_rate": {
+        "value": "0.799074074074074074074074074",
+        "tolerance": "fill_rate"
+      },
+      "out_of_sample[TWAP].mean.implementation_shortfall_bps": {
+        "value": "2.675951331193217232966134695",
+        "tolerance": "shortfall_bps"
+      },
+      "out_of_sample[TWAP].mean.inventory_risk_rms": {
+        "value": "12.93514158014791976347039109",
+        "tolerance": "risk"
+      },
+      "out_of_sample[TWAP].mean.max_drawdown": {
+        "value": "2.182445458271111111111111111",
+        "tolerance": "pnl"
+      },
+      "out_of_sample[TWAP].mean.total_pnl": {
+        "value": "-1.069532225515555555555555556",
+        "tolerance": "pnl"
+      },
+      "out_of_sample[TWAP].min.fees": {
+        "value": "0.3736264255733333333333333333",
+        "tolerance": "cost"
+      },
+      "out_of_sample[TWAP].min.fill_rate": {
+        "value": "0.7777777777777777777777777777",
+        "tolerance": "fill_rate"
+      },
+      "out_of_sample[TWAP].min.implementation_shortfall_bps": {
+        "value": "-3.178207865648038375458420672",
+        "tolerance": "shortfall_bps"
+      },
+      "out_of_sample[TWAP].min.inventory_risk_rms": {
+        "value": "12.86993257215718607334359895",
+        "tolerance": "risk"
+      },
+      "out_of_sample[TWAP].min.max_drawdown": {
+        "value": "1.948490587133333333333333333",
+        "tolerance": "pnl"
+      },
+      "out_of_sample[TWAP].min.total_pnl": {
+        "value": "-1.71775429224",
+        "tolerance": "pnl"
+      },
+      "out_of_sample[VWAP (fixed ex-ante curve)].max.fees": {
+        "value": "0.457217717200",
+        "tolerance": "cost"
+      },
+      "out_of_sample[VWAP (fixed ex-ante curve)].max.fill_rate": {
+        "value": "0.9505555555555555555555555557",
+        "tolerance": "fill_rate"
+      },
+      "out_of_sample[VWAP (fixed ex-ante curve)].max.implementation_shortfall_bps": {
+        "value": "8.787786266567304600777589937",
+        "tolerance": "shortfall_bps"
+      },
+      "out_of_sample[VWAP (fixed ex-ante curve)].max.inventory_risk_rms": {
+        "value": "14.33706145773775683902247594",
+        "tolerance": "risk"
+      },
+      "out_of_sample[VWAP (fixed ex-ante curve)].max.max_drawdown": {
+        "value": "2.636353225778666666666666667",
+        "tolerance": "pnl"
+      },
+      "out_of_sample[VWAP (fixed ex-ante curve)].max.total_pnl": {
+        "value": "-0.6240038240186666666666666667",
+        "tolerance": "pnl"
+      },
+      "out_of_sample[VWAP (fixed ex-ante curve)].mean.fees": {
+        "value": "0.4384733896213333333333333333",
+        "tolerance": "cost"
+      },
+      "out_of_sample[VWAP (fixed ex-ante curve)].mean.fill_rate": {
+        "value": "0.912777777777777777777777778",
+        "tolerance": "fill_rate"
+      },
+      "out_of_sample[VWAP (fixed ex-ante curve)].mean.implementation_shortfall_bps": {
+        "value": "3.96656652474555902085085729",
+        "tolerance": "shortfall_bps"
+      },
+      "out_of_sample[VWAP (fixed ex-ante curve)].mean.inventory_risk_rms": {
+        "value": "13.73720112646399863693334227",
+        "tolerance": "risk"
+      },
+      "out_of_sample[VWAP (fixed ex-ante curve)].mean.max_drawdown": {
+        "value": "2.443832292263111111111111111",
+        "tolerance": "pnl"
+      },
+      "out_of_sample[VWAP (fixed ex-ante curve)].mean.total_pnl": {
+        "value": "-1.379421496288000000000000000",
+        "tolerance": "pnl"
+      },
+      "out_of_sample[VWAP (fixed ex-ante curve)].min.fees": {
+        "value": "0.4227187209786666666666666667",
+        "tolerance": "cost"
+      },
+      "out_of_sample[VWAP (fixed ex-ante curve)].min.fill_rate": {
+        "value": "0.880",
+        "tolerance": "fill_rate"
+      },
+      "out_of_sample[VWAP (fixed ex-ante curve)].min.implementation_shortfall_bps": {
+        "value": "-1.821379722523275585025003577",
+        "tolerance": "shortfall_bps"
+      },
+      "out_of_sample[VWAP (fixed ex-ante curve)].min.inventory_risk_rms": {
+        "value": "13.06920852157437809680111217",
+        "tolerance": "risk"
+      },
+      "out_of_sample[VWAP (fixed ex-ante curve)].min.max_drawdown": {
+        "value": "2.119088049021333333333333333",
+        "tolerance": "pnl"
+      },
+      "out_of_sample[VWAP (fixed ex-ante curve)].min.total_pnl": {
+        "value": "-2.043523614312",
+        "tolerance": "pnl"
+      }
+    },
+    "reports/synthetic_comparison/results.json": {
+      "experiments[10% participation].fees": {
+        "value": "0.40009180518",
+        "tolerance": "cost"
+      },
+      "experiments[10% participation].fill_rate": {
+        "value": "1",
+        "tolerance": "fill_rate"
+      },
+      "experiments[10% participation].implementation_shortfall_bps": {
+        "value": "2.29512950000",
+        "tolerance": "shortfall_bps"
+      },
+      "experiments[10% participation].inventory_risk_rms": {
+        "value": "16.60810118416041736744353124",
+        "tolerance": "risk"
+      },
+      "experiments[10% participation].max_drawdown": {
+        "value": "2.42001450090",
+        "tolerance": "pnl"
+      },
+      "experiments[10% participation].total_pnl": {
+        "value": "-1.25911770518",
+        "tolerance": "pnl"
+      },
+      "experiments[TWAP].fees": {
+        "value": "0.4001600120",
+        "tolerance": "cost"
+      },
+      "experiments[TWAP].fill_rate": {
+        "value": "1",
+        "tolerance": "fill_rate"
+      },
+      "experiments[TWAP].implementation_shortfall_bps": {
+        "value": "4.00030000",
+        "tolerance": "shortfall_bps"
+      },
+      "experiments[TWAP].inventory_risk_rms": {
+        "value": "12.33080615725528620430633036",
+        "tolerance": "risk"
+      },
+      "experiments[TWAP].max_drawdown": {
+        "value": "2.3601920112",
+        "tolerance": "pnl"
+      },
+      "experiments[TWAP].total_pnl": {
+        "value": "-1.6002200120",
+        "tolerance": "pnl"
+      },
+      "experiments[VWAP (ex-ante curve)].fees": {
+        "value": "0.40017361336",
+        "tolerance": "cost"
+      },
+      "experiments[VWAP (ex-ante curve)].fill_rate": {
+        "value": "1",
+        "tolerance": "fill_rate"
+      },
+      "experiments[VWAP (ex-ante curve)].implementation_shortfall_bps": {
+        "value": "4.3403340000",
+        "tolerance": "shortfall_bps"
+      },
+      "experiments[VWAP (ex-ante curve)].inventory_risk_rms": {
+        "value": "12.60923393738909414039960537",
+        "tolerance": "risk"
+      },
+      "experiments[VWAP (ex-ante curve)].max_drawdown": {
+        "value": "2.42022021300",
+        "tolerance": "pnl"
+      },
+      "experiments[VWAP (ex-ante curve)].total_pnl": {
+        "value": "-1.66824041336",
+        "tolerance": "pnl"
+      }
+    },
+    "reports/uncertainty_calibration/calibration.json": {
+      "block_rule[threshold=0.2,scale=1].mean_block_size": {
+        "value": "3.50",
+        "tolerance": "block_size"
+      },
+      "block_rule[threshold=0.2,scale=1].mean_width_bps": {
+        "value": "5.5187",
+        "tolerance": "width"
+      },
+      "block_rule[threshold=0.2,scale=2].mean_block_size": {
+        "value": "7.00",
+        "tolerance": "block_size"
+      },
+      "block_rule[threshold=0.2,scale=2].mean_width_bps": {
+        "value": "5.7898",
+        "tolerance": "width"
+      },
+      "block_rule[threshold=0.4,scale=1].mean_block_size": {
+        "value": "2.75",
+        "tolerance": "block_size"
+      },
+      "block_rule[threshold=0.4,scale=1].mean_width_bps": {
+        "value": "5.2421",
+        "tolerance": "width"
+      },
+      "block_rule[threshold=0.4,scale=2].mean_block_size": {
+        "value": "5.50",
+        "tolerance": "block_size"
+      },
+      "block_rule[threshold=0.4,scale=2].mean_width_bps": {
+        "value": "5.3654",
+        "tolerance": "width"
+      },
+      "block_rule[threshold=0.6,scale=1].mean_block_size": {
+        "value": "2.00",
+        "tolerance": "block_size"
+      },
+      "block_rule[threshold=0.6,scale=1].mean_width_bps": {
+        "value": "4.7345",
+        "tolerance": "width"
+      },
+      "block_rule[threshold=0.6,scale=2].mean_block_size": {
+        "value": "4.00",
+        "tolerance": "block_size"
+      },
+      "block_rule[threshold=0.6,scale=2].mean_width_bps": {
+        "value": "5.4070",
+        "tolerance": "width"
+      },
+      "coverage[phi=0.0,fills=100].coverage": {
+        "value": "0.9600",
+        "tolerance": "coverage"
+      },
+      "coverage[phi=0.0,fills=100].mean_width_bps": {
+        "value": "224.5178",
+        "tolerance": "width"
+      },
+      "coverage[phi=0.0,fills=20].coverage": {
+        "value": "0.9350",
+        "tolerance": "coverage"
+      },
+      "coverage[phi=0.0,fills=20].mean_width_bps": {
+        "value": "100.2547",
+        "tolerance": "width"
+      },
+      "coverage[phi=0.0,fills=5].coverage": {
+        "value": "0.9150",
+        "tolerance": "coverage"
+      },
+      "coverage[phi=0.0,fills=5].mean_width_bps": {
+        "value": "47.9425",
+        "tolerance": "width"
+      },
+      "coverage[phi=0.3,fills=100].coverage": {
+        "value": "0.8550",
+        "tolerance": "coverage"
+      },
+      "coverage[phi=0.3,fills=100].mean_width_bps": {
+        "value": "228.3621",
+        "tolerance": "width"
+      },
+      "coverage[phi=0.3,fills=20].coverage": {
+        "value": "0.8850",
+        "tolerance": "coverage"
+      },
+      "coverage[phi=0.3,fills=20].mean_width_bps": {
+        "value": "102.5647",
+        "tolerance": "width"
+      },
+      "coverage[phi=0.3,fills=5].coverage": {
+        "value": "0.8050",
+        "tolerance": "coverage"
+      },
+      "coverage[phi=0.3,fills=5].mean_width_bps": {
+        "value": "45.6232",
+        "tolerance": "width"
+      },
+      "coverage[phi=0.6,fills=100].coverage": {
+        "value": "0.9350",
+        "tolerance": "coverage"
+      },
+      "coverage[phi=0.6,fills=100].mean_width_bps": {
+        "value": "393.5385",
+        "tolerance": "width"
+      },
+      "coverage[phi=0.6,fills=20].coverage": {
+        "value": "0.7900",
+        "tolerance": "coverage"
+      },
+      "coverage[phi=0.6,fills=20].mean_width_bps": {
+        "value": "143.6728",
+        "tolerance": "width"
+      },
+      "coverage[phi=0.6,fills=5].coverage": {
+        "value": "0.6000",
+        "tolerance": "coverage"
+      },
+      "coverage[phi=0.6,fills=5].mean_width_bps": {
+        "value": "37.5945",
+        "tolerance": "width"
+      },
+      "coverage[phi=0.9,fills=100].coverage": {
+        "value": "0.7200",
+        "tolerance": "coverage"
+      },
+      "coverage[phi=0.9,fills=100].mean_width_bps": {
+        "value": "542.7213",
+        "tolerance": "width"
+      },
+      "coverage[phi=0.9,fills=20].coverage": {
+        "value": "0.6100",
+        "tolerance": "coverage"
+      },
+      "coverage[phi=0.9,fills=20].mean_width_bps": {
+        "value": "130.2640",
+        "tolerance": "width"
+      },
+      "coverage[phi=0.9,fills=5].coverage": {
+        "value": "0.3400",
+        "tolerance": "coverage"
+      },
+      "coverage[phi=0.9,fills=5].mean_width_bps": {
+        "value": "21.3322",
+        "tolerance": "width"
+      }
+    },
+    "reports/walk_forward/walk_forward.json": {
+      "results.test[Participation].fees": {
+        "value": "0.4190852376666666666666666667",
+        "tolerance": "cost"
+      },
+      "results.test[Participation].fill_rate": {
+        "value": "0.871527777777777777777777778",
+        "tolerance": "fill_rate"
+      },
+      "results.test[Participation].implementation_shortfall_bps": {
+        "value": "-2.069312818339854214766628898",
+        "tolerance": "shortfall_bps"
+      },
+      "results.test[Participation].inventory_risk_rms": {
+        "value": "19.62968663918369732697116312",
+        "tolerance": "risk"
+      },
+      "results.test[Participation].max_drawdown": {
+        "value": "5.272924110316666666666666667",
+        "tolerance": "pnl"
+      },
+      "results.test[Participation].total_pnl": {
+        "value": "-4.22277357100",
+        "tolerance": "pnl"
+      },
+      "results.test[TWAP].fees": {
+        "value": "0.3416694968666666666666666667",
+        "tolerance": "cost"
+      },
+      "results.test[TWAP].fill_rate": {
+        "value": "0.711111111111111111111111111",
+        "tolerance": "fill_rate"
+      },
+      "results.test[TWAP].implementation_shortfall_bps": {
+        "value": "-10.81271556964518038354366975",
+        "tolerance": "shortfall_bps"
+      },
+      "results.test[TWAP].inventory_risk_rms": {
+        "value": "10.22077663780818009008535105",
+        "tolerance": "risk"
+      },
+      "results.test[TWAP].max_drawdown": {
+        "value": "2.61298335256",
+        "tolerance": "pnl"
+      },
+      "results.test[TWAP].total_pnl": {
+        "value": "-2.120487163533333333333333333",
+        "tolerance": "pnl"
+      },
+      "results.test[VWAP (train volume profile)].fees": {
+        "value": "0.350810271213063063063063063",
+        "tolerance": "cost"
+      },
+      "results.test[VWAP (train volume profile)].fill_rate": {
+        "value": "0.730146408209940861396408210",
+        "tolerance": "fill_rate"
+      },
+      "results.test[VWAP (train volume profile)].implementation_shortfall_bps": {
+        "value": "-10.52655696154263936641011337",
+        "tolerance": "shortfall_bps"
+      },
+      "results.test[VWAP (train volume profile)].inventory_risk_rms": {
+        "value": "10.53240203901974679982236593",
+        "tolerance": "risk"
+      },
+      "results.test[VWAP (train volume profile)].max_drawdown": {
+        "value": "2.693762779889942302648833333",
+        "tolerance": "pnl"
+      },
+      "results.test[VWAP (train volume profile)].total_pnl": {
+        "value": "-2.189285785639172886497828",
+        "tolerance": "pnl"
+      },
+      "strategies[Participation].intervals_overlap": {
+        "value": "true",
+        "tolerance": "exact"
+      },
+      "strategies[Participation].selected_parameters": {
+        "value": "{\"rate\":\"0.25\"}",
+        "tolerance": "exact"
+      },
+      "strategies[Participation].test_shortfall_interval.effective_runs": {
+        "value": "3",
+        "tolerance": "exact"
+      },
+      "strategies[Participation].test_shortfall_interval.high": {
+        "value": "-1.1021",
+        "tolerance": "shortfall_bps"
+      },
+      "strategies[Participation].test_shortfall_interval.low": {
+        "value": "-3.0365",
+        "tolerance": "shortfall_bps"
+      },
+      "strategies[Participation].test_shortfall_interval.point": {
+        "value": "-2.069312818339854214766628898",
+        "tolerance": "shortfall_bps"
+      },
+      "strategies[Participation].validation_score": {
+        "value": "6.85937224581055681272919683",
+        "tolerance": "shortfall_bps"
+      },
+      "strategies[Participation].winner_margin": {
+        "value": "2.26244803008069697016172890",
+        "tolerance": "shortfall_bps"
+      },
+      "strategies[Participation].winner_margin_lower_bound": {
+        "value": "0.3854",
+        "tolerance": "shortfall_bps"
+      },
+      "strategies[Participation].winner_margin_verdict": {
+        "value": "resolved",
+        "tolerance": "exact"
+      },
+      "strategies[TWAP].intervals_overlap": {
+        "value": "true",
+        "tolerance": "exact"
+      },
+      "strategies[TWAP].selected_parameters": {
+        "value": "{\"slices\":\"5\"}",
+        "tolerance": "exact"
+      },
+      "strategies[TWAP].test_shortfall_interval.effective_runs": {
+        "value": "3",
+        "tolerance": "exact"
+      },
+      "strategies[TWAP].test_shortfall_interval.high": {
+        "value": "-6.3861",
+        "tolerance": "shortfall_bps"
+      },
+      "strategies[TWAP].test_shortfall_interval.low": {
+        "value": "-15.2394",
+        "tolerance": "shortfall_bps"
+      },
+      "strategies[TWAP].test_shortfall_interval.point": {
+        "value": "-10.81271556964518038354366975",
+        "tolerance": "shortfall_bps"
+      },
+      "strategies[TWAP].validation_score": {
+        "value": "6.96667620542267040506618864",
+        "tolerance": "shortfall_bps"
+      },
+      "strategies[TWAP].winner_margin": {
+        "value": "0.98581492751219074589057868",
+        "tolerance": "shortfall_bps"
+      },
+      "strategies[TWAP].winner_margin_lower_bound": {
+        "value": "-3.0242",
+        "tolerance": "shortfall_bps"
+      },
+      "strategies[TWAP].winner_margin_verdict": {
+        "value": "not resolved",
+        "tolerance": "exact"
+      },
+      "strategies[VWAP (train volume profile)].intervals_overlap": {
+        "value": "true",
+        "tolerance": "exact"
+      },
+      "strategies[VWAP (train volume profile)].selected_parameters": {
+        "value": "{\"buckets\":\"5\"}",
+        "tolerance": "exact"
+      },
+      "strategies[VWAP (train volume profile)].test_shortfall_interval.effective_runs": {
+        "value": "3",
+        "tolerance": "exact"
+      },
+      "strategies[VWAP (train volume profile)].test_shortfall_interval.high": {
+        "value": "-5.9554",
+        "tolerance": "shortfall_bps"
+      },
+      "strategies[VWAP (train volume profile)].test_shortfall_interval.low": {
+        "value": "-15.0978",
+        "tolerance": "shortfall_bps"
+      },
+      "strategies[VWAP (train volume profile)].test_shortfall_interval.point": {
+        "value": "-10.52655696154263936641011337",
+        "tolerance": "shortfall_bps"
+      },
+      "strategies[VWAP (train volume profile)].validation_score": {
+        "value": "7.082484777316476979912123907",
+        "tolerance": "shortfall_bps"
+      },
+      "strategies[VWAP (train volume profile)].winner_margin": {
+        "value": "1.046868374327714973148620536",
+        "tolerance": "shortfall_bps"
+      },
+      "strategies[VWAP (train volume profile)].winner_margin_lower_bound": {
+        "value": "-3.1830",
+        "tolerance": "shortfall_bps"
+      },
+      "strategies[VWAP (train volume profile)].winner_margin_verdict": {
+        "value": "not resolved",
+        "tolerance": "exact"
+      }
+    }
+  },
+  "history": [
+    {
+      "date": "2026-12-09",
+      "reason": "initial baseline of the six committed report sets",
+      "initial": true,
+      "metrics": 518,
+      "changes": []
+    }
+  ]
+}

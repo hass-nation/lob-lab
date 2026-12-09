@@ -66,3 +66,8 @@ jobs:
       # which cannot match across machines.
       - name: Fail on unreviewed report changes
         run: python scripts/check_reports.py
+      # Key numbers are compared with a committed baseline. A number may move
+      # no further than its stated tolerance; an intended move is accepted
+      # explicitly with `--accept "<reason>"` and recorded in the baseline.
+      - name: Fail on unreviewed number drift
+        run: python scripts/check_metric_drift.py
