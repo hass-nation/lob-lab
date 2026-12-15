@@ -277,6 +277,9 @@
         },
         "queue": {
           "$ref": "#/$defs/queue"
+        },
+        "risk": {
+          "$ref": "#/$defs/risk"
         }
       }
     },
@@ -2225,6 +2228,58 @@
           "items": {
             "type": "string"
           }
+        }
+      }
+    },
+    "risk": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "max_order_quantity",
+        "max_order_notional",
+        "max_position",
+        "max_loss",
+        "max_orders",
+        "order_window_ms"
+      ],
+      "properties": {
+        "max_order_quantity": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "max_order_notional": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "max_position": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "max_loss": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "max_orders": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "order_window_ms": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
         }
       }
     }

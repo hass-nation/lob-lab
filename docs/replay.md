@@ -83,6 +83,42 @@ Top-of-book data cannot say where in the queue a cancellation happened, so `p`
 can only be calibrated against order-level (L3) data or the strategy's own
 passive fills, neither of which ships with this repository.
 
+## Pre-trade risk limits
+
+`ReplayConfig.risk` takes a `RiskLimits`. Every limit is optional and off by
+default, so a default replay is unchanged. The gate checks each order when the
+agent sends it, before order latency, as a firm's own gateway would. It uses
+only what the agent could know at that moment: its account, its resting and
+in-flight orders, and the latest quote delivered to it.
+
+| Limit | Rejects an order when | Reason |
+|---|---|---|
+| `max_order_quantity` | its quantity exceeds the limit | `order_quantity` |
+| `max_order_notional` | quantity x limit price (or, for a market order, the visible opposite touch) exceeds the limit | `order_notional` |
+| `max_order_notional` | it is a market order and no touch has been delivered | `no_reference_price` |
+| `max_position` | the position if it and every working order on its side filled would exceed the limit in absolute value | `position` |
+| `max_orders` per `order_window_ms` | that many orders were already accepted in the trailing window | `order_rate` |
+| `max_loss` | the kill switch has tripped and the order would not reduce the position | `loss_limit` |
+
+The kill switch trips the first time the marked PnL (cash plus inventory at the
+delivered midpoint, fees included) is at or below `-max_loss`. It then cancels
+every working order (each cancel has cancel latency), sets
+`ReplayContext.risk_halted`, and for the rest of the run accepts only orders
+that, together with working orders on the same side, cannot grow or flip the
+position. It is checked on every delivered event, so it trips even if the
+agent sends nothing. Without a delivered midpoint, open inventory cannot be
+marked and the check waits.
+
+Cancellations are never blocked. A rejected order keeps its id (reusing it
+raises) and appears in `ReplayResult.orders` with status `rejected_risk`. The
+reason and details are in `ReplayResult.risk_rejections`, and the kill switch
+time is `ReplayResult.risk_halted_at`. Rejected orders do not count toward the
+rate limit.
+
+Every report records the limits under `assumptions.replay.risk` and prints a
+"Pre-trade risk limits" line. `python examples/risk_limits_quickstart.py`
+runs a market maker with and without limits.
+
 ## Sensitivity study
 
 `run_execution_sensitivity` replays the same strategies on the same events and

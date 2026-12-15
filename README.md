@@ -58,6 +58,11 @@ and must not be used to route live orders or make real-money decisions.
   displayed-size drops as cancellations. Defaults are unchanged. An
   execution-model sensitivity study reports how far results move between
   these assumptions.
+- Optional pre-trade risk limits in replay (`RiskLimits`): maximum order
+  quantity and notional, worst-case position including working orders, order
+  rate per window, and a loss kill switch that cancels working orders and
+  then admits only position-reducing orders. Every rejection is recorded with
+  its reason. All limits are off by default.
 - Optional Gymnasium execution task and PPO training example.
 
 ## Architecture
@@ -73,6 +78,7 @@ lob_lab/
   synthetic.py       Seeded synthetic quote/trade event generation
   replay.py          Latency-aware event replay and top-of-book execution model
   execution_models.py  Latency samplers (fixed, empirical) and queue models
+  risk.py            Pre-trade risk limits and the replay risk gate
   sensitivity.py     Execution-model sensitivity study and reports
   strategies.py      Six configurable non-RL strategy baselines
   analytics.py       TCA, portfolio metrics, plots, CSV/JSON/Markdown reports
@@ -163,6 +169,8 @@ For normalized events and deterministic synthetic data, run
 `python examples/data_quickstart.py`.
 
 For a one-order replay demonstration, run `python examples/replay_quickstart.py`.
+To see pre-trade risk limits refuse orders, run
+`python examples/risk_limits_quickstart.py`.
 
 Run a same-data TWAP/VWAP/participation comparison and create its research
 report with:
@@ -306,6 +314,8 @@ test-set isolation, and Gymnasium behavior when the `rl` extra is installed.
 - Fills occur at the resting order's limit price.
 - Maker and taker fees are non-negative basis points applied to gross notional
   and charged separately to both sides.
+- Replay can enforce optional pre-trade limits (`RiskLimits`), checked when the
+  agent sends an order. The matching engine itself has no risk checks.
 - Accounts may become short or have negative cash; there is no margin, credit,
   collateral, or buying-power control.
 - There is no self-trade prevention, exchange auction, halt, queue-jump,
@@ -332,7 +342,7 @@ These are simulation assumptions, not claims about any particular venue.
 The original seven milestones are implemented. Next steps include full-depth
 order-event replay, queue-model calibration from order-level data or own
 passive fills, exchange-specific
-matching rules, richer risk limits, benchmarked performance optimization,
+matching rules, margin and buying-power models, benchmarked performance optimization,
 anchored (expanding-window) walk-forward studies, and expanded data provenance
 tools.
 

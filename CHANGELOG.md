@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+- Added optional pre-trade risk limits to replay (`RiskLimits`,
+  `ReplayConfig.risk`): maximum order quantity and notional, worst-case
+  position including working orders, order rate per trailing window, and a
+  loss kill switch that cancels working orders and then admits only
+  position-reducing orders. Limits are checked when the agent sends an order,
+  using only agent-visible state; cancellations are never blocked. Rejected
+  orders get status `rejected_risk` and are listed with their reason in
+  `ReplayResult.risk_rejections`; `ReplayResult.risk_halted_at` and
+  `ReplayContext.risk_halted` expose the kill switch. All limits are off by
+  default and no published number moved.
+- Report `assumptions.replay` objects now carry `risk`, an additive field
+  within `schema_version` 4, and Markdown reports gain a "Pre-trade risk
+  limits" line.
+- Added `examples/risk_limits_quickstart.py`.
+
 - Added calibrated latency: `EmpiricalLatency` draws each delay from measured
   samples per kind (`market_data`, `order`, `cancel`) with the replay's seeded
   RNG, at microsecond resolution. `load_latency_samples` /

@@ -81,6 +81,7 @@ from .replay import (
     ReplayResult,
     ReplaySimulator,
 )
+from .risk import RISK_REASONS, RiskExposure, RiskGate, RiskLimits, RiskRejection
 from .sensitivity import (
     SensitivityCell,
     SensitivityConfig,
@@ -141,6 +142,11 @@ from .walkforward import (
 )
 
 __all__ = [
+    "RISK_REASONS",
+    "RiskExposure",
+    "RiskGate",
+    "RiskLimits",
+    "RiskRejection",
     "SensitivityCell",
     "SensitivityConfig",
     "SensitivityScenario",

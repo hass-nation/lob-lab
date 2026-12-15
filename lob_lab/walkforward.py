@@ -519,6 +519,7 @@ def _replay_dict(config: ReplayConfig) -> dict[str, object]:
         "price_tick": _text(config.price_tick),
         "latency": config.latency.to_dict(),
         "queue": config.queue.to_dict(),
+        "risk": config.risk.to_dict(),
     }
 
 
@@ -1230,6 +1231,7 @@ def _cost_lines(replay: ReplayConfig) -> list[str]:
         f"{replay.slippage_ticks} tick(s) of {replay.price_tick}",
         f"- Latency: {replay.latency.describe()}",
         f"- Passive queue: {replay.queue.describe()}",
+        f"- Pre-trade risk limits: {replay.risk.describe()}",
     ]
 
 
