@@ -100,6 +100,11 @@ class Segment:
 
 #: ``factory(observed_window, parameters, seed)`` returns a fresh replay agent.
 AgentFactory = Callable[[Segment, Mapping[str, object], int], ReplayAgent]
+#: ``fit(train_events, candidate_parameters, seed)`` returns fitted values that
+#: are merged into the parameters handed to the factory.
+TrainFit = Callable[
+    [tuple[MarketEvent, ...], Mapping[str, object], int], Mapping[str, object]
+]
 
 
 @dataclass(frozen=True, slots=True)
@@ -238,17 +243,31 @@ class StrategyFamily:
     The factory receives the segment's observed event span, a copy of one
     candidate parameter mapping, and the run seed. It must return a fresh agent;
     replay agents carry mutable state and are never reused across runs.
+
+    ``fit`` is optional. When given, it is called with the split's **train**
+    events for one seed, a copy of the candidate parameters, and the seed, and
+    returns fitted values (for example an ex-ante volume curve). Those values
+    are merged into the mapping the factory receives for validation, test and
+    train-reference runs alike, so the strategy sees only what was learnt from
+    the training window. Fitted keys may not shadow candidate parameter keys,
+    and they are not part of the selected parameters in reports; the recorded
+    train-segment fingerprint pins the data they were fitted on. In rolling
+    and anchored folds the fit runs once per fold, on that fold's training
+    window, which is what makes the window shape matter.
     """
 
     name: str
     factory: AgentFactory
     parameter_sets: tuple[Mapping[str, object], ...] = ({},)
+    fit: TrainFit | None = None
 
     def __post_init__(self) -> None:
         if not self.name or not self.name.strip():
             raise ValueError("strategy name must be non-empty")
         if not callable(self.factory):
             raise ValueError("strategy factory must be callable")
+        if self.fit is not None and not callable(self.fit):
+            raise ValueError("strategy fit must be callable when given")
         sets = tuple(dict(item) for item in self.parameter_sets)
         if not sets:
             raise ValueError("strategy requires at least one parameter set")
@@ -657,6 +676,33 @@ def _record(
     )
 
 
+class _Fitted:
+    """Factory parameters per (family, candidate, seed), fitted on train once."""
+
+    def __init__(self, prepared: Sequence[tuple[int, Mapping[str, tuple[MarketEvent, ...]]]]):
+        self._train = {seed: parts["train"] for seed, parts in prepared}
+        self._cache: dict[tuple[str, tuple[tuple[str, str], ...], int], dict[str, object]] = {}
+
+    def parameters(
+        self, family: StrategyFamily, parameters: Mapping[str, object], seed: int
+    ) -> Mapping[str, object]:
+        if family.fit is None:
+            return parameters
+        key = (family.name, _parameters_tuple(parameters), seed)
+        if key not in self._cache:
+            fitted = family.fit(self._train[seed], dict(parameters), seed)
+            if not isinstance(fitted, Mapping):
+                raise ValueError(f"{family.name}: fit must return a mapping")
+            clash = sorted(str(name) for name in set(fitted) & set(parameters))
+            if clash:
+                raise ValueError(
+                    f"{family.name}: fitted values may not shadow candidate "
+                    f"parameters ({', '.join(clash)})"
+                )
+            self._cache[key] = {**parameters, **fitted}
+        return self._cache[key]
+
+
 def _execute(
     *,
     role: str,
@@ -665,9 +711,10 @@ def _execute(
     seed: int,
     events: Sequence[MarketEvent],
     config: WalkForwardConfig,
+    fitted: _Fitted,
 ) -> tuple[RunRecord, RunShortfall]:
     window = _observed_window(events)
-    agent = family.factory(window, dict(parameters), seed)
+    agent = family.factory(window, dict(fitted.parameters(family, parameters, seed)), seed)
     replay = ReplaySimulator(replace(config.replay, seed=seed))
     result = replay.run(events, agent)
     analysis = analyze_experiment(
@@ -751,6 +798,7 @@ def run_walk_forward(
             )
         )
 
+    fitted = _Fitted(prepared)
     validation_runs: list[RunRecord] = []
     selections: list[SelectionRecord] = []
     samples: list[ShortfallSample] = []
@@ -775,6 +823,7 @@ def run_walk_forward(
                     seed=seed,
                     events=parts["validation"],
                     config=config,
+                    fitted=fitted,
                 )
                 runs.append(record)
                 shortfalls.append(shortfall)
@@ -870,6 +919,7 @@ def run_walk_forward(
                 seed=seed,
                 events=parts["test"],
                 config=config,
+                fitted=fitted,
             )
             test_runs.append(test_record)
             test_shortfalls.setdefault(family.name, []).append(test_shortfall)
@@ -880,6 +930,7 @@ def run_walk_forward(
                 seed=seed,
                 events=parts["train"],
                 config=config,
+                fitted=fitted,
             )
             train_runs.append(train_record)
 
@@ -1302,14 +1353,27 @@ def _ts(value: datetime) -> str:
     return value.astimezone(UTC).strftime("%Y-%m-%d %H:%M:%S")
 
 
+#: Fold window shapes accepted by :class:`RollingSpec`.
+WINDOW_KINDS = ("rolling", "anchored")
+
+
 @dataclass(frozen=True, slots=True)
 class RollingSpec:
     """Window recipe for several consecutive walk-forward folds.
 
-    Each fold shifts by ``step`` (default: validation plus test duration), so
-    held-out test windows never overlap. Training windows may overlap between
-    folds, which is normal for a rolling evaluation but means folds are not
-    independent samples of a stationary process.
+    Each fold shifts its validation and test windows by ``step`` (default:
+    validation plus test duration), so held-out test windows never overlap.
+
+    ``window`` chooses how the training window moves:
+
+    - ``"rolling"`` (default): the training window keeps length ``train`` and
+      slides forward by ``step``; training windows may overlap between folds.
+    - ``"anchored"``: the training window always starts at ``start`` and grows
+      by ``step`` per fold (an expanding window), so fold ``i`` trains on
+      ``train + i * step``. Every earlier fold's training data is contained in
+      every later fold's.
+
+    In both shapes folds are not independent samples of a stationary process.
     """
 
     start: datetime
@@ -1318,9 +1382,14 @@ class RollingSpec:
     test: timedelta
     folds: int = 2
     step: timedelta | None = None
+    window: str = "rolling"
 
     def __post_init__(self) -> None:
         _require_aware(self.start, "rolling start")
+        if self.window not in WINDOW_KINDS:
+            raise ValueError(
+                f"window must be one of {', '.join(WINDOW_KINDS)}; got {self.window!r}"
+            )
         for name in ("train", "validation", "test"):
             value = getattr(self, name)
             if not isinstance(value, timedelta):
@@ -1347,20 +1416,31 @@ class RollingSpec:
             "test_seconds": self.test.total_seconds(),
             "step_seconds": self.step.total_seconds() if self.step is not None else None,
             "folds": self.folds,
+            "window": self.window,
         }
+
+    @property
+    def anchored(self) -> bool:
+        """True when every fold trains from ``start`` (expanding window)."""
+        return self.window == "anchored"
 
 
 def build_rolling_splits(spec: RollingSpec) -> tuple[WalkForwardSplit, ...]:
-    """Materialize one ordered walk-forward split per fold."""
+    """Materialize one ordered walk-forward split per fold.
+
+    Validation and test windows advance by ``step`` in both window shapes; an
+    anchored spec keeps the training start fixed, so its training window grows.
+    """
     splits: list[WalkForwardSplit] = []
     for index in range(spec.folds):
-        start = spec.start + spec.step * index  # type: ignore[operator]
-        train_end = start + spec.train
+        offset = spec.step * index  # type: ignore[operator]
+        train_end = spec.start + offset + spec.train
+        train_start = spec.start if spec.anchored else spec.start + offset
         validation_end = train_end + spec.validation
         test_end = validation_end + spec.test
         splits.append(
             WalkForwardSplit(
-                train=Segment(start, train_end),
+                train=Segment(train_start, train_end),
                 validation=Segment(train_end, validation_end),
                 test=Segment(validation_end, test_end),
             )
@@ -1543,11 +1623,13 @@ def run_rolling_walk_forward(
     families: Sequence[StrategyFamily],
     event_source: Callable[[int], Iterable[MarketEvent]],
 ) -> RollingWalkForwardResult:
-    """Run the select-then-test workflow across several rolling folds.
+    """Run the select-then-test workflow across several rolling or anchored folds.
 
-    Each fold sees only its own history: the event stream is sliced to
-    ``[train.start, test.end)`` before partitioning, so earlier folds' test
-    windows never leak into a later fold's training data.
+    Each fold sees only its own window: the event stream is sliced to
+    ``[train.start, test.end)`` before partitioning, so no fold receives events
+    from after its own test window. A later fold's training window may contain
+    an earlier fold's validation and test windows; that data is in the past at
+    the later fold's decision time, so it is history rather than leakage.
     """
     if not families:
         raise ValueError("at least one strategy family is required")
@@ -1579,8 +1661,21 @@ def _rolling_markdown_report(result: RollingWalkForwardResult) -> str:
     spec = config.spec
     policy = result.folds[0].result.bootstrap_interval() if result.folds else None
     confidence = _confidence_label(policy)
+    title = "Anchored" if spec.anchored else "Rolling"
+    train_label = (
+        f"train {spec.train} in fold 0, growing by {spec.step} per fold"
+        if spec.anchored
+        else f"train {spec.train}"
+    )
+    window_line = (
+        "- Window shape: anchored (expanding); every fold trains from the start, "
+        "so each training window contains all earlier ones"
+        if spec.anchored
+        else "- Window shape: rolling; the training window keeps its length and "
+        "slides forward with each fold"
+    )
     lines = [
-        "# Rolling walk-forward evaluation report",
+        f"# {title} walk-forward evaluation report",
         "",
         f"> {DISCLAIMER}",
         "",
@@ -1588,7 +1683,8 @@ def _rolling_markdown_report(result: RollingWalkForwardResult) -> str:
         "",
         f"- Data source: {config.data_source}",
         f"- Start: {_ts(spec.start)} UTC",
-        f"- Window lengths: train {spec.train}, validation {spec.validation}, "
+        window_line,
+        f"- Window lengths: {train_label}, validation {spec.validation}, "
         f"test {spec.test}",
         f"- Fold step: {spec.step} (held-out test windows never overlap)",
         f"- Folds: {spec.folds}",
@@ -1604,13 +1700,15 @@ def _rolling_markdown_report(result: RollingWalkForwardResult) -> str:
         "",
         "## Folds",
         "",
-        "| Fold | Train start | Validation start | Test window | Events tr / va / te |",
-        "|---|---|---|---|---:|",
+        "| Fold | Train start | Train length | Validation start | Test window | "
+        "Events tr / va / te |",
+        "|---|---|---|---|---|---:|",
     ]
     for fold in result.folds:
         counts = dict(fold.result.partitions[0].counts)
         lines.append(
             f"| {fold.index} | {_ts(fold.split.train.start)} | "
+            f"{fold.split.train.end - fold.split.train.start} | "
             f"{_ts(fold.split.validation.start)} | "
             f"{_ts(fold.split.test.start)} - {_ts(fold.split.test.end)} | "
             f"{counts['train']} / {counts['validation']} / {counts['test']} |"
@@ -1722,8 +1820,14 @@ def _rolling_markdown_report(result: RollingWalkForwardResult) -> str:
             "",
             "- Each fold selects parameters on its own validation window, so the aggregate "
             "measures the select-then-test workflow rather than one frozen configuration.",
-            "- Test windows are disjoint, but training windows overlap and share market "
-            "regime; folds are not independent samples.",
+            (
+                "- Test windows are disjoint, but training windows are nested: each "
+                "fold trains on every earlier fold's training data, so folds are "
+                "strongly dependent and later folds weigh older history more."
+                if spec.anchored
+                else "- Test windows are disjoint, but training windows overlap and "
+                "share market regime; folds are not independent samples."
+            ),
             "- Window lengths, fold count, and step are analyst choices that change the result.",
             "- Fills use displayed top-of-book size only; fees, slippage, and latency are "
             "configuration assumptions.",

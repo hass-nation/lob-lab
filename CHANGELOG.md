@@ -2,8 +2,29 @@
 
 ## Unreleased
 
+- Added anchored (expanding-window) walk-forward folds:
+  `RollingSpec(window="anchored")` keeps every fold's training window starting
+  at `start` and grows it by `step`, with the same validation and test windows
+  as the rolling recipe. `examples/run_rolling_walk_forward.py --window
+  anchored` writes the new committed report set `reports/anchored_walk_forward/`.
+- Added `StrategyFamily(fit=...)`: an optional hook that fits values (such as a
+  volume curve) on each fold's training partition only and passes them to the
+  factory. Without it the training window cannot influence selection or test
+  results, so rolling and anchored folds would give identical held-out numbers.
+  The rolling example gains a "VWAP (train volume profile)" family that uses it;
+  the existing families' published numbers are unchanged.
+- Rolling JSON `spec` objects now carry `window` (`"rolling"` or
+  `"anchored"`). The schema adds it as an optional property, so existing
+  `schema_version` 4 documents still validate; a missing `window` means
+  rolling. Rolling reports gain a window-shape line and a train-length column.
+- `scripts/regen_reports.py` report sets accept extra example arguments, so one
+  example can produce more than one committed report set.
+- Corrected the rolling-fold isolation statement: slicing guarantees no fold
+  sees events after its own test window. A later fold's training window can
+  include an earlier fold's test window, which is past data, not leakage.
+
 - Added a published-number drift gate: `baseline/published_metrics.json` stores
-  the headline numbers from all six report sets with a stated tolerance for
+  the headline numbers from every committed report set with a stated tolerance for
   each, and `scripts/check_metric_drift.py` fails when a number moves past its
   tolerance, a key disappears, or a new key appears. `--accept "<reason>"`
   updates the baseline and records the reason plus the before/after values, so

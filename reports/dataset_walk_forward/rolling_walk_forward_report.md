@@ -6,6 +6,7 @@
 
 - Data source: recorded dataset LOBX
 - Start: 2026-01-02 09:30:00 UTC
+- Window shape: rolling; the training window keeps its length and slides forward with each fold
 - Window lengths: train 0:00:20, validation 0:00:10, test 0:00:10
 - Fold step: 0:00:20 (held-out test windows never overlap)
 - Folds: 3
@@ -23,11 +24,11 @@
 
 ## Folds
 
-| Fold | Train start | Validation start | Test window | Events tr / va / te |
-|---|---|---|---|---:|
-| 0 | 2026-01-02 09:30:00 | 2026-01-02 09:30:20 | 2026-01-02 09:30:30 - 2026-01-02 09:30:40 | 200 / 100 / 100 |
-| 1 | 2026-01-02 09:30:20 | 2026-01-02 09:30:40 | 2026-01-02 09:30:50 - 2026-01-02 09:31:00 | 200 / 100 / 100 |
-| 2 | 2026-01-02 09:30:40 | 2026-01-02 09:31:00 | 2026-01-02 09:31:10 - 2026-01-02 09:31:20 | 200 / 100 / 100 |
+| Fold | Train start | Train length | Validation start | Test window | Events tr / va / te |
+|---|---|---|---|---|---:|
+| 0 | 2026-01-02 09:30:00 | 0:00:20 | 2026-01-02 09:30:20 | 2026-01-02 09:30:30 - 2026-01-02 09:30:40 | 200 / 100 / 100 |
+| 1 | 2026-01-02 09:30:20 | 0:00:20 | 2026-01-02 09:30:40 | 2026-01-02 09:30:50 - 2026-01-02 09:31:00 | 200 / 100 / 100 |
+| 2 | 2026-01-02 09:30:40 | 0:00:20 | 2026-01-02 09:31:00 | 2026-01-02 09:31:10 - 2026-01-02 09:31:20 | 200 / 100 / 100 |
 
 ## Data provenance
 

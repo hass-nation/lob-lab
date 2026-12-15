@@ -695,6 +695,11 @@ REPORTS = (
         _rolling,
     ),
     ReportSpec(
+        "reports/anchored_walk_forward/rolling_walk_forward.json",
+        "rolling_walk_forward_evaluation",
+        _rolling,
+    ),
+    ReportSpec(
         "reports/dataset_walk_forward/rolling_walk_forward.json",
         "rolling_walk_forward_evaluation",
         _rolling,

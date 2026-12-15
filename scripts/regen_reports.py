@@ -8,9 +8,10 @@ change that moves a published number cannot land without its reports. That
 check ignores the environment fields in each report's ``code`` block, which
 cannot match across machines.
 
-Each generator runs from the repository root with no arguments: the example's
-defaults are the recipe for the committed artifacts, so changing a default is
-itself a report change the diff gate will catch. Each report directory is
+Each generator runs from the repository root with its example's defaults plus
+the set's declared ``arguments`` (usually none): together they are the recipe
+for the committed artifacts, so changing a default is itself a report change
+the diff gate will catch. Each report directory is
 cleared first, so the artifact checks prove this run wrote the files. A failed
 run leaves its directory incomplete or absent until a successful rerun;
 ``git restore reports/`` restores committed files but not the generated
@@ -49,6 +50,9 @@ class ReportSet:
     example: str
     output: str
     artifacts: tuple[str, ...]
+    #: Extra command-line arguments; the example's defaults plus these are the
+    #: recipe for the committed artifacts.
+    arguments: tuple[str, ...] = ()
 
 
 REPORT_SETS = (
@@ -75,6 +79,12 @@ REPORT_SETS = (
         example="examples/run_rolling_walk_forward.py",
         output="reports/rolling_walk_forward",
         artifacts=("rolling_walk_forward.json", "rolling_walk_forward_report.md"),
+    ),
+    ReportSet(
+        example="examples/run_rolling_walk_forward.py",
+        output="reports/anchored_walk_forward",
+        artifacts=("rolling_walk_forward.json", "rolling_walk_forward_report.md"),
+        arguments=("--window", "anchored"),
     ),
     ReportSet(
         example="examples/run_dataset_walk_forward.py",
@@ -105,7 +115,9 @@ def _run(item: ReportSet, env: dict[str, str]) -> int:
         print(f"error: cannot clear {output}: {exc}", file=sys.stderr)
         return 1
     try:
-        subprocess.run([sys.executable, item.example], cwd=ROOT, env=env, check=True)
+        subprocess.run(
+            [sys.executable, item.example, *item.arguments], cwd=ROOT, env=env, check=True
+        )
     except subprocess.CalledProcessError as exc:
         print(f"error: {item.example} failed with exit code {exc.returncode}", file=sys.stderr)
         return exc.returncode or 1
