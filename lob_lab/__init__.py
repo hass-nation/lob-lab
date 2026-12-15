@@ -32,6 +32,16 @@ from .datasets import (
     load_dataset,
 )
 from .engine import MatchingEngine
+from .execution_models import (
+    LATENCY_KINDS,
+    QUEUE_KINDS,
+    EmpiricalLatency,
+    LatencySampler,
+    LatencySamples,
+    LatencySampleSource,
+    QueueModel,
+    load_latency_samples,
+)
 from .market_data import (
     DataQualityReport,
     EventType,
@@ -70,6 +80,15 @@ from .replay import (
     ReplayOrderSummary,
     ReplayResult,
     ReplaySimulator,
+)
+from .sensitivity import (
+    SensitivityCell,
+    SensitivityConfig,
+    SensitivityScenario,
+    SensitivityStrategy,
+    SensitivityStudy,
+    run_execution_sensitivity,
+    write_execution_sensitivity_report,
 )
 from .strategies import (
     MarketMakingConfig,
@@ -122,6 +141,21 @@ from .walkforward import (
 )
 
 __all__ = [
+    "SensitivityCell",
+    "SensitivityConfig",
+    "SensitivityScenario",
+    "SensitivityStrategy",
+    "SensitivityStudy",
+    "run_execution_sensitivity",
+    "write_execution_sensitivity_report",
+    "LATENCY_KINDS",
+    "QUEUE_KINDS",
+    "EmpiricalLatency",
+    "LatencySamples",
+    "LatencySampleSource",
+    "LatencySampler",
+    "QueueModel",
+    "load_latency_samples",
     "__version__",
     "Account",
     "BookLevel",

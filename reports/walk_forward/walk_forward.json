@@ -51,6 +51,10 @@
         "order_ms": 3,
         "cancel_ms": 2,
         "jitter_ms": 1
+      },
+      "queue": {
+        "kind": "trades_only",
+        "power": null
       }
     }
   },

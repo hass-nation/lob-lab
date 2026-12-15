@@ -22,7 +22,8 @@
 - Maker fee: 0 bps
 - Taker fee: 2 bps
 - Slippage: 1 bps plus 0 tick(s) of 0.01
-- Latency (ms): market data 5, order 3, cancel 2, jitter 0..1
+- Latency: market data 5, order 3, cancel 2, jitter 0..1 (ms)
+- Passive queue: trades only (queue ahead falls only when trades print at the order's price)
 
 ## Parameter selection (validation segment only)
 

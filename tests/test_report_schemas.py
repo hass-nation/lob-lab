@@ -34,6 +34,7 @@ KIND_DEFS = {
     "experiment_comparison": "experimentComparison",
     "capacity_study": "capacityStudy",
     "uncertainty_calibration": "calibrationStudy",
+    "execution_sensitivity": "executionSensitivity",
 }
 
 
