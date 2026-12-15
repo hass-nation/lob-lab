@@ -55,6 +55,14 @@
       "queue": {
         "kind": "trades_only",
         "power": null
+      },
+      "risk": {
+        "max_order_quantity": null,
+        "max_order_notional": null,
+        "max_position": null,
+        "max_loss": null,
+        "max_orders": null,
+        "order_window_ms": null
       }
     }
   },

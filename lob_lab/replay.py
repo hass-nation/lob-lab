@@ -13,6 +13,7 @@ from typing import Protocol, TypeAlias
 from .execution_models import LatencySampler, QueueModel
 from .market_data import EventType, MarketEvent
 from .models import Account, Order, OrderType, Side, TimeInForce, as_decimal
+from .risk import RiskExposure, RiskGate, RiskLimits, RiskRejection
 
 
 @dataclass(frozen=True, slots=True)
@@ -65,7 +66,8 @@ class ReplayConfig:
     fixed-plus-jitter :class:`LatencyModel` (default) or a calibrated
     :class:`~lob_lab.execution_models.EmpiricalLatency`. ``queue`` chooses how a
     resting order's queue position is estimated; the default is the original
-    trades-only rule.
+    trades-only rule. ``risk`` holds optional pre-trade limits; none are set
+    by default.
     """
 
     maker_fee_bps: Decimal | int | float | str = Decimal("0")
@@ -76,12 +78,15 @@ class ReplayConfig:
     seed: int = 7
     latency: LatencySampler = LatencyModel()
     queue: QueueModel = QueueModel()
+    risk: RiskLimits = RiskLimits()
 
     def __post_init__(self) -> None:
         if not isinstance(self.latency, LatencySampler):
             raise ValueError("latency must provide sample_delay, to_dict and describe")
         if not isinstance(self.queue, QueueModel):
             raise ValueError("queue must be a QueueModel")
+        if not isinstance(self.risk, RiskLimits):
+            raise ValueError("risk must be a RiskLimits")
         for name in ("maker_fee_bps", "taker_fee_bps", "slippage_bps", "slippage_ticks"):
             value = as_decimal(getattr(self, name), name=name)
             if value < 0:
@@ -125,6 +130,8 @@ class ReplayContext:
     observations_seen: int
     working_buy_quantity: Decimal = Decimal("0")
     working_sell_quantity: Decimal = Decimal("0")
+    #: True once the risk kill switch has tripped; only reducing orders pass.
+    risk_halted: bool = False
 
     @property
     def midprice(self) -> Decimal | None:
@@ -204,6 +211,10 @@ class ReplayResult:
     final_inventory: Decimal
     fees_paid: Decimal
     final_midprice: Decimal | None
+    #: Orders refused by the pre-trade risk gate, in decision order.
+    risk_rejections: tuple[RiskRejection, ...] = ()
+    #: When the loss kill switch tripped, if it did.
+    risk_halted_at: datetime | None = None
 
 
 @dataclass(slots=True)
@@ -256,6 +267,8 @@ class ReplaySimulator:
             schedule(event.timestamp, 0, "market", event)
 
         exchange_quote: MarketEvent | None = None
+        gate = RiskGate(self.config.risk) if self.config.risk.active else None
+        risk_rejections: list[RiskRejection] = []
         queue_model = self.config.queue
         # Probabilistic queue: quantity printed against each (resting side,
         # price) since the last exchange quote, to separate trades from
@@ -330,6 +343,44 @@ class ReplaySimulator:
             expired = [key for key, value in live.items() if value.status == "expired"]
             for key in expired:
                 del live[key]
+
+        def working(side: Side) -> Decimal:
+            """Remaining quantity of resting plus in-flight orders on one side."""
+            resting = sum(
+                (r.order.remaining_quantity for r in live.values() if r.order.side is side),
+                Decimal("0"),
+            )
+            in_flight = sum(
+                (o.remaining_quantity for o in pending_orders.values() if o.side is side),
+                Decimal("0"),
+            )
+            return resting + in_flight
+
+        def exposure(bid: Decimal | None, ask: Decimal | None) -> RiskExposure:
+            return RiskExposure(
+                inventory=account.inventory,
+                cash=account.cash,
+                working_buy=working(Side.BUY),
+                working_sell=working(Side.SELL),
+                best_bid=bid,
+                best_ask=ask,
+            )
+
+        def reject(
+            order: Order,
+            now: datetime,
+            decision_mid: Decimal | None,
+            rejection: RiskRejection,
+        ) -> None:
+            if order.order_id in records or order.order_id in pending_orders:
+                raise ValueError(
+                    f"duplicate order_id {order.order_id!r} in replay agent intents"
+                )
+            record = _LiveOrder(order, now, decision_mid)
+            record.status = "rejected_risk"
+            record.final_time = now
+            records[order.order_id] = record
+            risk_rejections.append(rejection)
 
         def improves_best(order: Order, best_price: Decimal | None) -> bool:
             """True when a resting order sets a new best price on its side."""
@@ -499,6 +550,11 @@ class ReplaySimulator:
                 observations_seen += 1
                 bid, bid_qty = best(agent_quote, Side.BUY)
                 ask, ask_qty = best(agent_quote, Side.SELL)
+                if gate is not None and gate.update_loss(now, exposure(bid, ask)):
+                    # Kill switch: cancel every resting and in-flight order.
+                    for order_id in (*live, *pending_orders):
+                        delay = self.config.latency.sample_delay("cancel", rng)
+                        schedule(now + delay, 1, "cancel", (CancelRequest(order_id),))
                 context = ReplayContext(
                     timestamp=now,
                     visible_event=event,
@@ -509,44 +565,20 @@ class ReplaySimulator:
                     cash=account.cash,
                     inventory=account.inventory,
                     observations_seen=observations_seen,
-                    working_buy_quantity=sum(
-                        (
-                            record.order.remaining_quantity
-                            for record in live.values()
-                            if record.order.side is Side.BUY
-                        ),
-                        Decimal("0"),
-                    )
-                    + sum(
-                        (
-                            order.remaining_quantity
-                            for order in pending_orders.values()
-                            if order.side is Side.BUY
-                        ),
-                        Decimal("0"),
-                    ),
-                    working_sell_quantity=sum(
-                        (
-                            record.order.remaining_quantity
-                            for record in live.values()
-                            if record.order.side is Side.SELL
-                        ),
-                        Decimal("0"),
-                    )
-                    + sum(
-                        (
-                            order.remaining_quantity
-                            for order in pending_orders.values()
-                            if order.side is Side.SELL
-                        ),
-                        Decimal("0"),
-                    ),
+                    working_buy_quantity=working(Side.BUY),
+                    working_sell_quantity=working(Side.SELL),
+                    risk_halted=gate is not None and gate.halted_at is not None,
                 )
                 observations.append(ObservationRecord(event, now, bid, ask))
                 intents = agent.on_event(event, context) or ()
                 decision_mid = context.midprice
                 for intent in intents:
                     if isinstance(intent, Order):
+                        if gate is not None:
+                            rejection = gate.check(intent, now, exposure(bid, ask))
+                            if rejection is not None:
+                                reject(intent, now, decision_mid, rejection)
+                                continue
                         delay = self.config.latency.sample_delay("order", rng)
                         pending_orders[intent.order_id] = intent
                         schedule(
@@ -614,4 +646,6 @@ class ReplaySimulator:
             account.inventory,
             account.fees_paid,
             final_mid,
+            tuple(risk_rejections),
+            gate.halted_at if gate is not None else None,
         )
