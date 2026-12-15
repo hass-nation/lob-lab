@@ -30,7 +30,8 @@
     "validation_seconds": 10.0,
     "test_seconds": 10.0,
     "step_seconds": 20.0,
-    "folds": 3
+    "folds": 3,
+    "window": "rolling"
   },
   "assumptions": {
     "impact_horizon_ms": 1000,

@@ -203,9 +203,12 @@ while training windows roll forward and may overlap. A step shorter than the
 test duration would overlap test windows and is rejected, because overlapping
 windows would not be separate out-of-sample evidence.
 
-Fold isolation is stronger than the single-split case: the event stream is
-sliced to `[train.start, test.end)` before partitioning, so an earlier fold's
-test window never appears in a later fold's training data.
+Each fold's event stream is sliced to `[train.start, test.end)` before
+partitioning, so no fold receives events from after its own test window. A
+later fold's training window can contain an earlier fold's validation and test
+windows (with the default step it includes the previous test window whenever
+`train` is at least as long as `test`); that data is in the past at the later
+fold's decision time, so it is history, not leakage.
 
 Per fold, `WalkForwardResult` is produced exactly as above, so each fold has its
 own validation-only selection and its own test replay. The rolling aggregate
@@ -223,6 +226,68 @@ so they are not independent samples.
 `write_rolling_walk_forward_report` writes `rolling_walk_forward.json` and
 `rolling_walk_forward_report.md` with a fold table, per-fold selections,
 per-fold held-out results, and the aggregate table.
+
+## Anchored (expanding-window) folds
+
+`RollingSpec(window="anchored")` keeps every fold's training window starting
+at `start` and lets it grow by `step` per fold. Validation and test windows
+are the same as in the rolling recipe, so the two shapes are directly
+comparable:
+
+```text
+rolling    fold 0  [train ][val][test]
+           fold 1          [train ][val][test]
+anchored   fold 0  [train ][val][test]
+           fold 1  [train          ][val][test]
+```
+
+Fold `i` trains on `train + i * step`. The JSON `spec` records
+`"window": "anchored"` (or `"rolling"`), the report title and window recipe
+name the shape, and the fold table shows each training window's length.
+
+**The window shape only matters if something is fitted on the training
+window.** Parameter selection uses validation only, and the training segment
+otherwise feeds the in-sample reference table. A family whose strategies use
+nothing from training produces identical validation and test results under
+both shapes; the committed TWAP, fixed-curve VWAP and Participation rows in
+`reports/rolling_walk_forward/` and `reports/anchored_walk_forward/` show
+exactly that.
+
+### Fitting on the training window
+
+`StrategyFamily(fit=...)` lets a family learn from each fold's training
+window:
+
+```python
+def fit_volume_curve(train_events, parameters, seed):
+    return {"curve": estimate_volume_profile(train_events, int(parameters["buckets"]))}
+
+StrategyFamily(
+    name="VWAP (train volume profile)",
+    factory=lambda segment, parameters, seed: VWAPStrategy(
+        VWAPConfig(Side.BUY, target, segment.start, segment.end, parameters["curve"])
+    ),
+    parameter_sets=({"buckets": 5}, {"buckets": 10}),
+    fit=fit_volume_curve,
+)
+```
+
+- `fit(train_events, candidate_parameters, seed)` receives the training
+  partition for one seed only and runs once per fold, candidate and seed.
+- The returned mapping is merged into the parameters the factory receives for
+  validation, test and train-reference runs, so validation and test strategies
+  use only what was learnt before the validation window.
+- Fitted keys may not shadow candidate parameter keys, and fit must return a
+  mapping; both raise `ValueError`.
+- Fitted values are not recorded as selected parameters. They are a
+  deterministic function of the training partition, whose event count and
+  fingerprint are recorded per fold and seed.
+
+The rolling example adds this family, so its train volume profile is the row
+where the committed rolling and anchored reports differ. Anchored training
+windows are nested, so anchored folds are even less independent than rolling
+ones, and later folds weigh older history more heavily; a regime change can
+make an expanding window worse, not better.
 
 ## Running on recorded data
 
@@ -279,7 +344,16 @@ For rolling folds:
 python examples/run_rolling_walk_forward.py --seeds 17 23 29 --folds 3
 ```
 
-Outputs land in `reports/rolling_walk_forward/`.
+Outputs land in `reports/rolling_walk_forward/`. For expanding training
+windows:
+
+```bash
+python examples/run_rolling_walk_forward.py --window anchored
+```
+
+Outputs land in `reports/anchored_walk_forward/` (the file names stay
+`rolling_walk_forward.*`; the JSON `kind` is shared and `spec.window` tells the
+shapes apart).
 
 For recorded inputs (or a generated CSV pair when `--quotes` is omitted):
 
@@ -295,9 +369,10 @@ so the report pins its SHA-256 and the example reproduces the same bytes.
 ## Limitations
 
 - One instrument, one side, one target quantity per evaluation.
-- Rolling folds refit per window and produce several disjoint test windows, but
-  they still cover one instrument and one regime family, and their training
-  windows overlap; folds are not independent samples.
+- Rolling and anchored folds refit per window and produce several disjoint
+  test windows, but they still cover one instrument and one regime family, and
+  their training windows overlap (anchored ones are nested); folds are not
+  independent samples.
 - This is top-of-book replay with displayed-size fills: no full depth,
   cancellations, queue position beyond a displayed-size estimate, or venue rules.
 - Fees, slippage, and latency are configuration assumptions. Latency jitter is

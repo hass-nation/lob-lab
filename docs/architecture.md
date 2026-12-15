@@ -16,7 +16,7 @@ analysis so assumptions can be reviewed independently.
    research outputs. Ex-post impact calculations do not flow back into agents.
 6. `walkforward.py` fixes chronological evaluation windows, selects parameters
    on validation only, and reports held-out test results for a single split or
-   several rolling folds.
+   several rolling or anchored (expanding-window) folds.
 7. `rl_env.py` is isolated behind optional Gymnasium dependencies.
 
 The simulator is single-process and single-symbol per run. It aims for

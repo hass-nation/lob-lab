@@ -48,7 +48,10 @@ and must not be used to route live orders or make real-money decisions.
   leaf, including interval bounds, margins, overlap flags and block sizes.
   Exit code 0 means identical, 1 means differences, 2 means unreadable input.
 - Rolling folds repeat that workflow across several windows and aggregate
-  disjoint held-out test results into one out-of-sample summary.
+  disjoint held-out test results into one out-of-sample summary. Anchored
+  (expanding-window) folds keep every training window starting at the first
+  event, and a strategy family can fit values such as a volume curve on each
+  fold's training window only.
 - `load_dataset` records provenance for recorded CSV/Parquet inputs: per-file
   SHA-256 and row/quality counts, normalization policies, column mapping, and a
   hash of the normalized event stream, all embedded in the JSON and reports.
@@ -68,7 +71,7 @@ lob_lab/
   replay.py          Latency-aware event replay and top-of-book execution model
   strategies.py      Six configurable non-RL strategy baselines
   analytics.py       TCA, portfolio metrics, plots, CSV/JSON/Markdown reports
-  walkforward.py     Split/rolling validation, isolated test replay, reports
+  walkforward.py     Split/rolling/anchored validation, isolated test replay, reports
   uncertainty.py     Shortfall bootstrap, effective paths, family-wise bound
   capacity.py        Target-size sweep and break-even bracketing
   calibration.py     Seeded coverage and block-rule sensitivity study
@@ -192,7 +195,9 @@ python examples/run_rolling_walk_forward.py --seeds 17 23 29 --folds 3
 
 This writes `rolling_walk_forward.json` and `rolling_walk_forward_report.md` to
 `reports/rolling_walk_forward/`, including the parameters selected in each fold
-and the minimum, mean, and maximum fold result.
+and the minimum, mean, and maximum fold result. Add `--window anchored` for
+expanding training windows; the committed output is in
+`reports/anchored_walk_forward/`.
 
 To sweep target quantity through the same workflow and bracket the size where
 shortfall clears a budget, run:
@@ -310,8 +315,7 @@ These are simulation assumptions, not claims about any particular venue.
 The original seven milestones are implemented. Next steps include full-depth
 order-event replay, calibrated queue/latency models, exchange-specific
 matching rules, richer risk limits, benchmarked performance optimization,
-anchored (expanding-window) walk-forward studies, and expanded data provenance
-tools.
+and expanded data provenance tools.
 
 ## Research integrity
 

@@ -429,3 +429,192 @@ def test_rolling_report_renders_fold_uncertainty(tmp_path):
     interval = first["test_shortfall_interval"]
     assert interval is not None
     assert D(interval["low"]) <= D(interval["high"])
+
+
+# --------------------------------------------------------------------------
+# Anchored (expanding-window) folds and per-fold training fits
+# --------------------------------------------------------------------------
+
+ANCHORED = RollingSpec(
+    start=T0,
+    train=timedelta(seconds=2),
+    validation=timedelta(seconds=1),
+    test=timedelta(seconds=1),
+    folds=3,
+    window="anchored",
+)
+
+
+def test_rolling_is_the_default_window():
+    assert SPEC.window == "rolling"
+    assert not SPEC.anchored
+    assert SPEC.to_dict()["window"] == "rolling"
+
+
+def test_anchored_folds_keep_the_train_start_and_grow():
+    anchored = build_rolling_splits(ANCHORED)
+    rolling = build_rolling_splits(SPEC)
+    assert ANCHORED.anchored
+    assert ANCHORED.to_dict()["window"] == "anchored"
+    for index, (expanding, sliding) in enumerate(zip(anchored, rolling, strict=True)):
+        assert expanding.train.start == T0
+        assert expanding.train.end == sliding.train.end
+        assert expanding.train.end - expanding.train.start == timedelta(seconds=2 + 2 * index)
+        assert expanding.validation == sliding.validation
+        assert expanding.test == sliding.test
+    for earlier, later in zip(anchored, anchored[1:], strict=False):
+        assert earlier.test.end <= later.test.start
+
+
+def test_unknown_window_is_rejected():
+    with pytest.raises(ValueError, match="window must be one of"):
+        RollingSpec(
+            start=T0,
+            train=timedelta(seconds=2),
+            validation=timedelta(seconds=1),
+            test=timedelta(seconds=1),
+            window="expanding",
+        )
+
+
+def test_anchored_partitions_count_every_earlier_training_event():
+    result = run_rolling_walk_forward(config(spec=ANCHORED), families(), source())
+    counts = [dict(fold.result.partitions[0].counts) for fold in result.folds]
+    assert counts == [
+        {"train": 20, "validation": 10, "test": 10},
+        {"train": 40, "validation": 10, "test": 10},
+        {"train": 60, "validation": 10, "test": 10},
+    ]
+
+
+def test_anchored_validation_and_test_match_rolling_without_a_fit():
+    rolling = run_rolling_walk_forward(config(), families(), source())
+    anchored = run_rolling_walk_forward(config(spec=ANCHORED), families(), source())
+    for slide, grow in zip(rolling.folds, anchored.folds, strict=True):
+        assert slide.result.selections == grow.result.selections
+        assert slide.result.validation_runs == grow.result.validation_runs
+        assert slide.result.test_runs == grow.result.test_runs
+
+
+def recording_fit_family(seen: list[tuple[datetime, datetime, int]]) -> StrategyFamily:
+    """TWAP whose slice count is fitted from the training window's event count."""
+
+    def fit(train, parameters, seed):
+        seen.append((train[0].timestamp, train[-1].timestamp, len(train)))
+        return {"fitted_slices": max(2, len(train) // int(parameters["divisor"]))}
+
+    def factory(segment: Segment, parameters: dict, seed: int) -> ReplayAgent:
+        return TWAPStrategy(
+            TWAPConfig(
+                Side.BUY,
+                D("12"),
+                segment.start,
+                segment.end,
+                slices=int(parameters["fitted_slices"]),
+            )
+        )
+
+    return StrategyFamily(
+        name="Fitted TWAP",
+        factory=factory,
+        parameter_sets=({"divisor": 4}, {"divisor": 10}),
+        fit=fit,
+    )
+
+
+@pytest.mark.parametrize("spec", [SPEC, ANCHORED], ids=["rolling", "anchored"])
+def test_fit_sees_only_each_folds_training_window(spec):
+    seen: list[tuple[datetime, datetime, int]] = []
+    result = run_rolling_walk_forward(
+        config(spec=spec), (recording_fit_family(seen),), source()
+    )
+    # One fit per fold, candidate and seed; never more.
+    assert len(seen) == 3 * 2 * 2
+    # Each fit's data lies inside exactly one fold's training window, and every
+    # fold's training window was fitted on.
+    windows = {(first, last) for first, last, _ in seen}
+    assert len(windows) == 3
+    trains = [fold.split.train for fold in result.folds]
+    for first, last in windows:
+        owners = [
+            train for train in trains
+            if train.contains(first) and train.contains(last)
+            and last + timedelta(milliseconds=STEP_MS) >= train.end
+        ]
+        assert len(owners) == 1
+    if spec.anchored:
+        assert {first for first, _, _ in seen} == {T0}
+        assert sorted({count for _, _, count in seen}) == [20, 40, 60]
+    else:
+        assert {count for _, _, count in seen} == {20}
+
+
+def test_fitted_values_do_not_enter_selected_parameters():
+    result = run_rolling_walk_forward(config(), (recording_fit_family([]),), source())
+    for fold in result.folds:
+        selected = dict(fold.result.selections[0].selected)
+        assert set(selected) == {"divisor"}
+        for run in fold.result.test_runs:
+            assert dict(run.parameters).keys() == {"divisor"}
+
+
+def test_window_shape_changes_results_when_a_family_fits_on_train():
+    rolling = run_rolling_walk_forward(config(), (recording_fit_family([]),), source())
+    anchored = run_rolling_walk_forward(
+        config(spec=ANCHORED), (recording_fit_family([]),), source()
+    )
+    # Fold 0 trains on the same window in both shapes.
+    assert rolling.folds[0].result.selections == anchored.folds[0].result.selections
+    assert rolling.folds[0].result.validation_runs == anchored.folds[0].result.validation_runs
+    assert rolling.folds[0].result.test_runs == anchored.folds[0].result.test_runs
+    later = [
+        (slide.result.validation_runs, grow.result.validation_runs)
+        for slide, grow in zip(rolling.folds[1:], anchored.folds[1:], strict=True)
+    ]
+    assert any(slide != grow for slide, grow in later)
+
+
+def test_fit_may_not_shadow_candidate_parameters():
+    family = StrategyFamily(
+        name="clash",
+        factory=twap_family().factory,
+        parameter_sets=({"slices": 5},),
+        fit=lambda train, parameters, seed: {"slices": 10},
+    )
+    with pytest.raises(ValueError, match="shadow candidate parameters"):
+        run_rolling_walk_forward(config(), (family,), source())
+
+
+def test_fit_must_return_a_mapping():
+    family = StrategyFamily(
+        name="bad fit",
+        factory=twap_family().factory,
+        parameter_sets=({"slices": 5},),
+        fit=lambda train, parameters, seed: [("slices", 10)],
+    )
+    with pytest.raises(ValueError, match="fit must return a mapping"):
+        run_rolling_walk_forward(config(), (family,), source())
+
+
+def test_non_callable_fit_is_rejected():
+    with pytest.raises(ValueError, match="fit must be callable"):
+        StrategyFamily(name="x", factory=twap_family().factory, fit="curve")
+
+
+def test_anchored_report_names_its_window_shape(tmp_path):
+    result = run_rolling_walk_forward(config(spec=ANCHORED), families(), source())
+    report = write_rolling_walk_forward_report(result, tmp_path).read_text(encoding="utf-8")
+    assert report.startswith("# Anchored walk-forward evaluation report")
+    assert "Window shape: anchored (expanding)" in report
+    assert "training windows are nested" in report
+    assert "| 2 | 2026-01-02 09:30:00 | 0:00:06 |" in report
+    payload = json.loads((tmp_path / "rolling_walk_forward.json").read_text(encoding="utf-8"))
+    assert payload["spec"]["window"] == "anchored"
+    assert [fold["split"]["train"]["start"] for fold in payload["folds"]] == [T0.isoformat()] * 3
+
+
+def test_rolling_report_names_its_window_shape(tmp_path):
+    result = run_rolling_walk_forward(config(), families(), source())
+    report = write_rolling_walk_forward_report(result, tmp_path).read_text(encoding="utf-8")
+    assert report.startswith("# Rolling walk-forward evaluation report")
+    assert "Window shape: rolling" in report

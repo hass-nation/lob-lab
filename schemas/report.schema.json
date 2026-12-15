@@ -1416,6 +1416,12 @@
             "folds": {
               "type": "integer",
               "minimum": 2
+            },
+            "window": {
+              "enum": [
+                "rolling",
+                "anchored"
+              ]
             }
           }
         },

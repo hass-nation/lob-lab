@@ -1,8 +1,10 @@
-"""Run a rolling walk-forward evaluation across several synthetic windows.
+"""Run a rolling or anchored walk-forward evaluation across synthetic windows.
 
 Each fold refits parameters on its own validation window and is then scored on
 its own held-out test window, so the aggregate comes from several disjoint
-out-of-sample windows rather than a single split.
+out-of-sample windows rather than a single split. ``--window anchored`` keeps
+every fold's training window starting at the first event (expanding window);
+the default ``rolling`` slides a fixed-length training window forward.
 """
 
 import argparse
@@ -24,6 +26,7 @@ from lob_lab import (
     TWAPStrategy,
     VWAPConfig,
     VWAPStrategy,
+    estimate_volume_profile,
     generate_synthetic_events,
     run_rolling_walk_forward,
     write_rolling_walk_forward_report,
@@ -32,6 +35,7 @@ from lob_lab import (
 INTERVAL_MS = SyntheticConfig().interval_ms
 START = SyntheticConfig().start
 VOLUME_CURVE = ("0.7", "0.8", "1.0", "1.2", "1.3", "1.3", "1.2", "1.0", "0.8", "0.7")
+BUCKETS = (5, 10)
 
 
 def _fmt(value, places: int = 2) -> str:
@@ -44,7 +48,17 @@ def _pct(value) -> str:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--output", default="reports/rolling_walk_forward")
+    parser.add_argument(
+        "--window",
+        choices=("rolling", "anchored"),
+        default="rolling",
+        help="training-window shape (default: rolling)",
+    )
+    parser.add_argument(
+        "--output",
+        default=None,
+        help="output directory (default: reports/<window>_walk_forward)",
+    )
     parser.add_argument("--events", type=int, default=1200)
     parser.add_argument("--seeds", type=int, nargs="+", default=[17, 23, 29])
     parser.add_argument("--target", default="24")
@@ -52,6 +66,7 @@ def main() -> None:
     parser.add_argument("--taker-fee-bps", default="2")
     parser.add_argument("--slippage-bps", default="1")
     args = parser.parse_args()
+    output = args.output or f"reports/{args.window}_walk_forward"
 
     target = Decimal(args.target)
     spec = RollingSpec(
@@ -60,6 +75,7 @@ def main() -> None:
         validation=timedelta(seconds=15),
         test=timedelta(seconds=15),
         folds=args.folds,
+        window=args.window,
     )
 
     def event_source(seed: int):
@@ -82,6 +98,16 @@ def main() -> None:
             VWAPConfig(Side.BUY, target, segment.start, segment.end, VOLUME_CURVE)
         )
 
+    # Fitted once per fold and seed on that fold's training window only, so a
+    # rolling and an anchored recipe fit the curve on different history.
+    def fit_volume_curve(train_events, parameters, seed: int):
+        return {"curve": estimate_volume_profile(train_events, int(parameters["buckets"]))}
+
+    def fitted_vwap_factory(segment: Segment, parameters, seed: int):
+        return VWAPStrategy(
+            VWAPConfig(Side.BUY, target, segment.start, segment.end, parameters["curve"])
+        )
+
     def participation_factory(segment: Segment, parameters, seed: int):
         return ParticipationStrategy(
             ParticipationConfig(
@@ -99,6 +125,12 @@ def main() -> None:
             parameter_sets=tuple({"slices": slices} for slices in (5, 10, 20)),
         ),
         StrategyFamily(name="VWAP (fixed ex-ante curve)", factory=vwap_factory),
+        StrategyFamily(
+            name="VWAP (train volume profile)",
+            factory=fitted_vwap_factory,
+            parameter_sets=tuple({"buckets": buckets} for buckets in BUCKETS),
+            fit=fit_volume_curve,
+        ),
         StrategyFamily(
             name="Participation",
             factory=participation_factory,
@@ -124,7 +156,7 @@ def main() -> None:
     )
 
     result = run_rolling_walk_forward(config, families, event_source)
-    report_path = write_rolling_walk_forward_report(result, args.output)
+    report_path = write_rolling_walk_forward_report(result, output)
 
     print(f"report: {report_path}")
     print(f"outputs: {report_path.parent.resolve()}")
