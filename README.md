@@ -52,6 +52,12 @@ and must not be used to route live orders or make real-money decisions.
 - `load_dataset` records provenance for recorded CSV/Parquet inputs: per-file
   SHA-256 and row/quality counts, normalization policies, column mapping, and a
   hash of the normalized event stream, all embedded in the JSON and reports.
+- Swappable execution models for replay: latency calibrated from measured
+  delays (`EmpiricalLatency`, with SHA-256 provenance for the measurement
+  file) and a probabilistic passive-queue model that treats unexplained
+  displayed-size drops as cancellations. Defaults are unchanged. An
+  execution-model sensitivity study reports how far results move between
+  these assumptions.
 - Optional Gymnasium execution task and PPO training example.
 
 ## Architecture
@@ -66,6 +72,8 @@ lob_lab/
   datasets.py        Recorded quote/trade datasets and provenance
   synthetic.py       Seeded synthetic quote/trade event generation
   replay.py          Latency-aware event replay and top-of-book execution model
+  execution_models.py  Latency samplers (fixed, empirical) and queue models
+  sensitivity.py     Execution-model sensitivity study and reports
   strategies.py      Six configurable non-RL strategy baselines
   analytics.py       TCA, portfolio metrics, plots, CSV/JSON/Markdown reports
   walkforward.py     Split/rolling validation, isolated test replay, reports
@@ -207,6 +215,17 @@ regenerated with `python scripts/calibrate_uncertainty.py` and writes
 `reports/uncertainty_calibration/`; its coverage table is summarised in
 [docs/walk-forward.md](docs/walk-forward.md).
 
+To see how much results depend on the latency and passive-queue models, run:
+
+```bash
+python examples/run_execution_sensitivity.py
+```
+
+This writes `execution_sensitivity.json` and `execution_sensitivity_report.md`
+to `reports/execution_sensitivity/`. Pass `--latency-csv` with your own
+`kind,latency_ms` measurements; otherwise a seeded synthetic measurement file
+is generated and labelled as such. See [docs/replay.md](docs/replay.md).
+
 To evaluate recorded files instead of generated events, point the dataset
 example at quote and optional trade data:
 
@@ -295,9 +314,12 @@ test-set isolation, and Gymnasium behavior when the `rl` extra is installed.
   separately marks open inventory to the latest available quote midpoint.
 - Historical replay has only top-of-book displayed size. Aggressive orders
   cannot sweep deeper levels; passive queue-ahead is estimated from displayed
-  best-level size and public trade prints.
+  best-level size and public trade prints, and optionally from unexplained
+  size drops (probabilistic queue model). The queue model's power is an
+  assumption: calibrating it needs order-level data or your own passive fills.
 - Market-data latency, order latency, fees, and slippage are user-configured
-  assumptions. Jitter is seeded; it is not a calibrated latency distribution.
+  assumptions. The default jitter is seeded and uniform; `EmpiricalLatency`
+  resamples measured delays, independently, within the measured range.
 - VWAP uses a preconfigured volume curve. It does not use future realized
   volume. The market-impact proxy is post-trade and excluded from agent input.
 - The RL environment is a simplified synthetic execution task. PPO output can
@@ -308,7 +330,8 @@ These are simulation assumptions, not claims about any particular venue.
 ## Roadmap
 
 The original seven milestones are implemented. Next steps include full-depth
-order-event replay, calibrated queue/latency models, exchange-specific
+order-event replay, queue-model calibration from order-level data or own
+passive fills, exchange-specific
 matching rules, richer risk limits, benchmarked performance optimization,
 anchored (expanding-window) walk-forward studies, and expanded data provenance
 tools.

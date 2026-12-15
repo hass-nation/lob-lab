@@ -87,6 +87,11 @@ REPORT_SETS = (
         artifacts=("capacity.json", "capacity_report.md"),
     ),
     ReportSet(
+        example="examples/run_execution_sensitivity.py",
+        output="reports/execution_sensitivity",
+        artifacts=("execution_sensitivity.json", "execution_sensitivity_report.md"),
+    ),
+    ReportSet(
         example="scripts/calibrate_uncertainty.py",
         output="reports/uncertainty_calibration",
         artifacts=("calibration.json", "calibration.md"),

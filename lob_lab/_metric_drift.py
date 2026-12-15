@@ -667,6 +667,62 @@ def _synthetic(relative: str, document: Mapping[str, object]) -> list[Metric]:
     return collector.metrics
 
 
+#: Tolerance profile per execution-sensitivity metric.
+_SENSITIVITY_PROFILES = {
+    "fills": "exact",
+    "maker_quantity": "exact",
+    "taker_quantity": "exact",
+    "total_pnl": "pnl",
+    "max_drawdown": "pnl",
+    "inventory_risk_rms": "risk",
+    "fees": "cost",
+    "fill_rate": "fill_rate",
+    "implementation_shortfall_bps": "shortfall_bps",
+}
+
+
+def _sensitivity(relative: str, document: Mapping[str, object]) -> list[Metric]:
+    collector = _Collector(relative)
+    strategies = _require_list(
+        _require(document, "strategies", relative), f"{relative}.strategies"
+    )
+    for position, raw_strategy in enumerate(strategies):
+        context = f"{relative}.strategies[{position}]"
+        strategy = _require_mapping(raw_strategy, context)
+        name = _require_text(_require(strategy, "name", context), f"{context}.name")
+        cells = _require_list(_require(strategy, "cells", context), f"{context}.cells")
+        for cell_position, raw_cell in enumerate(cells):
+            cell_context = f"{context}.cells[{cell_position}]"
+            cell = _require_mapping(raw_cell, cell_context)
+            scenario = _require_text(
+                _require(cell, "scenario", cell_context), f"{cell_context}.scenario"
+            )
+            mean = _require_mapping(_require(cell, "mean", cell_context), f"{cell_context}.mean")
+            for metric, value in mean.items():
+                profile = _SENSITIVITY_PROFILES.get(metric)
+                if profile is None:
+                    raise ReportError(f"{cell_context}.mean: unknown metric {metric!r}")
+                collector.add(
+                    f"strategies[{name}].scenarios[{scenario}].{metric}",
+                    "none" if value is None else value,
+                    "exact" if value is None else profile,
+                )
+        spreads = _require_list(_require(strategy, "spread", context), f"{context}.spread")
+        for spread_position, raw_spread in enumerate(spreads):
+            spread_context = f"{context}.spread[{spread_position}]"
+            spread = _require_mapping(raw_spread, spread_context)
+            metric = _require_text(
+                _require(spread, "metric", spread_context), f"{spread_context}.metric"
+            )
+            value = _require(spread, "range", spread_context)
+            collector.add(
+                f"strategies[{name}].spread[{metric}].range",
+                "none" if value is None else value,
+                "exact" if value is None else _SENSITIVITY_PROFILES.get(metric, "exact"),
+            )
+    return collector.metrics
+
+
 @dataclass(frozen=True, slots=True)
 class ReportSpec:
     """One gated report: its path, its declared kind, and its extractor."""
@@ -703,6 +759,11 @@ REPORTS = (
         "reports/capacity/capacity.json",
         "capacity_study",
         _capacity,
+    ),
+    ReportSpec(
+        "reports/execution_sensitivity/execution_sensitivity.json",
+        "execution_sensitivity",
+        _sensitivity,
     ),
     ReportSpec(
         "reports/uncertainty_calibration/calibration.json",

@@ -18,6 +18,9 @@
     },
     {
       "$ref": "#/$defs/calibrationStudy"
+    },
+    {
+      "$ref": "#/$defs/executionSensitivity"
     }
   ],
   "$defs": {
@@ -233,32 +236,14 @@
       }
     },
     "latency": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "market_data_ms",
-        "order_ms",
-        "cancel_ms",
-        "jitter_ms"
-      ],
-      "properties": {
-        "market_data_ms": {
-          "type": "integer",
-          "minimum": 0
+      "oneOf": [
+        {
+          "$ref": "#/$defs/fixedLatency"
         },
-        "order_ms": {
-          "type": "integer",
-          "minimum": 0
-        },
-        "cancel_ms": {
-          "type": "integer",
-          "minimum": 0
-        },
-        "jitter_ms": {
-          "type": "integer",
-          "minimum": 0
+        {
+          "$ref": "#/$defs/empiricalLatency"
         }
-      }
+      ]
     },
     "replay": {
       "type": "object",
@@ -289,6 +274,9 @@
         },
         "latency": {
           "$ref": "#/$defs/latency"
+        },
+        "queue": {
+          "$ref": "#/$defs/queue"
         }
       }
     },
@@ -1818,6 +1806,424 @@
               },
               "minItems": 1
             }
+          }
+        }
+      }
+    },
+    "fixedLatency": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "market_data_ms",
+        "order_ms",
+        "cancel_ms",
+        "jitter_ms"
+      ],
+      "properties": {
+        "market_data_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "order_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "cancel_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "jitter_ms": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "latencySummary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "count",
+        "mean_ms",
+        "min_ms",
+        "p50_ms",
+        "p90_ms",
+        "p99_ms",
+        "max_ms"
+      ],
+      "properties": {
+        "count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "mean_ms": {
+          "type": "string"
+        },
+        "min_ms": {
+          "type": "string"
+        },
+        "p50_ms": {
+          "type": "string"
+        },
+        "p90_ms": {
+          "type": "string"
+        },
+        "p99_ms": {
+          "type": "string"
+        },
+        "max_ms": {
+          "type": "string"
+        }
+      }
+    },
+    "empiricalLatency": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "model",
+        "kinds",
+        "source"
+      ],
+      "properties": {
+        "model": {
+          "const": "empirical"
+        },
+        "kinds": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "market_data",
+            "order",
+            "cancel"
+          ],
+          "properties": {
+            "market_data": {
+              "$ref": "#/$defs/latencySummary"
+            },
+            "order": {
+              "$ref": "#/$defs/latencySummary"
+            },
+            "cancel": {
+              "$ref": "#/$defs/latencySummary"
+            }
+          }
+        },
+        "source": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "path",
+                "sha256",
+                "size_bytes",
+                "rows_read",
+                "rows_accepted",
+                "rows_rejected"
+              ],
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "sha256": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                "size_bytes": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "rows_read": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "rows_accepted": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "rows_rejected": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "queue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "power"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "trades_only",
+            "probabilistic"
+          ]
+        },
+        "power": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "executionSensitivity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "kind",
+        "disclaimer",
+        "code",
+        "data_source",
+        "seeds",
+        "costs",
+        "scenarios",
+        "strategies",
+        "notes"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": 4
+        },
+        "kind": {
+          "const": "execution_sensitivity"
+        },
+        "disclaimer": {
+          "type": "string",
+          "minLength": 1
+        },
+        "code": {
+          "$ref": "#/$defs/code"
+        },
+        "data_source": {
+          "type": "string",
+          "minLength": 1
+        },
+        "seeds": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "costs": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "maker_fee_bps",
+            "taker_fee_bps",
+            "slippage_bps",
+            "slippage_ticks",
+            "price_tick",
+            "impact_horizon_ms"
+          ],
+          "properties": {
+            "maker_fee_bps": {
+              "type": "string"
+            },
+            "taker_fee_bps": {
+              "type": "string"
+            },
+            "slippage_bps": {
+              "type": "string"
+            },
+            "slippage_ticks": {
+              "type": "string"
+            },
+            "price_tick": {
+              "type": "string"
+            },
+            "impact_horizon_ms": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "scenarios": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "latency",
+              "queue"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "latency": {
+                "$ref": "#/$defs/latency"
+              },
+              "queue": {
+                "$ref": "#/$defs/queue"
+              }
+            }
+          }
+        },
+        "strategies": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "side",
+              "target_quantity",
+              "metrics",
+              "cells",
+              "spread"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "side": {
+                "enum": [
+                  "buy",
+                  "sell",
+                  null
+                ]
+              },
+              "target_quantity": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "metrics": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "minItems": 1
+              },
+              "cells": {
+                "type": "array",
+                "minItems": 2,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "scenario",
+                    "mean",
+                    "per_seed"
+                  ],
+                  "properties": {
+                    "scenario": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "mean": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "minProperties": 1
+                    },
+                    "per_seed": {
+                      "type": "array",
+                      "minItems": 1,
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "seed"
+                        ],
+                        "properties": {
+                          "seed": {
+                            "type": "integer"
+                          }
+                        },
+                        "additionalProperties": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "spread": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "metric",
+                    "low",
+                    "low_scenario",
+                    "high",
+                    "high_scenario",
+                    "range"
+                  ],
+                  "properties": {
+                    "metric": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "low": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "low_scenario": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "high": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "high_scenario": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "range": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "notes": {
+          "type": "array",
+          "items": {
+            "type": "string"
           }
         }
       }

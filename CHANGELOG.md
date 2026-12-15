@@ -2,6 +2,31 @@
 
 ## Unreleased
 
+- Added calibrated latency: `EmpiricalLatency` draws each delay from measured
+  samples per kind (`market_data`, `order`, `cancel`) with the replay's seeded
+  RNG, at microsecond resolution. `load_latency_samples` /
+  `EmpiricalLatency.from_csv` read a `kind,latency_ms` CSV, reject and count
+  bad rows, and record the file's SHA-256, size and row counts. Reports show
+  count, mean, min, p50/p90/p99 and max per kind.
+- Added `QueueModel`. The default `trades_only` is the original replay rule.
+  `probabilistic` (with a `power`) also treats displayed-size drops not
+  explained by prints as cancellations split between ahead and behind, caps
+  queue ahead at the visible size, and gives an order behind an unseen level an
+  unknown queue until that level is visible. The power is an assumption;
+  calibrating it needs order-level data or own passive fills.
+- `ReplayConfig.latency` accepts any latency sampler, and `ReplayConfig.queue`
+  selects the queue model. Defaults reproduce existing results exactly; no
+  published number moved.
+- Report `assumptions.replay` objects now carry `queue`, and `latency` may be
+  the fixed shape or an empirical summary with source provenance. Both are
+  additive within `schema_version` 4. Markdown reports gain a "Passive queue"
+  line.
+- Added an execution-model sensitivity study (`lob_lab.sensitivity`,
+  `examples/run_execution_sensitivity.py`, `reports/execution_sensitivity/`)
+  that replays a resting passive buyer, a cancel-and-replace market maker and
+  an aggressive TWAP control under six latency and queue scenarios, and reports
+  the spread per metric. The drift gate covers it.
+
 - Added a published-number drift gate: `baseline/published_metrics.json` stores
   the headline numbers from all six report sets with a stated tolerance for
   each, and `scripts/check_metric_drift.py` fails when a number moves past its

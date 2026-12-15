@@ -9,7 +9,9 @@ analysis so assumptions can be reviewed independently.
    attaches a quality report. `synthetic.py` creates seeded test events.
 3. `replay.py` schedules exchange events, delayed observations, order
    arrivals, cancellations, and expiries on one simulated timeline. Agents
-   receive only delivered events and their own state.
+   receive only delivered events and their own state. Its latency sampler and
+   passive-queue model come from `execution_models.py`; `sensitivity.py`
+   replays the same strategies under several of them.
 4. `strategies.py` provides callback agents. Each strategy owns its own
    rolling state and configuration.
 5. `analytics.py` calculates post-run metrics and writes human/machine-readable

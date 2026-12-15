@@ -517,12 +517,8 @@ def _replay_dict(config: ReplayConfig) -> dict[str, object]:
         "slippage_bps": _text(config.slippage_bps),
         "slippage_ticks": _text(config.slippage_ticks),
         "price_tick": _text(config.price_tick),
-        "latency": {
-            "market_data_ms": config.latency.market_data_ms,
-            "order_ms": config.latency.order_ms,
-            "cancel_ms": config.latency.cancel_ms,
-            "jitter_ms": config.latency.jitter_ms,
-        },
+        "latency": config.latency.to_dict(),
+        "queue": config.queue.to_dict(),
     }
 
 
@@ -1232,9 +1228,8 @@ def _cost_lines(replay: ReplayConfig) -> list[str]:
         f"- Taker fee: {replay.taker_fee_bps} bps",
         f"- Slippage: {replay.slippage_bps} bps plus "
         f"{replay.slippage_ticks} tick(s) of {replay.price_tick}",
-        f"- Latency (ms): market data {replay.latency.market_data_ms}, "
-        f"order {replay.latency.order_ms}, cancel {replay.latency.cancel_ms}, "
-        f"jitter 0..{replay.latency.jitter_ms}",
+        f"- Latency: {replay.latency.describe()}",
+        f"- Passive queue: {replay.queue.describe()}",
     ]
 
 

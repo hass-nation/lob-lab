@@ -1176,6 +1176,708 @@
         "tolerance": "pnl"
       }
     },
+    "reports/execution_sensitivity/execution_sensitivity.json": {
+      "strategies[Market making (cancel-replace)].scenarios[empirical / prob p=1].fees": {
+        "value": "0.00",
+        "tolerance": "cost"
+      },
+      "strategies[Market making (cancel-replace)].scenarios[empirical / prob p=1].fills": {
+        "value": "142",
+        "tolerance": "exact"
+      },
+      "strategies[Market making (cancel-replace)].scenarios[empirical / prob p=1].inventory_risk_rms": {
+        "value": "1.058981702228386771748019280",
+        "tolerance": "risk"
+      },
+      "strategies[Market making (cancel-replace)].scenarios[empirical / prob p=1].maker_quantity": {
+        "value": "142",
+        "tolerance": "exact"
+      },
+      "strategies[Market making (cancel-replace)].scenarios[empirical / prob p=1].max_drawdown": {
+        "value": "0.1633333333333333333333333333",
+        "tolerance": "pnl"
+      },
+      "strategies[Market making (cancel-replace)].scenarios[empirical / prob p=1].taker_quantity": {
+        "value": "0",
+        "tolerance": "exact"
+      },
+      "strategies[Market making (cancel-replace)].scenarios[empirical / prob p=1].total_pnl": {
+        "value": "1.343333333333333333333333333",
+        "tolerance": "pnl"
+      },
+      "strategies[Market making (cancel-replace)].scenarios[empirical / trades-only].fees": {
+        "value": "0.00",
+        "tolerance": "cost"
+      },
+      "strategies[Market making (cancel-replace)].scenarios[empirical / trades-only].fills": {
+        "value": "149",
+        "tolerance": "exact"
+      },
+      "strategies[Market making (cancel-replace)].scenarios[empirical / trades-only].inventory_risk_rms": {
+        "value": "1.399830724147869369514604227",
+        "tolerance": "risk"
+      },
+      "strategies[Market making (cancel-replace)].scenarios[empirical / trades-only].maker_quantity": {
+        "value": "149",
+        "tolerance": "exact"
+      },
+      "strategies[Market making (cancel-replace)].scenarios[empirical / trades-only].max_drawdown": {
+        "value": "0.23",
+        "tolerance": "pnl"
+      },
+      "strategies[Market making (cancel-replace)].scenarios[empirical / trades-only].taker_quantity": {
+        "value": "0",
+        "tolerance": "exact"
+      },
+      "strategies[Market making (cancel-replace)].scenarios[empirical / trades-only].total_pnl": {
+        "value": "1.32",
+        "tolerance": "pnl"
+      },
+      "strategies[Market making (cancel-replace)].scenarios[fixed / prob p=0].fees": {
+        "value": "0.00",
+        "tolerance": "cost"
+      },
+      "strategies[Market making (cancel-replace)].scenarios[fixed / prob p=0].fills": {
+        "value": "130.3333333333333333333333333",
+        "tolerance": "exact"
+      },
+      "strategies[Market making (cancel-replace)].scenarios[fixed / prob p=0].inventory_risk_rms": {
+        "value": "0.816965632529884391573797816",
+        "tolerance": "risk"
+      },
+      "strategies[Market making (cancel-replace)].scenarios[fixed / prob p=0].maker_quantity": {
+        "value": "130.3333333333333333333333333",
+        "tolerance": "exact"
+      },
+      "strategies[Market making (cancel-replace)].scenarios[fixed / prob p=0].max_drawdown": {
+        "value": "0.08",
+        "tolerance": "pnl"
+      },
+      "strategies[Market making (cancel-replace)].scenarios[fixed / prob p=0].taker_quantity": {
+        "value": "0",
+        "tolerance": "exact"
+      },
+      "strategies[Market making (cancel-replace)].scenarios[fixed / prob p=0].total_pnl": {
+        "value": "1.266666666666666666666666667",
+        "tolerance": "pnl"
+      },
+      "strategies[Market making (cancel-replace)].scenarios[fixed / prob p=1].fees": {
+        "value": "0.00",
+        "tolerance": "cost"
+      },
+      "strategies[Market making (cancel-replace)].scenarios[fixed / prob p=1].fills": {
+        "value": "130.3333333333333333333333333",
+        "tolerance": "exact"
+      },
+      "strategies[Market making (cancel-replace)].scenarios[fixed / prob p=1].inventory_risk_rms": {
+        "value": "0.816965632529884391573797816",
+        "tolerance": "risk"
+      },
+      "strategies[Market making (cancel-replace)].scenarios[fixed / prob p=1].maker_quantity": {
+        "value": "130.3333333333333333333333333",
+        "tolerance": "exact"
+      },
+      "strategies[Market making (cancel-replace)].scenarios[fixed / prob p=1].max_drawdown": {
+        "value": "0.08",
+        "tolerance": "pnl"
+      },
+      "strategies[Market making (cancel-replace)].scenarios[fixed / prob p=1].taker_quantity": {
+        "value": "0",
+        "tolerance": "exact"
+      },
+      "strategies[Market making (cancel-replace)].scenarios[fixed / prob p=1].total_pnl": {
+        "value": "1.266666666666666666666666667",
+        "tolerance": "pnl"
+      },
+      "strategies[Market making (cancel-replace)].scenarios[fixed / prob p=2].fees": {
+        "value": "0.00",
+        "tolerance": "cost"
+      },
+      "strategies[Market making (cancel-replace)].scenarios[fixed / prob p=2].fills": {
+        "value": "130.3333333333333333333333333",
+        "tolerance": "exact"
+      },
+      "strategies[Market making (cancel-replace)].scenarios[fixed / prob p=2].inventory_risk_rms": {
+        "value": "0.816965632529884391573797816",
+        "tolerance": "risk"
+      },
+      "strategies[Market making (cancel-replace)].scenarios[fixed / prob p=2].maker_quantity": {
+        "value": "130.3333333333333333333333333",
+        "tolerance": "exact"
+      },
+      "strategies[Market making (cancel-replace)].scenarios[fixed / prob p=2].max_drawdown": {
+        "value": "0.08",
+        "tolerance": "pnl"
+      },
+      "strategies[Market making (cancel-replace)].scenarios[fixed / prob p=2].taker_quantity": {
+        "value": "0",
+        "tolerance": "exact"
+      },
+      "strategies[Market making (cancel-replace)].scenarios[fixed / prob p=2].total_pnl": {
+        "value": "1.266666666666666666666666667",
+        "tolerance": "pnl"
+      },
+      "strategies[Market making (cancel-replace)].scenarios[fixed / trades-only (default)].fees": {
+        "value": "0.00",
+        "tolerance": "cost"
+      },
+      "strategies[Market making (cancel-replace)].scenarios[fixed / trades-only (default)].fills": {
+        "value": "130.3333333333333333333333333",
+        "tolerance": "exact"
+      },
+      "strategies[Market making (cancel-replace)].scenarios[fixed / trades-only (default)].inventory_risk_rms": {
+        "value": "0.816965632529884391573797816",
+        "tolerance": "risk"
+      },
+      "strategies[Market making (cancel-replace)].scenarios[fixed / trades-only (default)].maker_quantity": {
+        "value": "130.3333333333333333333333333",
+        "tolerance": "exact"
+      },
+      "strategies[Market making (cancel-replace)].scenarios[fixed / trades-only (default)].max_drawdown": {
+        "value": "0.08",
+        "tolerance": "pnl"
+      },
+      "strategies[Market making (cancel-replace)].scenarios[fixed / trades-only (default)].taker_quantity": {
+        "value": "0",
+        "tolerance": "exact"
+      },
+      "strategies[Market making (cancel-replace)].scenarios[fixed / trades-only (default)].total_pnl": {
+        "value": "1.266666666666666666666666667",
+        "tolerance": "pnl"
+      },
+      "strategies[Market making (cancel-replace)].spread[fees].range": {
+        "value": "0.00",
+        "tolerance": "cost"
+      },
+      "strategies[Market making (cancel-replace)].spread[fills].range": {
+        "value": "18.6666666666666666666666667",
+        "tolerance": "exact"
+      },
+      "strategies[Market making (cancel-replace)].spread[inventory_risk_rms].range": {
+        "value": "0.582865091617984977940806411",
+        "tolerance": "risk"
+      },
+      "strategies[Market making (cancel-replace)].spread[maker_quantity].range": {
+        "value": "18.6666666666666666666666667",
+        "tolerance": "exact"
+      },
+      "strategies[Market making (cancel-replace)].spread[max_drawdown].range": {
+        "value": "0.15",
+        "tolerance": "pnl"
+      },
+      "strategies[Market making (cancel-replace)].spread[taker_quantity].range": {
+        "value": "0",
+        "tolerance": "exact"
+      },
+      "strategies[Market making (cancel-replace)].spread[total_pnl].range": {
+        "value": "0.076666666666666666666666666",
+        "tolerance": "pnl"
+      },
+      "strategies[Passive buyer (rests at bid)].scenarios[empirical / prob p=1].fees": {
+        "value": "0.00",
+        "tolerance": "cost"
+      },
+      "strategies[Passive buyer (rests at bid)].scenarios[empirical / prob p=1].fill_rate": {
+        "value": "1",
+        "tolerance": "fill_rate"
+      },
+      "strategies[Passive buyer (rests at bid)].scenarios[empirical / prob p=1].fills": {
+        "value": "13.66666666666666666666666667",
+        "tolerance": "exact"
+      },
+      "strategies[Passive buyer (rests at bid)].scenarios[empirical / prob p=1].implementation_shortfall_bps": {
+        "value": "0.2639194413891944138919441387",
+        "tolerance": "shortfall_bps"
+      },
+      "strategies[Passive buyer (rests at bid)].scenarios[empirical / prob p=1].inventory_risk_rms": {
+        "value": "22.81076381889162173060084322",
+        "tolerance": "risk"
+      },
+      "strategies[Passive buyer (rests at bid)].scenarios[empirical / prob p=1].maker_quantity": {
+        "value": "24",
+        "tolerance": "exact"
+      },
+      "strategies[Passive buyer (rests at bid)].scenarios[empirical / prob p=1].max_drawdown": {
+        "value": "6.643333333333333333333333333",
+        "tolerance": "pnl"
+      },
+      "strategies[Passive buyer (rests at bid)].scenarios[empirical / prob p=1].taker_quantity": {
+        "value": "0",
+        "tolerance": "exact"
+      },
+      "strategies[Passive buyer (rests at bid)].scenarios[empirical / prob p=1].total_pnl": {
+        "value": "-3.743333333333333333333333333",
+        "tolerance": "pnl"
+      },
+      "strategies[Passive buyer (rests at bid)].scenarios[empirical / trades-only].fees": {
+        "value": "0.00",
+        "tolerance": "cost"
+      },
+      "strategies[Passive buyer (rests at bid)].scenarios[empirical / trades-only].fill_rate": {
+        "value": "1",
+        "tolerance": "fill_rate"
+      },
+      "strategies[Passive buyer (rests at bid)].scenarios[empirical / trades-only].fills": {
+        "value": "13.66666666666666666666666667",
+        "tolerance": "exact"
+      },
+      "strategies[Passive buyer (rests at bid)].scenarios[empirical / trades-only].implementation_shortfall_bps": {
+        "value": "-0.1110513948605139486051394863",
+        "tolerance": "shortfall_bps"
+      },
+      "strategies[Passive buyer (rests at bid)].scenarios[empirical / trades-only].inventory_risk_rms": {
+        "value": "22.60130282940151265116238750",
+        "tolerance": "risk"
+      },
+      "strategies[Passive buyer (rests at bid)].scenarios[empirical / trades-only].maker_quantity": {
+        "value": "24",
+        "tolerance": "exact"
+      },
+      "strategies[Passive buyer (rests at bid)].scenarios[empirical / trades-only].max_drawdown": {
+        "value": "6.523333333333333333333333333",
+        "tolerance": "pnl"
+      },
+      "strategies[Passive buyer (rests at bid)].scenarios[empirical / trades-only].taker_quantity": {
+        "value": "0",
+        "tolerance": "exact"
+      },
+      "strategies[Passive buyer (rests at bid)].scenarios[empirical / trades-only].total_pnl": {
+        "value": "-3.653333333333333333333333333",
+        "tolerance": "pnl"
+      },
+      "strategies[Passive buyer (rests at bid)].scenarios[fixed / prob p=0].fees": {
+        "value": "0.00",
+        "tolerance": "cost"
+      },
+      "strategies[Passive buyer (rests at bid)].scenarios[fixed / prob p=0].fill_rate": {
+        "value": "1",
+        "tolerance": "fill_rate"
+      },
+      "strategies[Passive buyer (rests at bid)].scenarios[fixed / prob p=0].fills": {
+        "value": "14",
+        "tolerance": "exact"
+      },
+      "strategies[Passive buyer (rests at bid)].scenarios[fixed / prob p=0].implementation_shortfall_bps": {
+        "value": "0.277822217778222177782221778",
+        "tolerance": "shortfall_bps"
+      },
+      "strategies[Passive buyer (rests at bid)].scenarios[fixed / prob p=0].inventory_risk_rms": {
+        "value": "22.83853939526935071335819786",
+        "tolerance": "risk"
+      },
+      "strategies[Passive buyer (rests at bid)].scenarios[fixed / prob p=0].maker_quantity": {
+        "value": "24",
+        "tolerance": "exact"
+      },
+      "strategies[Passive buyer (rests at bid)].scenarios[fixed / prob p=0].max_drawdown": {
+        "value": "6.65",
+        "tolerance": "pnl"
+      },
+      "strategies[Passive buyer (rests at bid)].scenarios[fixed / prob p=0].taker_quantity": {
+        "value": "0",
+        "tolerance": "exact"
+      },
+      "strategies[Passive buyer (rests at bid)].scenarios[fixed / prob p=0].total_pnl": {
+        "value": "-3.746666666666666666666666667",
+        "tolerance": "pnl"
+      },
+      "strategies[Passive buyer (rests at bid)].scenarios[fixed / prob p=1].fees": {
+        "value": "0.00",
+        "tolerance": "cost"
+      },
+      "strategies[Passive buyer (rests at bid)].scenarios[fixed / prob p=1].fill_rate": {
+        "value": "1",
+        "tolerance": "fill_rate"
+      },
+      "strategies[Passive buyer (rests at bid)].scenarios[fixed / prob p=1].fills": {
+        "value": "14",
+        "tolerance": "exact"
+      },
+      "strategies[Passive buyer (rests at bid)].scenarios[fixed / prob p=1].implementation_shortfall_bps": {
+        "value": "0.277822217778222177782221778",
+        "tolerance": "shortfall_bps"
+      },
+      "strategies[Passive buyer (rests at bid)].scenarios[fixed / prob p=1].inventory_risk_rms": {
+        "value": "22.83853939526935071335819786",
+        "tolerance": "risk"
+      },
+      "strategies[Passive buyer (rests at bid)].scenarios[fixed / prob p=1].maker_quantity": {
+        "value": "24",
+        "tolerance": "exact"
+      },
+      "strategies[Passive buyer (rests at bid)].scenarios[fixed / prob p=1].max_drawdown": {
+        "value": "6.65",
+        "tolerance": "pnl"
+      },
+      "strategies[Passive buyer (rests at bid)].scenarios[fixed / prob p=1].taker_quantity": {
+        "value": "0",
+        "tolerance": "exact"
+      },
+      "strategies[Passive buyer (rests at bid)].scenarios[fixed / prob p=1].total_pnl": {
+        "value": "-3.746666666666666666666666667",
+        "tolerance": "pnl"
+      },
+      "strategies[Passive buyer (rests at bid)].scenarios[fixed / prob p=2].fees": {
+        "value": "0.00",
+        "tolerance": "cost"
+      },
+      "strategies[Passive buyer (rests at bid)].scenarios[fixed / prob p=2].fill_rate": {
+        "value": "1",
+        "tolerance": "fill_rate"
+      },
+      "strategies[Passive buyer (rests at bid)].scenarios[fixed / prob p=2].fills": {
+        "value": "14",
+        "tolerance": "exact"
+      },
+      "strategies[Passive buyer (rests at bid)].scenarios[fixed / prob p=2].implementation_shortfall_bps": {
+        "value": "0.277822217778222177782221778",
+        "tolerance": "shortfall_bps"
+      },
+      "strategies[Passive buyer (rests at bid)].scenarios[fixed / prob p=2].inventory_risk_rms": {
+        "value": "22.83853939526935071335819786",
+        "tolerance": "risk"
+      },
+      "strategies[Passive buyer (rests at bid)].scenarios[fixed / prob p=2].maker_quantity": {
+        "value": "24",
+        "tolerance": "exact"
+      },
+      "strategies[Passive buyer (rests at bid)].scenarios[fixed / prob p=2].max_drawdown": {
+        "value": "6.65",
+        "tolerance": "pnl"
+      },
+      "strategies[Passive buyer (rests at bid)].scenarios[fixed / prob p=2].taker_quantity": {
+        "value": "0",
+        "tolerance": "exact"
+      },
+      "strategies[Passive buyer (rests at bid)].scenarios[fixed / prob p=2].total_pnl": {
+        "value": "-3.746666666666666666666666667",
+        "tolerance": "pnl"
+      },
+      "strategies[Passive buyer (rests at bid)].scenarios[fixed / trades-only (default)].fees": {
+        "value": "0.00",
+        "tolerance": "cost"
+      },
+      "strategies[Passive buyer (rests at bid)].scenarios[fixed / trades-only (default)].fill_rate": {
+        "value": "1",
+        "tolerance": "fill_rate"
+      },
+      "strategies[Passive buyer (rests at bid)].scenarios[fixed / trades-only (default)].fills": {
+        "value": "14.33333333333333333333333333",
+        "tolerance": "exact"
+      },
+      "strategies[Passive buyer (rests at bid)].scenarios[fixed / trades-only (default)].implementation_shortfall_bps": {
+        "value": "-0.124923618749236187492361875",
+        "tolerance": "shortfall_bps"
+      },
+      "strategies[Passive buyer (rests at bid)].scenarios[fixed / trades-only (default)].inventory_risk_rms": {
+        "value": "22.64891317215541421076703227",
+        "tolerance": "risk"
+      },
+      "strategies[Passive buyer (rests at bid)].scenarios[fixed / trades-only (default)].maker_quantity": {
+        "value": "24",
+        "tolerance": "exact"
+      },
+      "strategies[Passive buyer (rests at bid)].scenarios[fixed / trades-only (default)].max_drawdown": {
+        "value": "6.523333333333333333333333333",
+        "tolerance": "pnl"
+      },
+      "strategies[Passive buyer (rests at bid)].scenarios[fixed / trades-only (default)].taker_quantity": {
+        "value": "0",
+        "tolerance": "exact"
+      },
+      "strategies[Passive buyer (rests at bid)].scenarios[fixed / trades-only (default)].total_pnl": {
+        "value": "-3.65",
+        "tolerance": "pnl"
+      },
+      "strategies[Passive buyer (rests at bid)].spread[fees].range": {
+        "value": "0.00",
+        "tolerance": "cost"
+      },
+      "strategies[Passive buyer (rests at bid)].spread[fill_rate].range": {
+        "value": "0",
+        "tolerance": "fill_rate"
+      },
+      "strategies[Passive buyer (rests at bid)].spread[fills].range": {
+        "value": "0.66666666666666666666666666",
+        "tolerance": "exact"
+      },
+      "strategies[Passive buyer (rests at bid)].spread[implementation_shortfall_bps].range": {
+        "value": "0.402745836527458365274583653",
+        "tolerance": "shortfall_bps"
+      },
+      "strategies[Passive buyer (rests at bid)].spread[inventory_risk_rms].range": {
+        "value": "0.23723656586783806219581036",
+        "tolerance": "risk"
+      },
+      "strategies[Passive buyer (rests at bid)].spread[maker_quantity].range": {
+        "value": "0",
+        "tolerance": "exact"
+      },
+      "strategies[Passive buyer (rests at bid)].spread[max_drawdown].range": {
+        "value": "0.126666666666666666666666667",
+        "tolerance": "pnl"
+      },
+      "strategies[Passive buyer (rests at bid)].spread[taker_quantity].range": {
+        "value": "0",
+        "tolerance": "exact"
+      },
+      "strategies[Passive buyer (rests at bid)].spread[total_pnl].range": {
+        "value": "0.096666666666666666666666667",
+        "tolerance": "pnl"
+      },
+      "strategies[TWAP buy (aggressive)].scenarios[empirical / prob p=1].fees": {
+        "value": "0.45318051352",
+        "tolerance": "cost"
+      },
+      "strategies[TWAP buy (aggressive)].scenarios[empirical / prob p=1].fill_rate": {
+        "value": "0.9444444444444444444444444443",
+        "tolerance": "fill_rate"
+      },
+      "strategies[TWAP buy (aggressive)].scenarios[empirical / prob p=1].fills": {
+        "value": "10",
+        "tolerance": "exact"
+      },
+      "strategies[TWAP buy (aggressive)].scenarios[empirical / prob p=1].implementation_shortfall_bps": {
+        "value": "-2.575547474554961170549611706",
+        "tolerance": "shortfall_bps"
+      },
+      "strategies[TWAP buy (aggressive)].scenarios[empirical / prob p=1].inventory_risk_rms": {
+        "value": "13.96487449316334826651944863",
+        "tolerance": "risk"
+      },
+      "strategies[TWAP buy (aggressive)].scenarios[empirical / prob p=1].maker_quantity": {
+        "value": "0",
+        "tolerance": "exact"
+      },
+      "strategies[TWAP buy (aggressive)].scenarios[empirical / prob p=1].max_drawdown": {
+        "value": "4.593730713346666666666666667",
+        "tolerance": "pnl"
+      },
+      "strategies[TWAP buy (aggressive)].scenarios[empirical / prob p=1].taker_quantity": {
+        "value": "22.66666666666666666666666667",
+        "tolerance": "exact"
+      },
+      "strategies[TWAP buy (aggressive)].scenarios[empirical / prob p=1].total_pnl": {
+        "value": "-3.06174811352",
+        "tolerance": "pnl"
+      },
+      "strategies[TWAP buy (aggressive)].scenarios[empirical / trades-only].fees": {
+        "value": "0.45318051352",
+        "tolerance": "cost"
+      },
+      "strategies[TWAP buy (aggressive)].scenarios[empirical / trades-only].fill_rate": {
+        "value": "0.9444444444444444444444444443",
+        "tolerance": "fill_rate"
+      },
+      "strategies[TWAP buy (aggressive)].scenarios[empirical / trades-only].fills": {
+        "value": "10",
+        "tolerance": "exact"
+      },
+      "strategies[TWAP buy (aggressive)].scenarios[empirical / trades-only].implementation_shortfall_bps": {
+        "value": "-2.575547474554961170549611706",
+        "tolerance": "shortfall_bps"
+      },
+      "strategies[TWAP buy (aggressive)].scenarios[empirical / trades-only].inventory_risk_rms": {
+        "value": "13.96487449316334826651944863",
+        "tolerance": "risk"
+      },
+      "strategies[TWAP buy (aggressive)].scenarios[empirical / trades-only].maker_quantity": {
+        "value": "0",
+        "tolerance": "exact"
+      },
+      "strategies[TWAP buy (aggressive)].scenarios[empirical / trades-only].max_drawdown": {
+        "value": "4.593730713346666666666666667",
+        "tolerance": "pnl"
+      },
+      "strategies[TWAP buy (aggressive)].scenarios[empirical / trades-only].taker_quantity": {
+        "value": "22.66666666666666666666666667",
+        "tolerance": "exact"
+      },
+      "strategies[TWAP buy (aggressive)].scenarios[empirical / trades-only].total_pnl": {
+        "value": "-3.06174811352",
+        "tolerance": "pnl"
+      },
+      "strategies[TWAP buy (aggressive)].scenarios[fixed / prob p=0].fees": {
+        "value": "0.45317891336",
+        "tolerance": "cost"
+      },
+      "strategies[TWAP buy (aggressive)].scenarios[fixed / prob p=0].fill_rate": {
+        "value": "0.9444444444444444444444444443",
+        "tolerance": "fill_rate"
+      },
+      "strategies[TWAP buy (aggressive)].scenarios[fixed / prob p=0].fills": {
+        "value": "10",
+        "tolerance": "exact"
+      },
+      "strategies[TWAP buy (aggressive)].scenarios[fixed / prob p=0].implementation_shortfall_bps": {
+        "value": "-2.608887474554961170549611706",
+        "tolerance": "shortfall_bps"
+      },
+      "strategies[TWAP buy (aggressive)].scenarios[fixed / prob p=0].inventory_risk_rms": {
+        "value": "13.96711812868442836173565734",
+        "tolerance": "risk"
+      },
+      "strategies[TWAP buy (aggressive)].scenarios[fixed / prob p=0].maker_quantity": {
+        "value": "0",
+        "tolerance": "exact"
+      },
+      "strategies[TWAP buy (aggressive)].scenarios[fixed / prob p=0].max_drawdown": {
+        "value": "4.585728313186666666666666667",
+        "tolerance": "pnl"
+      },
+      "strategies[TWAP buy (aggressive)].scenarios[fixed / prob p=0].taker_quantity": {
+        "value": "22.66666666666666666666666667",
+        "tolerance": "exact"
+      },
+      "strategies[TWAP buy (aggressive)].scenarios[fixed / prob p=0].total_pnl": {
+        "value": "-3.05374571336",
+        "tolerance": "pnl"
+      },
+      "strategies[TWAP buy (aggressive)].scenarios[fixed / prob p=1].fees": {
+        "value": "0.45317891336",
+        "tolerance": "cost"
+      },
+      "strategies[TWAP buy (aggressive)].scenarios[fixed / prob p=1].fill_rate": {
+        "value": "0.9444444444444444444444444443",
+        "tolerance": "fill_rate"
+      },
+      "strategies[TWAP buy (aggressive)].scenarios[fixed / prob p=1].fills": {
+        "value": "10",
+        "tolerance": "exact"
+      },
+      "strategies[TWAP buy (aggressive)].scenarios[fixed / prob p=1].implementation_shortfall_bps": {
+        "value": "-2.608887474554961170549611706",
+        "tolerance": "shortfall_bps"
+      },
+      "strategies[TWAP buy (aggressive)].scenarios[fixed / prob p=1].inventory_risk_rms": {
+        "value": "13.96711812868442836173565734",
+        "tolerance": "risk"
+      },
+      "strategies[TWAP buy (aggressive)].scenarios[fixed / prob p=1].maker_quantity": {
+        "value": "0",
+        "tolerance": "exact"
+      },
+      "strategies[TWAP buy (aggressive)].scenarios[fixed / prob p=1].max_drawdown": {
+        "value": "4.585728313186666666666666667",
+        "tolerance": "pnl"
+      },
+      "strategies[TWAP buy (aggressive)].scenarios[fixed / prob p=1].taker_quantity": {
+        "value": "22.66666666666666666666666667",
+        "tolerance": "exact"
+      },
+      "strategies[TWAP buy (aggressive)].scenarios[fixed / prob p=1].total_pnl": {
+        "value": "-3.05374571336",
+        "tolerance": "pnl"
+      },
+      "strategies[TWAP buy (aggressive)].scenarios[fixed / prob p=2].fees": {
+        "value": "0.45317891336",
+        "tolerance": "cost"
+      },
+      "strategies[TWAP buy (aggressive)].scenarios[fixed / prob p=2].fill_rate": {
+        "value": "0.9444444444444444444444444443",
+        "tolerance": "fill_rate"
+      },
+      "strategies[TWAP buy (aggressive)].scenarios[fixed / prob p=2].fills": {
+        "value": "10",
+        "tolerance": "exact"
+      },
+      "strategies[TWAP buy (aggressive)].scenarios[fixed / prob p=2].implementation_shortfall_bps": {
+        "value": "-2.608887474554961170549611706",
+        "tolerance": "shortfall_bps"
+      },
+      "strategies[TWAP buy (aggressive)].scenarios[fixed / prob p=2].inventory_risk_rms": {
+        "value": "13.96711812868442836173565734",
+        "tolerance": "risk"
+      },
+      "strategies[TWAP buy (aggressive)].scenarios[fixed / prob p=2].maker_quantity": {
+        "value": "0",
+        "tolerance": "exact"
+      },
+      "strategies[TWAP buy (aggressive)].scenarios[fixed / prob p=2].max_drawdown": {
+        "value": "4.585728313186666666666666667",
+        "tolerance": "pnl"
+      },
+      "strategies[TWAP buy (aggressive)].scenarios[fixed / prob p=2].taker_quantity": {
+        "value": "22.66666666666666666666666667",
+        "tolerance": "exact"
+      },
+      "strategies[TWAP buy (aggressive)].scenarios[fixed / prob p=2].total_pnl": {
+        "value": "-3.05374571336",
+        "tolerance": "pnl"
+      },
+      "strategies[TWAP buy (aggressive)].scenarios[fixed / trades-only (default)].fees": {
+        "value": "0.45317891336",
+        "tolerance": "cost"
+      },
+      "strategies[TWAP buy (aggressive)].scenarios[fixed / trades-only (default)].fill_rate": {
+        "value": "0.9444444444444444444444444443",
+        "tolerance": "fill_rate"
+      },
+      "strategies[TWAP buy (aggressive)].scenarios[fixed / trades-only (default)].fills": {
+        "value": "10",
+        "tolerance": "exact"
+      },
+      "strategies[TWAP buy (aggressive)].scenarios[fixed / trades-only (default)].implementation_shortfall_bps": {
+        "value": "-2.608887474554961170549611706",
+        "tolerance": "shortfall_bps"
+      },
+      "strategies[TWAP buy (aggressive)].scenarios[fixed / trades-only (default)].inventory_risk_rms": {
+        "value": "13.96711812868442836173565734",
+        "tolerance": "risk"
+      },
+      "strategies[TWAP buy (aggressive)].scenarios[fixed / trades-only (default)].maker_quantity": {
+        "value": "0",
+        "tolerance": "exact"
+      },
+      "strategies[TWAP buy (aggressive)].scenarios[fixed / trades-only (default)].max_drawdown": {
+        "value": "4.585728313186666666666666667",
+        "tolerance": "pnl"
+      },
+      "strategies[TWAP buy (aggressive)].scenarios[fixed / trades-only (default)].taker_quantity": {
+        "value": "22.66666666666666666666666667",
+        "tolerance": "exact"
+      },
+      "strategies[TWAP buy (aggressive)].scenarios[fixed / trades-only (default)].total_pnl": {
+        "value": "-3.05374571336",
+        "tolerance": "pnl"
+      },
+      "strategies[TWAP buy (aggressive)].spread[fees].range": {
+        "value": "0.00000160016",
+        "tolerance": "cost"
+      },
+      "strategies[TWAP buy (aggressive)].spread[fill_rate].range": {
+        "value": "0E-28",
+        "tolerance": "fill_rate"
+      },
+      "strategies[TWAP buy (aggressive)].spread[fills].range": {
+        "value": "0",
+        "tolerance": "exact"
+      },
+      "strategies[TWAP buy (aggressive)].spread[implementation_shortfall_bps].range": {
+        "value": "0.033340000000000000000000000",
+        "tolerance": "shortfall_bps"
+      },
+      "strategies[TWAP buy (aggressive)].spread[inventory_risk_rms].range": {
+        "value": "0.00224363552108009521620871",
+        "tolerance": "risk"
+      },
+      "strategies[TWAP buy (aggressive)].spread[maker_quantity].range": {
+        "value": "0",
+        "tolerance": "exact"
+      },
+      "strategies[TWAP buy (aggressive)].spread[max_drawdown].range": {
+        "value": "0.008002400160000000000000000",
+        "tolerance": "pnl"
+      },
+      "strategies[TWAP buy (aggressive)].spread[taker_quantity].range": {
+        "value": "0E-26",
+        "tolerance": "exact"
+      },
+      "strategies[TWAP buy (aggressive)].spread[total_pnl].range": {
+        "value": "0.00800240016",
+        "tolerance": "pnl"
+      }
+    },
     "reports/rolling_walk_forward/rolling_walk_forward.json": {
       "folds[0].selection[Participation].intervals_overlap": {
         "value": "true",
@@ -2140,6 +2842,1237 @@
       "initial": true,
       "metrics": 518,
       "changes": []
+    },
+    {
+      "date": "2026-12-15",
+      "reason": "New execution-model sensitivity report set; no existing number moved",
+      "changes": [
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[Market making (cancel-replace)].scenarios[empirical / prob p=1].fees",
+          "kind": "new",
+          "before": null,
+          "after": "0.00",
+          "tolerance": "cost"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[Market making (cancel-replace)].scenarios[empirical / prob p=1].fills",
+          "kind": "new",
+          "before": null,
+          "after": "142",
+          "tolerance": "exact"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[Market making (cancel-replace)].scenarios[empirical / prob p=1].inventory_risk_rms",
+          "kind": "new",
+          "before": null,
+          "after": "1.058981702228386771748019280",
+          "tolerance": "risk"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[Market making (cancel-replace)].scenarios[empirical / prob p=1].maker_quantity",
+          "kind": "new",
+          "before": null,
+          "after": "142",
+          "tolerance": "exact"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[Market making (cancel-replace)].scenarios[empirical / prob p=1].max_drawdown",
+          "kind": "new",
+          "before": null,
+          "after": "0.1633333333333333333333333333",
+          "tolerance": "pnl"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[Market making (cancel-replace)].scenarios[empirical / prob p=1].taker_quantity",
+          "kind": "new",
+          "before": null,
+          "after": "0",
+          "tolerance": "exact"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[Market making (cancel-replace)].scenarios[empirical / prob p=1].total_pnl",
+          "kind": "new",
+          "before": null,
+          "after": "1.343333333333333333333333333",
+          "tolerance": "pnl"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[Market making (cancel-replace)].scenarios[empirical / trades-only].fees",
+          "kind": "new",
+          "before": null,
+          "after": "0.00",
+          "tolerance": "cost"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[Market making (cancel-replace)].scenarios[empirical / trades-only].fills",
+          "kind": "new",
+          "before": null,
+          "after": "149",
+          "tolerance": "exact"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[Market making (cancel-replace)].scenarios[empirical / trades-only].inventory_risk_rms",
+          "kind": "new",
+          "before": null,
+          "after": "1.399830724147869369514604227",
+          "tolerance": "risk"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[Market making (cancel-replace)].scenarios[empirical / trades-only].maker_quantity",
+          "kind": "new",
+          "before": null,
+          "after": "149",
+          "tolerance": "exact"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[Market making (cancel-replace)].scenarios[empirical / trades-only].max_drawdown",
+          "kind": "new",
+          "before": null,
+          "after": "0.23",
+          "tolerance": "pnl"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[Market making (cancel-replace)].scenarios[empirical / trades-only].taker_quantity",
+          "kind": "new",
+          "before": null,
+          "after": "0",
+          "tolerance": "exact"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[Market making (cancel-replace)].scenarios[empirical / trades-only].total_pnl",
+          "kind": "new",
+          "before": null,
+          "after": "1.32",
+          "tolerance": "pnl"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[Market making (cancel-replace)].scenarios[fixed / prob p=0].fees",
+          "kind": "new",
+          "before": null,
+          "after": "0.00",
+          "tolerance": "cost"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[Market making (cancel-replace)].scenarios[fixed / prob p=0].fills",
+          "kind": "new",
+          "before": null,
+          "after": "130.3333333333333333333333333",
+          "tolerance": "exact"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[Market making (cancel-replace)].scenarios[fixed / prob p=0].inventory_risk_rms",
+          "kind": "new",
+          "before": null,
+          "after": "0.816965632529884391573797816",
+          "tolerance": "risk"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[Market making (cancel-replace)].scenarios[fixed / prob p=0].maker_quantity",
+          "kind": "new",
+          "before": null,
+          "after": "130.3333333333333333333333333",
+          "tolerance": "exact"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[Market making (cancel-replace)].scenarios[fixed / prob p=0].max_drawdown",
+          "kind": "new",
+          "before": null,
+          "after": "0.08",
+          "tolerance": "pnl"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[Market making (cancel-replace)].scenarios[fixed / prob p=0].taker_quantity",
+          "kind": "new",
+          "before": null,
+          "after": "0",
+          "tolerance": "exact"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[Market making (cancel-replace)].scenarios[fixed / prob p=0].total_pnl",
+          "kind": "new",
+          "before": null,
+          "after": "1.266666666666666666666666667",
+          "tolerance": "pnl"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[Market making (cancel-replace)].scenarios[fixed / prob p=1].fees",
+          "kind": "new",
+          "before": null,
+          "after": "0.00",
+          "tolerance": "cost"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[Market making (cancel-replace)].scenarios[fixed / prob p=1].fills",
+          "kind": "new",
+          "before": null,
+          "after": "130.3333333333333333333333333",
+          "tolerance": "exact"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[Market making (cancel-replace)].scenarios[fixed / prob p=1].inventory_risk_rms",
+          "kind": "new",
+          "before": null,
+          "after": "0.816965632529884391573797816",
+          "tolerance": "risk"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[Market making (cancel-replace)].scenarios[fixed / prob p=1].maker_quantity",
+          "kind": "new",
+          "before": null,
+          "after": "130.3333333333333333333333333",
+          "tolerance": "exact"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[Market making (cancel-replace)].scenarios[fixed / prob p=1].max_drawdown",
+          "kind": "new",
+          "before": null,
+          "after": "0.08",
+          "tolerance": "pnl"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[Market making (cancel-replace)].scenarios[fixed / prob p=1].taker_quantity",
+          "kind": "new",
+          "before": null,
+          "after": "0",
+          "tolerance": "exact"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[Market making (cancel-replace)].scenarios[fixed / prob p=1].total_pnl",
+          "kind": "new",
+          "before": null,
+          "after": "1.266666666666666666666666667",
+          "tolerance": "pnl"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[Market making (cancel-replace)].scenarios[fixed / prob p=2].fees",
+          "kind": "new",
+          "before": null,
+          "after": "0.00",
+          "tolerance": "cost"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[Market making (cancel-replace)].scenarios[fixed / prob p=2].fills",
+          "kind": "new",
+          "before": null,
+          "after": "130.3333333333333333333333333",
+          "tolerance": "exact"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[Market making (cancel-replace)].scenarios[fixed / prob p=2].inventory_risk_rms",
+          "kind": "new",
+          "before": null,
+          "after": "0.816965632529884391573797816",
+          "tolerance": "risk"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[Market making (cancel-replace)].scenarios[fixed / prob p=2].maker_quantity",
+          "kind": "new",
+          "before": null,
+          "after": "130.3333333333333333333333333",
+          "tolerance": "exact"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[Market making (cancel-replace)].scenarios[fixed / prob p=2].max_drawdown",
+          "kind": "new",
+          "before": null,
+          "after": "0.08",
+          "tolerance": "pnl"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[Market making (cancel-replace)].scenarios[fixed / prob p=2].taker_quantity",
+          "kind": "new",
+          "before": null,
+          "after": "0",
+          "tolerance": "exact"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[Market making (cancel-replace)].scenarios[fixed / prob p=2].total_pnl",
+          "kind": "new",
+          "before": null,
+          "after": "1.266666666666666666666666667",
+          "tolerance": "pnl"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[Market making (cancel-replace)].scenarios[fixed / trades-only (default)].fees",
+          "kind": "new",
+          "before": null,
+          "after": "0.00",
+          "tolerance": "cost"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[Market making (cancel-replace)].scenarios[fixed / trades-only (default)].fills",
+          "kind": "new",
+          "before": null,
+          "after": "130.3333333333333333333333333",
+          "tolerance": "exact"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[Market making (cancel-replace)].scenarios[fixed / trades-only (default)].inventory_risk_rms",
+          "kind": "new",
+          "before": null,
+          "after": "0.816965632529884391573797816",
+          "tolerance": "risk"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[Market making (cancel-replace)].scenarios[fixed / trades-only (default)].maker_quantity",
+          "kind": "new",
+          "before": null,
+          "after": "130.3333333333333333333333333",
+          "tolerance": "exact"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[Market making (cancel-replace)].scenarios[fixed / trades-only (default)].max_drawdown",
+          "kind": "new",
+          "before": null,
+          "after": "0.08",
+          "tolerance": "pnl"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[Market making (cancel-replace)].scenarios[fixed / trades-only (default)].taker_quantity",
+          "kind": "new",
+          "before": null,
+          "after": "0",
+          "tolerance": "exact"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[Market making (cancel-replace)].scenarios[fixed / trades-only (default)].total_pnl",
+          "kind": "new",
+          "before": null,
+          "after": "1.266666666666666666666666667",
+          "tolerance": "pnl"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[Market making (cancel-replace)].spread[fees].range",
+          "kind": "new",
+          "before": null,
+          "after": "0.00",
+          "tolerance": "cost"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[Market making (cancel-replace)].spread[fills].range",
+          "kind": "new",
+          "before": null,
+          "after": "18.6666666666666666666666667",
+          "tolerance": "exact"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[Market making (cancel-replace)].spread[inventory_risk_rms].range",
+          "kind": "new",
+          "before": null,
+          "after": "0.582865091617984977940806411",
+          "tolerance": "risk"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[Market making (cancel-replace)].spread[maker_quantity].range",
+          "kind": "new",
+          "before": null,
+          "after": "18.6666666666666666666666667",
+          "tolerance": "exact"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[Market making (cancel-replace)].spread[max_drawdown].range",
+          "kind": "new",
+          "before": null,
+          "after": "0.15",
+          "tolerance": "pnl"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[Market making (cancel-replace)].spread[taker_quantity].range",
+          "kind": "new",
+          "before": null,
+          "after": "0",
+          "tolerance": "exact"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[Market making (cancel-replace)].spread[total_pnl].range",
+          "kind": "new",
+          "before": null,
+          "after": "0.076666666666666666666666666",
+          "tolerance": "pnl"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[Passive buyer (rests at bid)].scenarios[empirical / prob p=1].fees",
+          "kind": "new",
+          "before": null,
+          "after": "0.00",
+          "tolerance": "cost"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[Passive buyer (rests at bid)].scenarios[empirical / prob p=1].fill_rate",
+          "kind": "new",
+          "before": null,
+          "after": "1",
+          "tolerance": "fill_rate"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[Passive buyer (rests at bid)].scenarios[empirical / prob p=1].fills",
+          "kind": "new",
+          "before": null,
+          "after": "13.66666666666666666666666667",
+          "tolerance": "exact"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[Passive buyer (rests at bid)].scenarios[empirical / prob p=1].implementation_shortfall_bps",
+          "kind": "new",
+          "before": null,
+          "after": "0.2639194413891944138919441387",
+          "tolerance": "shortfall_bps"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[Passive buyer (rests at bid)].scenarios[empirical / prob p=1].inventory_risk_rms",
+          "kind": "new",
+          "before": null,
+          "after": "22.81076381889162173060084322",
+          "tolerance": "risk"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[Passive buyer (rests at bid)].scenarios[empirical / prob p=1].maker_quantity",
+          "kind": "new",
+          "before": null,
+          "after": "24",
+          "tolerance": "exact"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[Passive buyer (rests at bid)].scenarios[empirical / prob p=1].max_drawdown",
+          "kind": "new",
+          "before": null,
+          "after": "6.643333333333333333333333333",
+          "tolerance": "pnl"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[Passive buyer (rests at bid)].scenarios[empirical / prob p=1].taker_quantity",
+          "kind": "new",
+          "before": null,
+          "after": "0",
+          "tolerance": "exact"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[Passive buyer (rests at bid)].scenarios[empirical / prob p=1].total_pnl",
+          "kind": "new",
+          "before": null,
+          "after": "-3.743333333333333333333333333",
+          "tolerance": "pnl"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[Passive buyer (rests at bid)].scenarios[empirical / trades-only].fees",
+          "kind": "new",
+          "before": null,
+          "after": "0.00",
+          "tolerance": "cost"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[Passive buyer (rests at bid)].scenarios[empirical / trades-only].fill_rate",
+          "kind": "new",
+          "before": null,
+          "after": "1",
+          "tolerance": "fill_rate"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[Passive buyer (rests at bid)].scenarios[empirical / trades-only].fills",
+          "kind": "new",
+          "before": null,
+          "after": "13.66666666666666666666666667",
+          "tolerance": "exact"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[Passive buyer (rests at bid)].scenarios[empirical / trades-only].implementation_shortfall_bps",
+          "kind": "new",
+          "before": null,
+          "after": "-0.1110513948605139486051394863",
+          "tolerance": "shortfall_bps"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[Passive buyer (rests at bid)].scenarios[empirical / trades-only].inventory_risk_rms",
+          "kind": "new",
+          "before": null,
+          "after": "22.60130282940151265116238750",
+          "tolerance": "risk"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[Passive buyer (rests at bid)].scenarios[empirical / trades-only].maker_quantity",
+          "kind": "new",
+          "before": null,
+          "after": "24",
+          "tolerance": "exact"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[Passive buyer (rests at bid)].scenarios[empirical / trades-only].max_drawdown",
+          "kind": "new",
+          "before": null,
+          "after": "6.523333333333333333333333333",
+          "tolerance": "pnl"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[Passive buyer (rests at bid)].scenarios[empirical / trades-only].taker_quantity",
+          "kind": "new",
+          "before": null,
+          "after": "0",
+          "tolerance": "exact"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[Passive buyer (rests at bid)].scenarios[empirical / trades-only].total_pnl",
+          "kind": "new",
+          "before": null,
+          "after": "-3.653333333333333333333333333",
+          "tolerance": "pnl"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[Passive buyer (rests at bid)].scenarios[fixed / prob p=0].fees",
+          "kind": "new",
+          "before": null,
+          "after": "0.00",
+          "tolerance": "cost"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[Passive buyer (rests at bid)].scenarios[fixed / prob p=0].fill_rate",
+          "kind": "new",
+          "before": null,
+          "after": "1",
+          "tolerance": "fill_rate"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[Passive buyer (rests at bid)].scenarios[fixed / prob p=0].fills",
+          "kind": "new",
+          "before": null,
+          "after": "14",
+          "tolerance": "exact"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[Passive buyer (rests at bid)].scenarios[fixed / prob p=0].implementation_shortfall_bps",
+          "kind": "new",
+          "before": null,
+          "after": "0.277822217778222177782221778",
+          "tolerance": "shortfall_bps"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[Passive buyer (rests at bid)].scenarios[fixed / prob p=0].inventory_risk_rms",
+          "kind": "new",
+          "before": null,
+          "after": "22.83853939526935071335819786",
+          "tolerance": "risk"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[Passive buyer (rests at bid)].scenarios[fixed / prob p=0].maker_quantity",
+          "kind": "new",
+          "before": null,
+          "after": "24",
+          "tolerance": "exact"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[Passive buyer (rests at bid)].scenarios[fixed / prob p=0].max_drawdown",
+          "kind": "new",
+          "before": null,
+          "after": "6.65",
+          "tolerance": "pnl"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[Passive buyer (rests at bid)].scenarios[fixed / prob p=0].taker_quantity",
+          "kind": "new",
+          "before": null,
+          "after": "0",
+          "tolerance": "exact"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[Passive buyer (rests at bid)].scenarios[fixed / prob p=0].total_pnl",
+          "kind": "new",
+          "before": null,
+          "after": "-3.746666666666666666666666667",
+          "tolerance": "pnl"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[Passive buyer (rests at bid)].scenarios[fixed / prob p=1].fees",
+          "kind": "new",
+          "before": null,
+          "after": "0.00",
+          "tolerance": "cost"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[Passive buyer (rests at bid)].scenarios[fixed / prob p=1].fill_rate",
+          "kind": "new",
+          "before": null,
+          "after": "1",
+          "tolerance": "fill_rate"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[Passive buyer (rests at bid)].scenarios[fixed / prob p=1].fills",
+          "kind": "new",
+          "before": null,
+          "after": "14",
+          "tolerance": "exact"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[Passive buyer (rests at bid)].scenarios[fixed / prob p=1].implementation_shortfall_bps",
+          "kind": "new",
+          "before": null,
+          "after": "0.277822217778222177782221778",
+          "tolerance": "shortfall_bps"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[Passive buyer (rests at bid)].scenarios[fixed / prob p=1].inventory_risk_rms",
+          "kind": "new",
+          "before": null,
+          "after": "22.83853939526935071335819786",
+          "tolerance": "risk"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[Passive buyer (rests at bid)].scenarios[fixed / prob p=1].maker_quantity",
+          "kind": "new",
+          "before": null,
+          "after": "24",
+          "tolerance": "exact"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[Passive buyer (rests at bid)].scenarios[fixed / prob p=1].max_drawdown",
+          "kind": "new",
+          "before": null,
+          "after": "6.65",
+          "tolerance": "pnl"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[Passive buyer (rests at bid)].scenarios[fixed / prob p=1].taker_quantity",
+          "kind": "new",
+          "before": null,
+          "after": "0",
+          "tolerance": "exact"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[Passive buyer (rests at bid)].scenarios[fixed / prob p=1].total_pnl",
+          "kind": "new",
+          "before": null,
+          "after": "-3.746666666666666666666666667",
+          "tolerance": "pnl"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[Passive buyer (rests at bid)].scenarios[fixed / prob p=2].fees",
+          "kind": "new",
+          "before": null,
+          "after": "0.00",
+          "tolerance": "cost"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[Passive buyer (rests at bid)].scenarios[fixed / prob p=2].fill_rate",
+          "kind": "new",
+          "before": null,
+          "after": "1",
+          "tolerance": "fill_rate"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[Passive buyer (rests at bid)].scenarios[fixed / prob p=2].fills",
+          "kind": "new",
+          "before": null,
+          "after": "14",
+          "tolerance": "exact"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[Passive buyer (rests at bid)].scenarios[fixed / prob p=2].implementation_shortfall_bps",
+          "kind": "new",
+          "before": null,
+          "after": "0.277822217778222177782221778",
+          "tolerance": "shortfall_bps"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[Passive buyer (rests at bid)].scenarios[fixed / prob p=2].inventory_risk_rms",
+          "kind": "new",
+          "before": null,
+          "after": "22.83853939526935071335819786",
+          "tolerance": "risk"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[Passive buyer (rests at bid)].scenarios[fixed / prob p=2].maker_quantity",
+          "kind": "new",
+          "before": null,
+          "after": "24",
+          "tolerance": "exact"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[Passive buyer (rests at bid)].scenarios[fixed / prob p=2].max_drawdown",
+          "kind": "new",
+          "before": null,
+          "after": "6.65",
+          "tolerance": "pnl"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[Passive buyer (rests at bid)].scenarios[fixed / prob p=2].taker_quantity",
+          "kind": "new",
+          "before": null,
+          "after": "0",
+          "tolerance": "exact"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[Passive buyer (rests at bid)].scenarios[fixed / prob p=2].total_pnl",
+          "kind": "new",
+          "before": null,
+          "after": "-3.746666666666666666666666667",
+          "tolerance": "pnl"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[Passive buyer (rests at bid)].scenarios[fixed / trades-only (default)].fees",
+          "kind": "new",
+          "before": null,
+          "after": "0.00",
+          "tolerance": "cost"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[Passive buyer (rests at bid)].scenarios[fixed / trades-only (default)].fill_rate",
+          "kind": "new",
+          "before": null,
+          "after": "1",
+          "tolerance": "fill_rate"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[Passive buyer (rests at bid)].scenarios[fixed / trades-only (default)].fills",
+          "kind": "new",
+          "before": null,
+          "after": "14.33333333333333333333333333",
+          "tolerance": "exact"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[Passive buyer (rests at bid)].scenarios[fixed / trades-only (default)].implementation_shortfall_bps",
+          "kind": "new",
+          "before": null,
+          "after": "-0.124923618749236187492361875",
+          "tolerance": "shortfall_bps"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[Passive buyer (rests at bid)].scenarios[fixed / trades-only (default)].inventory_risk_rms",
+          "kind": "new",
+          "before": null,
+          "after": "22.64891317215541421076703227",
+          "tolerance": "risk"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[Passive buyer (rests at bid)].scenarios[fixed / trades-only (default)].maker_quantity",
+          "kind": "new",
+          "before": null,
+          "after": "24",
+          "tolerance": "exact"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[Passive buyer (rests at bid)].scenarios[fixed / trades-only (default)].max_drawdown",
+          "kind": "new",
+          "before": null,
+          "after": "6.523333333333333333333333333",
+          "tolerance": "pnl"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[Passive buyer (rests at bid)].scenarios[fixed / trades-only (default)].taker_quantity",
+          "kind": "new",
+          "before": null,
+          "after": "0",
+          "tolerance": "exact"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[Passive buyer (rests at bid)].scenarios[fixed / trades-only (default)].total_pnl",
+          "kind": "new",
+          "before": null,
+          "after": "-3.65",
+          "tolerance": "pnl"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[Passive buyer (rests at bid)].spread[fees].range",
+          "kind": "new",
+          "before": null,
+          "after": "0.00",
+          "tolerance": "cost"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[Passive buyer (rests at bid)].spread[fill_rate].range",
+          "kind": "new",
+          "before": null,
+          "after": "0",
+          "tolerance": "fill_rate"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[Passive buyer (rests at bid)].spread[fills].range",
+          "kind": "new",
+          "before": null,
+          "after": "0.66666666666666666666666666",
+          "tolerance": "exact"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[Passive buyer (rests at bid)].spread[implementation_shortfall_bps].range",
+          "kind": "new",
+          "before": null,
+          "after": "0.402745836527458365274583653",
+          "tolerance": "shortfall_bps"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[Passive buyer (rests at bid)].spread[inventory_risk_rms].range",
+          "kind": "new",
+          "before": null,
+          "after": "0.23723656586783806219581036",
+          "tolerance": "risk"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[Passive buyer (rests at bid)].spread[maker_quantity].range",
+          "kind": "new",
+          "before": null,
+          "after": "0",
+          "tolerance": "exact"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[Passive buyer (rests at bid)].spread[max_drawdown].range",
+          "kind": "new",
+          "before": null,
+          "after": "0.126666666666666666666666667",
+          "tolerance": "pnl"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[Passive buyer (rests at bid)].spread[taker_quantity].range",
+          "kind": "new",
+          "before": null,
+          "after": "0",
+          "tolerance": "exact"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[Passive buyer (rests at bid)].spread[total_pnl].range",
+          "kind": "new",
+          "before": null,
+          "after": "0.096666666666666666666666667",
+          "tolerance": "pnl"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[TWAP buy (aggressive)].scenarios[empirical / prob p=1].fees",
+          "kind": "new",
+          "before": null,
+          "after": "0.45318051352",
+          "tolerance": "cost"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[TWAP buy (aggressive)].scenarios[empirical / prob p=1].fill_rate",
+          "kind": "new",
+          "before": null,
+          "after": "0.9444444444444444444444444443",
+          "tolerance": "fill_rate"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[TWAP buy (aggressive)].scenarios[empirical / prob p=1].fills",
+          "kind": "new",
+          "before": null,
+          "after": "10",
+          "tolerance": "exact"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[TWAP buy (aggressive)].scenarios[empirical / prob p=1].implementation_shortfall_bps",
+          "kind": "new",
+          "before": null,
+          "after": "-2.575547474554961170549611706",
+          "tolerance": "shortfall_bps"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[TWAP buy (aggressive)].scenarios[empirical / prob p=1].inventory_risk_rms",
+          "kind": "new",
+          "before": null,
+          "after": "13.96487449316334826651944863",
+          "tolerance": "risk"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[TWAP buy (aggressive)].scenarios[empirical / prob p=1].maker_quantity",
+          "kind": "new",
+          "before": null,
+          "after": "0",
+          "tolerance": "exact"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[TWAP buy (aggressive)].scenarios[empirical / prob p=1].max_drawdown",
+          "kind": "new",
+          "before": null,
+          "after": "4.593730713346666666666666667",
+          "tolerance": "pnl"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[TWAP buy (aggressive)].scenarios[empirical / prob p=1].taker_quantity",
+          "kind": "new",
+          "before": null,
+          "after": "22.66666666666666666666666667",
+          "tolerance": "exact"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[TWAP buy (aggressive)].scenarios[empirical / prob p=1].total_pnl",
+          "kind": "new",
+          "before": null,
+          "after": "-3.06174811352",
+          "tolerance": "pnl"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[TWAP buy (aggressive)].scenarios[empirical / trades-only].fees",
+          "kind": "new",
+          "before": null,
+          "after": "0.45318051352",
+          "tolerance": "cost"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[TWAP buy (aggressive)].scenarios[empirical / trades-only].fill_rate",
+          "kind": "new",
+          "before": null,
+          "after": "0.9444444444444444444444444443",
+          "tolerance": "fill_rate"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[TWAP buy (aggressive)].scenarios[empirical / trades-only].fills",
+          "kind": "new",
+          "before": null,
+          "after": "10",
+          "tolerance": "exact"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[TWAP buy (aggressive)].scenarios[empirical / trades-only].implementation_shortfall_bps",
+          "kind": "new",
+          "before": null,
+          "after": "-2.575547474554961170549611706",
+          "tolerance": "shortfall_bps"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[TWAP buy (aggressive)].scenarios[empirical / trades-only].inventory_risk_rms",
+          "kind": "new",
+          "before": null,
+          "after": "13.96487449316334826651944863",
+          "tolerance": "risk"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[TWAP buy (aggressive)].scenarios[empirical / trades-only].maker_quantity",
+          "kind": "new",
+          "before": null,
+          "after": "0",
+          "tolerance": "exact"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[TWAP buy (aggressive)].scenarios[empirical / trades-only].max_drawdown",
+          "kind": "new",
+          "before": null,
+          "after": "4.593730713346666666666666667",
+          "tolerance": "pnl"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[TWAP buy (aggressive)].scenarios[empirical / trades-only].taker_quantity",
+          "kind": "new",
+          "before": null,
+          "after": "22.66666666666666666666666667",
+          "tolerance": "exact"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[TWAP buy (aggressive)].scenarios[empirical / trades-only].total_pnl",
+          "kind": "new",
+          "before": null,
+          "after": "-3.06174811352",
+          "tolerance": "pnl"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[TWAP buy (aggressive)].scenarios[fixed / prob p=0].fees",
+          "kind": "new",
+          "before": null,
+          "after": "0.45317891336",
+          "tolerance": "cost"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[TWAP buy (aggressive)].scenarios[fixed / prob p=0].fill_rate",
+          "kind": "new",
+          "before": null,
+          "after": "0.9444444444444444444444444443",
+          "tolerance": "fill_rate"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[TWAP buy (aggressive)].scenarios[fixed / prob p=0].fills",
+          "kind": "new",
+          "before": null,
+          "after": "10",
+          "tolerance": "exact"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[TWAP buy (aggressive)].scenarios[fixed / prob p=0].implementation_shortfall_bps",
+          "kind": "new",
+          "before": null,
+          "after": "-2.608887474554961170549611706",
+          "tolerance": "shortfall_bps"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[TWAP buy (aggressive)].scenarios[fixed / prob p=0].inventory_risk_rms",
+          "kind": "new",
+          "before": null,
+          "after": "13.96711812868442836173565734",
+          "tolerance": "risk"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[TWAP buy (aggressive)].scenarios[fixed / prob p=0].maker_quantity",
+          "kind": "new",
+          "before": null,
+          "after": "0",
+          "tolerance": "exact"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[TWAP buy (aggressive)].scenarios[fixed / prob p=0].max_drawdown",
+          "kind": "new",
+          "before": null,
+          "after": "4.585728313186666666666666667",
+          "tolerance": "pnl"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[TWAP buy (aggressive)].scenarios[fixed / prob p=0].taker_quantity",
+          "kind": "new",
+          "before": null,
+          "after": "22.66666666666666666666666667",
+          "tolerance": "exact"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[TWAP buy (aggressive)].scenarios[fixed / prob p=0].total_pnl",
+          "kind": "new",
+          "before": null,
+          "after": "-3.05374571336",
+          "tolerance": "pnl"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[TWAP buy (aggressive)].scenarios[fixed / prob p=1].fees",
+          "kind": "new",
+          "before": null,
+          "after": "0.45317891336",
+          "tolerance": "cost"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[TWAP buy (aggressive)].scenarios[fixed / prob p=1].fill_rate",
+          "kind": "new",
+          "before": null,
+          "after": "0.9444444444444444444444444443",
+          "tolerance": "fill_rate"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[TWAP buy (aggressive)].scenarios[fixed / prob p=1].fills",
+          "kind": "new",
+          "before": null,
+          "after": "10",
+          "tolerance": "exact"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[TWAP buy (aggressive)].scenarios[fixed / prob p=1].implementation_shortfall_bps",
+          "kind": "new",
+          "before": null,
+          "after": "-2.608887474554961170549611706",
+          "tolerance": "shortfall_bps"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[TWAP buy (aggressive)].scenarios[fixed / prob p=1].inventory_risk_rms",
+          "kind": "new",
+          "before": null,
+          "after": "13.96711812868442836173565734",
+          "tolerance": "risk"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[TWAP buy (aggressive)].scenarios[fixed / prob p=1].maker_quantity",
+          "kind": "new",
+          "before": null,
+          "after": "0",
+          "tolerance": "exact"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[TWAP buy (aggressive)].scenarios[fixed / prob p=1].max_drawdown",
+          "kind": "new",
+          "before": null,
+          "after": "4.585728313186666666666666667",
+          "tolerance": "pnl"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[TWAP buy (aggressive)].scenarios[fixed / prob p=1].taker_quantity",
+          "kind": "new",
+          "before": null,
+          "after": "22.66666666666666666666666667",
+          "tolerance": "exact"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[TWAP buy (aggressive)].scenarios[fixed / prob p=1].total_pnl",
+          "kind": "new",
+          "before": null,
+          "after": "-3.05374571336",
+          "tolerance": "pnl"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[TWAP buy (aggressive)].scenarios[fixed / prob p=2].fees",
+          "kind": "new",
+          "before": null,
+          "after": "0.45317891336",
+          "tolerance": "cost"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[TWAP buy (aggressive)].scenarios[fixed / prob p=2].fill_rate",
+          "kind": "new",
+          "before": null,
+          "after": "0.9444444444444444444444444443",
+          "tolerance": "fill_rate"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[TWAP buy (aggressive)].scenarios[fixed / prob p=2].fills",
+          "kind": "new",
+          "before": null,
+          "after": "10",
+          "tolerance": "exact"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[TWAP buy (aggressive)].scenarios[fixed / prob p=2].implementation_shortfall_bps",
+          "kind": "new",
+          "before": null,
+          "after": "-2.608887474554961170549611706",
+          "tolerance": "shortfall_bps"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[TWAP buy (aggressive)].scenarios[fixed / prob p=2].inventory_risk_rms",
+          "kind": "new",
+          "before": null,
+          "after": "13.96711812868442836173565734",
+          "tolerance": "risk"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[TWAP buy (aggressive)].scenarios[fixed / prob p=2].maker_quantity",
+          "kind": "new",
+          "before": null,
+          "after": "0",
+          "tolerance": "exact"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[TWAP buy (aggressive)].scenarios[fixed / prob p=2].max_drawdown",
+          "kind": "new",
+          "before": null,
+          "after": "4.585728313186666666666666667",
+          "tolerance": "pnl"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[TWAP buy (aggressive)].scenarios[fixed / prob p=2].taker_quantity",
+          "kind": "new",
+          "before": null,
+          "after": "22.66666666666666666666666667",
+          "tolerance": "exact"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[TWAP buy (aggressive)].scenarios[fixed / prob p=2].total_pnl",
+          "kind": "new",
+          "before": null,
+          "after": "-3.05374571336",
+          "tolerance": "pnl"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[TWAP buy (aggressive)].scenarios[fixed / trades-only (default)].fees",
+          "kind": "new",
+          "before": null,
+          "after": "0.45317891336",
+          "tolerance": "cost"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[TWAP buy (aggressive)].scenarios[fixed / trades-only (default)].fill_rate",
+          "kind": "new",
+          "before": null,
+          "after": "0.9444444444444444444444444443",
+          "tolerance": "fill_rate"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[TWAP buy (aggressive)].scenarios[fixed / trades-only (default)].fills",
+          "kind": "new",
+          "before": null,
+          "after": "10",
+          "tolerance": "exact"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[TWAP buy (aggressive)].scenarios[fixed / trades-only (default)].implementation_shortfall_bps",
+          "kind": "new",
+          "before": null,
+          "after": "-2.608887474554961170549611706",
+          "tolerance": "shortfall_bps"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[TWAP buy (aggressive)].scenarios[fixed / trades-only (default)].inventory_risk_rms",
+          "kind": "new",
+          "before": null,
+          "after": "13.96711812868442836173565734",
+          "tolerance": "risk"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[TWAP buy (aggressive)].scenarios[fixed / trades-only (default)].maker_quantity",
+          "kind": "new",
+          "before": null,
+          "after": "0",
+          "tolerance": "exact"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[TWAP buy (aggressive)].scenarios[fixed / trades-only (default)].max_drawdown",
+          "kind": "new",
+          "before": null,
+          "after": "4.585728313186666666666666667",
+          "tolerance": "pnl"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[TWAP buy (aggressive)].scenarios[fixed / trades-only (default)].taker_quantity",
+          "kind": "new",
+          "before": null,
+          "after": "22.66666666666666666666666667",
+          "tolerance": "exact"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[TWAP buy (aggressive)].scenarios[fixed / trades-only (default)].total_pnl",
+          "kind": "new",
+          "before": null,
+          "after": "-3.05374571336",
+          "tolerance": "pnl"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[TWAP buy (aggressive)].spread[fees].range",
+          "kind": "new",
+          "before": null,
+          "after": "0.00000160016",
+          "tolerance": "cost"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[TWAP buy (aggressive)].spread[fill_rate].range",
+          "kind": "new",
+          "before": null,
+          "after": "0E-28",
+          "tolerance": "fill_rate"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[TWAP buy (aggressive)].spread[fills].range",
+          "kind": "new",
+          "before": null,
+          "after": "0",
+          "tolerance": "exact"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[TWAP buy (aggressive)].spread[implementation_shortfall_bps].range",
+          "kind": "new",
+          "before": null,
+          "after": "0.033340000000000000000000000",
+          "tolerance": "shortfall_bps"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[TWAP buy (aggressive)].spread[inventory_risk_rms].range",
+          "kind": "new",
+          "before": null,
+          "after": "0.00224363552108009521620871",
+          "tolerance": "risk"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[TWAP buy (aggressive)].spread[maker_quantity].range",
+          "kind": "new",
+          "before": null,
+          "after": "0",
+          "tolerance": "exact"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[TWAP buy (aggressive)].spread[max_drawdown].range",
+          "kind": "new",
+          "before": null,
+          "after": "0.008002400160000000000000000",
+          "tolerance": "pnl"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[TWAP buy (aggressive)].spread[taker_quantity].range",
+          "kind": "new",
+          "before": null,
+          "after": "0E-26",
+          "tolerance": "exact"
+        },
+        {
+          "metric": "reports/execution_sensitivity/execution_sensitivity.json#strategies[TWAP buy (aggressive)].spread[total_pnl].range",
+          "kind": "new",
+          "before": null,
+          "after": "0.00800240016",
+          "tolerance": "pnl"
+        }
+      ]
     }
   ]
 }

@@ -10,6 +10,7 @@ from datetime import datetime, timedelta
 from decimal import Decimal
 from typing import Protocol, TypeAlias
 
+from .execution_models import LatencySampler, QueueModel
 from .market_data import EventType, MarketEvent
 from .models import Account, Order, OrderType, Side, TimeInForce, as_decimal
 
@@ -37,10 +38,35 @@ class LatencyModel:
             raise ValueError(f"unknown latency kind {kind!r}")
         return base + (rng.randint(0, self.jitter_ms) if self.jitter_ms else 0)
 
+    def sample_delay(self, kind: str, rng: random.Random) -> timedelta:
+        """One delay as a timedelta; draws from ``rng`` exactly as ``sample_ms``."""
+        return timedelta(milliseconds=self.sample_ms(kind, rng))
+
+    def to_dict(self) -> dict[str, object]:
+        return {
+            "market_data_ms": self.market_data_ms,
+            "order_ms": self.order_ms,
+            "cancel_ms": self.cancel_ms,
+            "jitter_ms": self.jitter_ms,
+        }
+
+    def describe(self) -> str:
+        return (
+            f"market data {self.market_data_ms}, order {self.order_ms}, "
+            f"cancel {self.cancel_ms}, jitter 0..{self.jitter_ms} (ms)"
+        )
+
 
 @dataclass(frozen=True, slots=True)
 class ReplayConfig:
-    """Execution assumptions for one deterministic replay run."""
+    """Execution assumptions for one deterministic replay run.
+
+    ``latency`` is any :class:`~lob_lab.execution_models.LatencySampler`: the
+    fixed-plus-jitter :class:`LatencyModel` (default) or a calibrated
+    :class:`~lob_lab.execution_models.EmpiricalLatency`. ``queue`` chooses how a
+    resting order's queue position is estimated; the default is the original
+    trades-only rule.
+    """
 
     maker_fee_bps: Decimal | int | float | str = Decimal("0")
     taker_fee_bps: Decimal | int | float | str = Decimal("0")
@@ -48,9 +74,14 @@ class ReplayConfig:
     slippage_ticks: Decimal | int | float | str = Decimal("0")
     price_tick: Decimal | int | float | str = Decimal("0.01")
     seed: int = 7
-    latency: LatencyModel = LatencyModel()
+    latency: LatencySampler = LatencyModel()
+    queue: QueueModel = QueueModel()
 
     def __post_init__(self) -> None:
+        if not isinstance(self.latency, LatencySampler):
+            raise ValueError("latency must provide sample_delay, to_dict and describe")
+        if not isinstance(self.queue, QueueModel):
+            raise ValueError("queue must be a QueueModel")
         for name in ("maker_fee_bps", "taker_fee_bps", "slippage_bps", "slippage_ticks"):
             value = as_decimal(getattr(self, name), name=name)
             if value < 0:
@@ -180,7 +211,7 @@ class _LiveOrder:
     order: Order
     decision_time: datetime
     decision_midprice: Decimal | None
-    queue_ahead: Decimal = Decimal("0")
+    queue_ahead: Decimal | None = Decimal("0")
     filled: Decimal = Decimal("0")
     status: str = "pending"
     final_time: datetime | None = None
@@ -225,6 +256,11 @@ class ReplaySimulator:
             schedule(event.timestamp, 0, "market", event)
 
         exchange_quote: MarketEvent | None = None
+        queue_model = self.config.queue
+        # Probabilistic queue: quantity printed against each (resting side,
+        # price) since the last exchange quote, to separate trades from
+        # cancellations when displayed size drops.
+        level_trades: dict[tuple[Side, Decimal], Decimal] = {}
         agent_quote: MarketEvent | None = None
         account = Account(owner_id="replay-agent")
         live: dict[str, _LiveOrder] = {}
@@ -295,6 +331,41 @@ class ReplaySimulator:
             for key in expired:
                 del live[key]
 
+        def improves_best(order: Order, best_price: Decimal | None) -> bool:
+            """True when a resting order sets a new best price on its side."""
+            if best_price is None or order.price is None:
+                return True
+            if order.side is Side.BUY:
+                return order.price > best_price
+            return order.price < best_price
+
+        def update_queues(previous: MarketEvent | None, current: MarketEvent) -> None:
+            """Probabilistic queue update when a new exchange quote arrives."""
+            for record in live.values():
+                order = record.order
+                if order.price is None:
+                    continue
+                new_price, new_size = best(current, order.side)
+                if new_price != order.price:
+                    continue
+                if record.queue_ahead is None:
+                    record.queue_ahead = new_size
+                    continue
+                old_price, old_size = best(previous, order.side)
+                if old_price == order.price:
+                    after_trades = max(
+                        Decimal("0"),
+                        old_size - level_trades.get((order.side, order.price), Decimal("0")),
+                    )
+                    cancelled = after_trades - new_size
+                    if cancelled > 0:
+                        ahead = record.queue_ahead
+                        behind = max(Decimal("0"), after_trades - ahead)
+                        share = queue_model.cancel_share_ahead(ahead, behind)
+                        record.queue_ahead = max(Decimal("0"), ahead - cancelled * share)
+                record.queue_ahead = min(record.queue_ahead, new_size)
+            level_trades.clear()
+
         def arrive_order(
             order: Order,
             now: datetime,
@@ -341,11 +412,16 @@ class ReplaySimulator:
                 return
             if order.order_type is OrderType.LIMIT and order.time_in_force is TimeInForce.GTC:
                 same_side_price, same_side_size = best(exchange_quote, order.side)
-                record.queue_ahead = (
-                    same_side_size
-                    if same_side_price is not None and same_side_price == order.price
-                    else Decimal("0")
-                )
+                at_best = same_side_price is not None and same_side_price == order.price
+                if at_best:
+                    record.queue_ahead = same_side_size
+                elif queue_model.probabilistic and not improves_best(
+                    order, same_side_price
+                ):
+                    # Behind an unseen level: unknown until it becomes the best.
+                    record.queue_ahead = None
+                else:
+                    record.queue_ahead = Decimal("0")
                 record.status = "resting"
                 live[order.order_id] = record
             else:
@@ -360,9 +436,14 @@ class ReplaySimulator:
                 event = payload
                 assert isinstance(event, MarketEvent)
                 if event.event_type is EventType.QUOTE:
+                    if queue_model.probabilistic:
+                        update_queues(exchange_quote, event)
                     exchange_quote = event
                 elif event.event_type is EventType.TRADE and event.side is not None:
                     traded = event.quantity or Decimal("0")
+                    if queue_model.probabilistic and event.price is not None:
+                        key = (event.side.opposite, event.price)
+                        level_trades[key] = level_trades.get(key, Decimal("0")) + traded
                     eligible = sorted(live.values(), key=lambda item: item.order.sequence)
                     for record in eligible:
                         order = record.order
@@ -374,6 +455,11 @@ class ReplaySimulator:
                             can_fill = event.side is Side.BUY and event.price >= order.price
                         if not can_fill:
                             continue
+                        if record.queue_ahead is None:
+                            # Unknown queue: only a print through the price fills.
+                            if event.price == order.price:
+                                continue
+                            record.queue_ahead = Decimal("0")
                         if record.queue_ahead > 0:
                             consumed = min(record.queue_ahead, traded)
                             record.queue_ahead -= consumed
@@ -387,8 +473,8 @@ class ReplaySimulator:
                             traded -= quantity
                     for key in [key for key, value in live.items() if value.status == "filled"]:
                         del live[key]
-                delay = self.config.latency.sample_ms("market_data", rng)
-                schedule(now + timedelta(milliseconds=delay), 2, "observe", event)
+                delay = self.config.latency.sample_delay("market_data", rng)
+                schedule(now + delay, 2, "observe", event)
             elif kind == "order":
                 order, decision_time, decision_mid = payload
                 assert isinstance(order, Order)
@@ -461,17 +547,17 @@ class ReplaySimulator:
                 decision_mid = context.midprice
                 for intent in intents:
                     if isinstance(intent, Order):
-                        delay = self.config.latency.sample_ms("order", rng)
+                        delay = self.config.latency.sample_delay("order", rng)
                         pending_orders[intent.order_id] = intent
                         schedule(
-                            now + timedelta(milliseconds=delay),
+                            now + delay,
                             1,
                             "order",
                             (intent, now, decision_mid),
                         )
                     elif isinstance(intent, CancelRequest):
-                        delay = self.config.latency.sample_ms("cancel", rng)
-                        schedule(now + timedelta(milliseconds=delay), 1, "cancel", (intent,))
+                        delay = self.config.latency.sample_delay("cancel", rng)
+                        schedule(now + delay, 1, "cancel", (intent,))
                     else:
                         raise TypeError(
                             f"agent returned unsupported intent {type(intent).__name__}"
